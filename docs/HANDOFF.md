@@ -34,14 +34,12 @@ Read this file first, then `docs/MASTER_PLAN_V2.md`. Last updated 2026-12-01 (co
 - `middleware.ts`: nonce CSP with strict-dynamic. GitHub Actions: security (Gitleaks, Semgrep CE, npm audit), weekly ZAP baseline, smoke test of 10 pages + CSP nonce, Dependabot. `.gitleaksignore` covers the public VAPID key.
 - Never add workflows that get database access without explicit permission.
 
-## v2 progress ≈ 22%
-Done: E1 scanning, E3 nonce CSP, E5 smoke tests, B1 history backfill, A1 peer score, A3 confidence picks.
+## v2 progress ≈ 40%
+Done: E1 scanning, E3 nonce CSP, E5 smoke tests, B1 history backfill, A1 peer score, A3 confidence picks,
+/me dashboard (calibration, Brier, peer trend), stars v2 + badges (lib/badges.ts), monthly divisions,
+home KPI row + 30-day tracker, /embed/[id] widget (only /embed may be framed),
+research: docs/BACKTEST_PI.md (Pi-rating ties Elo on EPL, not switched in).
 Next, in order:
-1. `/me` player dashboard (my picks, calibration chart, peer trend, confidence Brier).
-2. Stars v2 + badges (Calibrated, Upset hunter, 100 seals, League specialist).
-3. Monthly divisions Bronze → Diamond by peer score.
-4. Pi-rating + nightly blend tuned by RPS; open xG from StatsBomb coefficients.
-5. Home KPI row + 30-day AI tracker bar; skeletons; error boundaries.
-6. Alert rules (AI ≥70% in followed league), follow a team.
-7. Turnstile + PLAYER_SECRET (needs owner), `sql/000_base.sql`, weekly backup, cutover from old site.
-8. Social: follow players, weekly winner card for TikTok/Instagram, embed widget, public API v1.
+1. Alert rules (AI >=70% in followed league) + follow a team: needs a new table (SQL, owner pastes) + push wiring.
+2. Turnstile + PLAYER_SECRET (owner keys), sql/000_base.sql (needs schema dump), weekly backup, cutover from old site.
+3. Social: follow players, weekly winner card. Public API v1 already exists (app/api/v1).
