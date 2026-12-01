@@ -1,7 +1,7 @@
 export const dynamic="force-dynamic";
 import {db} from "@/lib/db";
 import {currentPlayer} from "@/lib/auth";
-import {starsOf} from "@/lib/stars";
+import {starsV2,divisionOf,badgesOf} from "@/lib/badges";
 import Seal from "@/components/ui/Seal";
 import Calibration,{type Bin} from "@/components/charts/Calibration";
 import {getLang} from "@/lib/lang";
@@ -64,7 +64,16 @@ export default async function Me(){
     return {said:avg(g.map(x=>x.conf/100))??0,happened:avg(g.map(x=>x.c.hit?1:0))??0,n:g.length};
   });
 
-  const stars=starsOf(s.hits,s.n),rate=s.n?Math.round(s.hits/s.n*100):null;
+  const vals=peer.map(p=>p.v);
+  const stars=starsV2(vals),rate=s.n?Math.round(s.hits/s.n*100):null;
+  // الدرجة شهرية: نحسب فقط توقعات الشهر الحالي (توقيت الجزائر)
+  const thisMonth=new Date().toLocaleDateString("sv-SE",{timeZone:"Africa/Algiers"}).slice(0,7);
+  const division=divisionOf(peer.filter(p=>p.c.kickoff.slice(0,7)===thisMonth).map(p=>p.v));
+  const upsetHits=peer.filter(p=>p.c.hit&&(crowd.get(p.c.match_id)!.sum/crowd.get(p.c.match_id)!.n)<0.3).length;
+  const lmap=new Map<string,{n:number;hits:number}>();
+  for(const c of settled){const g=lmap.get(c.league)??{n:0,hits:0};g.n++;if(c.hit)g.hits++;lmap.set(c.league,g);}
+  const badges=badgesOf({n:s.n,brier,confN:withConf.length,upsetHits,overallRate:s.n?s.hits/s.n:0,
+    leagues:[...lmap].map(([league,g])=>({league,...g}))});
   const col=me.hue??260;
   const sign=(v:number|null)=>v===null?"—":(v>0?"+":"")+v.toFixed(1);
   const tiles:[string,string|number,string][]=[
@@ -106,6 +115,14 @@ export default async function Me(){
         <p className="text-sm text-[#C9CCE0] mt-4">{T("me.brier")}: <b dir="ltr" className="tabular-nums text-white">{brier===null?"—":brier.toFixed(3)}</b></p>
         <p className="text-xs text-mute leading-6 mt-1">{T("me.brier_note")}</p>
       </>:<p className="text-mute text-sm leading-6">{T("me.calib_none")}</p>}
+    </section>
+
+    <section className={card}>
+      <h2 className="font-display text-xl text-white mb-3">{T("me.div_h")}</h2>
+      <p className="text-white font-display text-2xl">{division?T(("div."+division) as Parameters<typeof t>[1]):T("me.div_none")}</p>
+      <p className="text-xs text-mute leading-6 mt-1">{T("me.div_note")}</p>
+      <div className="flex flex-wrap gap-2 mt-4">{badges.length?badges.map(b=><span key={b} className="ai-chip hit">{T(("badge."+b) as Parameters<typeof t>[1])}</span>):<span className="text-mute text-sm">{T("me.badges_none")}</span>}</div>
+      <p className="text-xs text-mute leading-6 mt-3">{T("me.badges_note")}</p>
     </section>
 
     <section className={card}>
