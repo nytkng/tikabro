@@ -547,6 +547,8 @@ const D={
  "kpi.players7":{ar:"لاعبين نشيطين (7 أيام)",fr:"Joueurs actifs (7 j)",en:"Active players (7d)"},
  "kpi.tracker":{ar:"سجل الـ AI آخر 30 يوم",fr:"Suivi IA sur 30 jours",en:"AI tracker, last 30 days"},
  "kpi.settled":{ar:"توقع مسوّى",fr:"réglés",en:"settled"},
+ "emb.ai":{ar:"توقع الـ AI",fr:"Prono IA",en:"AI forecast"},
+ "emb.powered":{ar:"بواسطة HADAF",fr:"Propulsé par HADAF",en:"Powered by HADAF"},
  "me.title":{ar:"لوحتي",fr:"Mon tableau de bord",en:"My dashboard"},
  "me.login":{ar:"سجّل دخولك باش تشوف لوحتك: توقعاتك، معايرتك ونقاطك.",fr:"Connecte-toi pour voir tes pronostics, ta calibration et tes points.",en:"Log in to see your picks, calibration and points."},
  "me.login_btn":{ar:"دخول",fr:"Connexion",en:"Log in"},
