@@ -1,0 +1,137 @@
+export const dynamic="force-dynamic";
+import {db} from "@/lib/db";
+import {currentPlayer} from "@/lib/auth";
+import {starsOf} from "@/lib/stars";
+import Seal from "@/components/ui/Seal";
+import Calibration,{type Bin} from "@/components/charts/Calibration";
+import {getLang} from "@/lib/lang";
+import {t,locOf,dirOf} from "@/lib/i18n";
+
+type S={n:number;hits:number;ai_hits:number;open:number;points:number;ai_points:number;days:number};
+type C={match_id:string;league:string;kickoff:string;pick:"home"|"draw"|"away";hit:boolean|null;points:number|null;settled:boolean};
+type PK={match_id:string;hit:boolean|null;void:boolean|null};
+type CF={match_id:string;conf:number};
+
+const MID=/^\d{3,12}$/;
+const card="panel p-5 sm:p-6";
+const post=(b:object)=>({method:"POST",body:JSON.stringify(b)});
+const avg=(a:number[])=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+
+export async function generateMetadata(){return {title:t(await getLang(),"me.title")}}
+
+export default async function Me(){
+  const [me,lang]=await Promise.all([currentPlayer(),getLang()]);
+  const T=(k:Parameters<typeof t>[1],v?:Record<string,string|number>)=>t(lang,k,v);
+
+  if(!me)return(<section className={card}>
+    <h1 className="font-display text-2xl text-white mb-3">{T("me.title")}</h1>
+    <p className="text-mute leading-7 mb-4">{T("me.login")}</p>
+    <a href="/login" className="btn h-11 rounded-xl bg-white !text-[#0B0D14] font-semibold px-5 inline-flex items-center">{T("me.login_btn")}</a>
+  </section>);
+
+  const id=me.id;
+  const [st,calls,confs]=await Promise.all([
+    db<S[]>("rpc/player_stats",post({p_player:id})),
+    db<C[]>("rpc/profile_calls",post({p_player:id,p_limit:300})),
+    db<CF[]>(`pick_conf?player_id=eq.${id}&select=match_id,conf&limit=500`),
+  ]);
+  const all=calls??[];
+  const s=st?.[0]??{n:0,hits:0,ai_hits:0,open:0,points:0,ai_points:0,days:0};
+  const settled=all.filter(c=>c.settled&&c.hit!==null);
+
+  // Peer score (نفس فكرة peer_board): صبت ناقص نسبة الجمهور اللي صابو في نفس المباراة. يتحسب هنا من picks مباشرة.
+  const mids=[...new Set(settled.map(c=>c.match_id))].filter(m=>MID.test(m));
+  const crowdRows=mids.length?(await db<PK[]>(`picks?match_id=in.(${mids.join(",")})&select=match_id,hit,void&limit=10000`))??[]:[];
+  const crowd=new Map<string,{sum:number;n:number}>();
+  for(const r of crowdRows){
+    if(r.void||r.hit===null)continue;
+    const g=crowd.get(r.match_id)??{sum:0,n:0};
+    g.sum+=r.hit?1:0;g.n++;crowd.set(r.match_id,g);
+  }
+  const peer=settled
+    .filter(c=>(crowd.get(c.match_id)?.n??0)>=2)
+    .sort((a,b)=>a.kickoff<b.kickoff?-1:1)
+    .map(c=>{const g=crowd.get(c.match_id)!;return {c,v:((c.hit?1:0)-g.sum/g.n)*100}});
+  const peerAll=avg(peer.map(p=>p.v));
+  const peerLast=avg(peer.slice(-10).map(p=>p.v));
+
+  // الثقة (Brier): كل ما يصغر أحسن. 0.25 = كيما واحد يقول 50% ديما.
+  const confMap=new Map((confs??[]).map(x=>[String(x.match_id),Number(x.conf)]));
+  const withConf=settled.filter(c=>confMap.has(c.match_id)).map(c=>({c,conf:confMap.get(c.match_id)!}));
+  const brier=withConf.length?avg(withConf.map(({c,conf})=>Math.pow(conf/100-(c.hit?1:0),2))):null;
+  const bins:Bin[]=Array.from({length:10},(_,i)=>{
+    const g=withConf.filter(x=>Math.floor(x.conf/10)===i);
+    return {said:avg(g.map(x=>x.conf/100))??0,happened:avg(g.map(x=>x.c.hit?1:0))??0,n:g.length};
+  });
+
+  const stars=starsOf(s.hits,s.n),rate=s.n?Math.round(s.hits/s.n*100):null;
+  const col=me.hue??260;
+  const sign=(v:number|null)=>v===null?"—":(v>0?"+":"")+v.toFixed(1);
+  const tiles:[string,string|number,string][]=[
+    [T("u.settled"),s.n,"text-white"],
+    [T("u.rate"),rate===null?"—":rate+"%","text-teal"],
+    [T("u.points"),s.points,"text-amber"],
+    [T("me.peer_avg"),sign(peerAll),peerAll!==null&&peerAll<0?"text-pink":"text-teal"],
+  ];
+  const lab=(c:C)=>c.pick==="home"?T("u.home_win"):c.pick==="away"?T("u.away_win"):T("ai.out.draw");
+  const recent=[...all].sort((a,b)=>a.kickoff<b.kickoff?1:-1).slice(0,25);
+  const P=peer.slice(-40),M=Math.max(20,...P.map(p=>Math.abs(p.v))),W=320,H=120,mid=H/2,bw=W/Math.max(P.length,1);
+
+  return(<div className="flex flex-col gap-5" dir={dirOf(lang)}>
+    <section className="stage relative overflow-hidden rounded-[22px] p-5 sm:p-7">
+      <div className="relative flex items-center gap-4">
+        <div aria-hidden className="relative shrink-0 rounded-full p-[3px]" style={{background:`conic-gradient(hsl(${col} 70% 62%),hsl(${(col+60)%360} 70% 60%),hsl(${col} 70% 62%))`}}>
+          <div className="size-[64px] rounded-full bg-[#0A0D17] p-1"><div className="size-full rounded-full grid place-items-center font-display text-3xl text-[#0B0D14]" style={{background:`radial-gradient(circle at 35% 30%,hsl(${col} 80% 75%),hsl(${col} 60% 55%))`}}>{[...me.nick][0]?.toUpperCase()}</div></div>
+        </div>
+        <div className="min-w-0 flex-1">
+          <p className="text-xs text-mute">{T("me.title")}</p>
+          <h1 className="font-display text-[26px] sm:text-3xl leading-tight text-white break-words"><bdi>{me.nick}</bdi></h1>
+          <a href={`/u/${encodeURIComponent(me.nick)}`} className="text-xs text-mute underline">{T("me.public")}</a>
+        </div>
+      </div>
+      <div className="relative mt-5 flex items-center gap-2 flex-wrap" role="img" aria-label={T("u.stars_aria",{n:stars})}>
+        {[0,1,2,3,4].map(i=><Seal key={i} size={32} className={i<stars?"seal":"!text-[#3A4160] !shadow-[inset_0_0_0_2px_#2A3048] !bg-none"}>★</Seal>)}
+        <span className="text-xs rounded-full bg-white/5 px-3 py-1.5 text-[#C9CCE0] ms-1">{stars===0?T("u.new"):T("u.stars",{n:stars})}</span>
+      </div>
+    </section>
+
+    <section className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">{tiles.map(([k,v,c])=>
+      <div key={k} className="panel p-4"><div className="text-xs text-mute">{k}</div><b dir="ltr" className={"block font-display text-3xl mt-1 text-start tabular-nums "+c}>{v}</b></div>)}
+    </section>
+
+    <section className={card}>
+      <h2 className="font-display text-xl text-white mb-3 flex items-center gap-2"><i aria-hidden className="w-1.5 h-5 rounded-full bg-violet"/>{T("me.calib_h")}</h2>
+      {withConf.length?<>
+        <Calibration bins={bins} lang={lang}/>
+        <p className="text-sm text-[#C9CCE0] mt-4">{T("me.brier")}: <b dir="ltr" className="tabular-nums text-white">{brier===null?"—":brier.toFixed(3)}</b></p>
+        <p className="text-xs text-mute leading-6 mt-1">{T("me.brier_note")}</p>
+      </>:<p className="text-mute text-sm leading-6">{T("me.calib_none")}</p>}
+    </section>
+
+    <section className={card}>
+      <h2 className="font-display text-xl text-white mb-1 flex items-center gap-2"><i aria-hidden className="w-1.5 h-5 rounded-full bg-teal"/>{T("me.peer_h")}</h2>
+      <p className="text-xs text-mute leading-6 mb-3">{T("me.peer_note")}</p>
+      {P.length?<svg viewBox={`0 0 ${W} ${H}`} className="block w-full h-[120px]" preserveAspectRatio="none" role="img" aria-label={T("me.peer_h")}>
+        <line x1="0" x2={W} y1={mid} y2={mid} stroke="#1E2436"/>
+        {P.map((p,i)=>{const h=Math.abs(p.v)/M*(H/2-4),pos=p.v>=0;return <rect key={p.c.match_id+p.c.kickoff} x={i*bw+1} y={pos?mid-h:mid} width={Math.max(bw-2,1)} height={Math.max(h,0.5)} rx="1" fill={pos?"#5EC8B8":"#E879A6"}><title>{sign(p.v)}</title></rect>})}
+      </svg>:<p className="text-mute text-sm">{T("me.peer_none")}</p>}
+      {peerLast!==null&&<p className="text-sm text-[#C9CCE0] mt-3">{T("me.peer_avg")}: <b dir="ltr" className="tabular-nums text-white">{sign(peerLast)}</b></p>}
+    </section>
+
+    <section className={card}>
+      <h2 className="font-display text-xl text-white mb-3 flex items-center gap-2"><i aria-hidden className="w-1.5 h-5 rounded-full bg-amber"/>{T("me.picks_h")}</h2>
+      {recent.length?<ol className="relative ps-5 before:content-[''] before:absolute before:top-2 before:bottom-2 before:start-[5px] before:w-px before:bg-line">{recent.map(c=>{
+        const dot=!c.settled?"bg-[#3A4160]":c.hit?"bg-teal":"bg-pink";
+        const conf=confMap.get(c.match_id);
+        return <li key={c.match_id+c.kickoff} className="relative flex items-center justify-between gap-3 py-2.5">
+          <i aria-hidden className={"absolute -start-5 top-1/2 -translate-y-1/2 size-[11px] rounded-full "+dot}/>
+          <div className="min-w-0">
+            <div className="text-white text-[14px] truncate">{MID.test(c.match_id)?<a href={`/match/${c.match_id}`} className="hover:text-violet">{lab(c)}</a>:lab(c)}</div>
+            <div className="text-xs text-mute mt-0.5 truncate"><bdi>{c.league}</bdi> · {new Date(c.kickoff).toLocaleDateString(locOf(lang),{day:"numeric",month:"short",timeZone:"Africa/Algiers"})}{conf!==undefined&&<> · {T("me.conf_n",{c:conf})}</>}</div>
+          </div>
+          <span className={"ai-chip shrink-0 "+(!c.settled?"":c.hit?"hit":"miss !no-underline !text-pink !border-pink/40")}>{!c.settled?T("u.open"):c.hit?`${T("hit")}${c.points?` +${c.points}`:""}`:T("miss")}</span>
+        </li>})}</ol>
+      :<p className="text-mute text-sm">{T("u.none")}</p>}
+    </section>
+  </div>);
+}
