@@ -4,3 +4,6 @@ node_modules
 .env*
 .dev.vars
 *.tsbuildinfo
+
+# local Wrangler dev state: generated, never commit
+.wrangler/
