@@ -18,3 +18,18 @@ Pi-rating stays as a research script until a larger sample (more leagues) shows 
 Reproduce:
     DATA=<dir with EPL season json files> node scripts/backtest/backtest.mjs
     DATA=<same dir> node scripts/backtest/blend.mjs
+
+## Five leagues (same protocol, test from 2023-07)
+
+| League | Test matches | Baseline | Elo | Pi |
+|---|---|---|---|---|
+| Premier League (en.1) | 1113 | 0.2342 | 0.2027 | 0.2031 |
+| La Liga (es.1) | 1115 | 0.2263 | 0.1963 | 0.1953 |
+| Bundesliga (de.1) | 906 | 0.2334 | 0.2040 | 0.2000 |
+| Serie A (it.1) | 1094 | 0.2312 | 0.1966 | 0.1954 |
+| Ligue 1 (fr.1) | 894 | 0.2351 | 0.2148 | 0.2143 |
+
+Pi-rating beats tuned Elo in four of five leagues. The margins are small (0.0004 to 0.004 RPS).
+Decision: the consistent edge is real but small. Pi-rating is not wired into the live model now.
+The live model uses Dixon-Coles goal modelling, which is a different structure. Swapping it needs live
+validation on production data first. Reproduce: DATA=<dir with <league>.<season>.json> LEAGUES=en.1,es.1,de.1,it.1,fr.1 node scripts/backtest/multi-league.mjs
