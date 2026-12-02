@@ -7,5 +7,9 @@ const security=[
  {key:"Cross-Origin-Opener-Policy",value:"same-origin"},
  {key:"Permissions-Policy",value:"camera=(), microphone=(), geolocation=()"},
 ];
-const config: NextConfig = { poweredByHeader:false, async headers(){ return [{source:"/(.*)",headers:security}]; } };
+const embedSecurity=security.filter(h=>h.key!=="X-Frame-Options");
+const config: NextConfig = { poweredByHeader:false, async headers(){ return [
+  {source:"/((?!embed/).*)",headers:security},
+  {source:"/embed/:path*",headers:embedSecurity},
+]; } };
 export default config;
