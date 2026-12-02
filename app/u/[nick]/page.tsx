@@ -1,6 +1,7 @@
 export const dynamic="force-dynamic";
 import {db} from "@/lib/db";
-import {starsOf} from "@/lib/stars";
+import {starsV2} from "@/lib/badges";
+import {peerValuesOf} from "@/lib/peer";
 import Seal from "@/components/ui/Seal";
 import {getLang} from "@/lib/lang";
 import {t,locOf} from "@/lib/i18n";
@@ -29,7 +30,8 @@ export default async function Profile({params}:{params:Promise<{nick:string}>}){
       const h=cp.find((x:any)=>x.homeAway==="home")?.team?.displayName,a=cp.find((x:any)=>x.homeAway==="away")?.team?.displayName;
       if(h&&a)nm.set(c.match_id,{home:h,away:a});}catch{}
   }));
-  const stars=starsOf(s.hits,s.n),rate=s.n?Math.round(s.hits/s.n*100):null;
+  const peerVals=await peerValuesOf((calls||[]).filter(c=>c.settled));
+  const stars=starsV2(peerVals),rate=s.n?Math.round(s.hits/s.n*100):null;
   const lab=(c:C)=>{const m=nm.get(c.match_id);const w=c.pick==="home"?(m?T("u.win",{t:m.home}):T("u.home_win")):c.pick==="away"?(m?T("u.win",{t:m.away}):T("u.away_win")):T("draw");return w};
   const col=p.hue??260;
   const tiles:[string,string|number,string][]=[[T("u.settled"),s.n,"text-white"],[T("u.rate"),rate===null?"—":rate+"%","text-teal"],[T("u.points"),s.points,"text-amber"],[T("u.days"),s.days,"text-white"]];
