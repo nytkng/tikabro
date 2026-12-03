@@ -1,0 +1,5 @@
+title = "tikabro gitleaks"
+
+[allowlist]
+description = "generated local dev state, untracked"
+paths = ['''^\.wrangler/''']
