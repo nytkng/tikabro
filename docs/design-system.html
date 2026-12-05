@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HADAF نظام التصميم</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Cairo:wght@700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: ملعب ليلي، أرقام كبيرة، كلام قليل. IDEA: تذكرة مباراة مختومة. PICTURE: كرت المباراة الليموني هو البطل.
+   COLOUR: أسود زيتوني + ليموني واحد للحالة النشطة + ذهبي HADAF للمختوم والبريميوم فقط. TYPE: Barlow Condensed للأرقام والعناوين، Cairo للعناوين العربية، IBM Plex Sans Arabic للنص.
+   LAYOUT: عمود واحد بعرض 1100px، أقسام مرقّمة بالاسم، مكونات حية جنب الكود تاعها. */
+:root{color-scheme:dark;--base:#0B0C09;--surface:#17181A;--elev:#222326;--line:#FFFFFF14;--line2:#FFFFFF24;--lime:#C6F432;--lime-soft:#E5F99A;--on-lime:#0B0C09;--gold:#FFB020;--live:#FF3B3B;--win:#22C55E;--draw:#8A8F98;--loss:#EF4444;--ink:#F5F6F2;--ink2:#A3A6A0;--mute:#6B6E68;--r-card:24px;--r-in:16px;--disp:"Barlow Condensed","Cairo",sans-serif;--ar:"Cairo","IBM Plex Sans Arabic",sans-serif;--body:"IBM Plex Sans Arabic",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(900px 480px at 80% -10%,#26301280 0%,transparent 70%),var(--base);color:var(--ink);font:16px/1.6 var(--body);overflow-x:clip;font-variant-numeric:tabular-nums}
+.wrap{max-width:1100px;margin:0 auto;padding:0 max(4vw,16px)}
+section{padding:40px 0;border-top:1px solid var(--line)}
+h1,h2{font-family:var(--ar);font-weight:800;line-height:1.1;margin:0 0 6px;text-wrap:balance}
+h2{font-size:28px}.lead{color:var(--ink2);margin:0 0 24px;max-width:66ch}
+.num{font-family:var(--disp);direction:ltr;unicode-bidi:isolate}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);padding:18px}
+.note{font-size:13px;color:var(--mute)}
+pre{background:#0F100D;border:1px solid var(--line);border-radius:var(--r-in);padding:14px;overflow-x:auto;font-size:13px;color:var(--ink2);direction:ltr;text-align:left;margin:0}
+button{font:inherit;cursor:pointer}:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 0;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-family:var(--disp);font-weight:800;font-size:26px;letter-spacing:.5px}
+.logo i{width:34px;height:34px;border-radius:50%;border:3px solid var(--gold);display:grid;place-items:center;font-style:normal;font-size:14px;color:var(--gold)}
+.hero{display:grid;gap:28px;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:center;padding:24px 0 48px}
+.hero h1{font-size:clamp(40px,7vw,64px)}
+.hero h1 b{display:block;font-family:var(--disp);font-size:.62em;color:var(--ink2);font-weight:600;letter-spacing:.5px}
+@media(max-width:760px){.hero{grid-template-columns:1fr}}
+.dirbtn{height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line2);background:var(--elev);color:var(--ink)}
+</style>
+<div class="wrap">
+ <header class="top">
+  <div class="logo"><i>هـ</i>HADAF</div>
+  <button class="dirbtn" id="dir" type="button">جرّب الاتجاه LTR</button>
+ </header>
+
+ <div class="hero">
+  <div>
+   <h1><b>DESIGN SYSTEM v1</b>نظام تصميم HADAF</h1>
+   <p class="lead">داكن ورياضي: لون ليموني واحد للحالة النشطة، والذهبي محفوظ للتوقع المختوم والبريميوم. الأرقام هي البطل، والكلام قليل. كل الخطوط والأدوات هنا مجانية ومفتوحة المصدر.</p>
+   <p class="note">البيانات في هذه الصفحة أمثلة للعرض فقط.</p>
+  </div>
+  <div id="heroSlot"></div>
+ </div>
+</div>
+
+<style>
+.match-hero{position:relative;background:var(--lime);color:var(--on-lime);border-radius:var(--r-card);padding:20px 20px 30px;box-shadow:0 0 40px #C6F43230}
+.match-hero::after{content:"";position:absolute;bottom:-1px;left:50%;transform:translateX(-50%);width:120px;height:18px;background:var(--base);border-radius:18px 18px 0 0}
+.mh-head{display:flex;justify-content:space-between;align-items:center;font-weight:700}
+.pill-dark{background:var(--on-lime);color:var(--lime);border-radius:999px;padding:4px 12px;font-size:13px}
+.mh-row{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;margin-top:16px;text-align:center}
+.crest{width:64px;height:64px;border-radius:50%;background:#fff;color:var(--on-lime);display:grid;place-items:center;margin:0 auto 8px;font-family:var(--disp);font-weight:800;font-size:22px}
+.mh-score{font-family:var(--disp);font-size:48px;font-weight:700;line-height:1;direction:ltr}
+.mh-cap{font-size:12px;font-weight:600;opacity:.75}
+.tname{font-family:var(--disp);font-weight:700;font-size:18px;text-transform:uppercase}
+</style>
+<template id="heroTpl">
+ <div class="match-hero">
+  <div class="mh-head"><span>دوري أبطال أوروبا</span><span class="pill-dark">مباشر</span></div>
+  <div class="mh-row">
+   <div><div class="crest">PSG</div><div class="tname">PSG</div></div>
+   <div><div class="mh-cap">الجولة 2</div><div class="mh-score">3 : 2</div><div class="mh-cap num">58'</div></div>
+   <div><div class="crest">RMA</div><div class="tname">Madrid</div></div>
+  </div>
+ </div>
+</template>
+
+<div class="wrap">
+<section id="colors">
+ <style>
+ .sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,160px),1fr));gap:12px}
+ .sw button{all:unset;cursor:pointer;display:block;border-radius:var(--r-in);overflow:hidden;border:1px solid var(--line);background:var(--surface)}
+ .sw button:focus-visible{outline:2px solid var(--lime)}
+ .chipc{height:72px}.sw .meta{padding:10px 12px;font-size:13px}.sw .meta b{display:block;font-size:14px}.sw .meta span{color:var(--ink2);font-family:var(--disp);direction:ltr;display:inline-block}
+ </style>
+ <h2>الألوان</h2>
+ <p class="lead">ثلاث طبقات للخلفية، ولون ليموني واحد. النص فوق الليموني دايما داكن، لأن الأبيض عليه ما يتقراش. اضغط على أي لون باش تنسخ قيمتو.</p>
+ <div class="sw" id="swatches"></div>
+ <p class="note" id="copied" aria-live="polite"></p>
+</section>
+
+<section id="type">
+ <style>
+ .ty{display:grid;gap:14px}
+ .ty .row{display:grid;grid-template-columns:120px minmax(0,1fr);gap:16px;align-items:baseline;padding:12px 0;border-bottom:1px solid var(--line)}
+ .ty .lab{font-size:13px;color:var(--ink2)}
+ @media(max-width:560px){.ty .row{grid-template-columns:1fr;gap:4px}}
+ </style>
+ <h2>الخطوط</h2>
+ <p class="lead">Barlow Condensed للأرقام والعناوين اللاتينية، وCairo للعناوين العربية، وIBM Plex Sans Arabic للنص بالعربية والفرنسية والإنجليزية. كلهم من Google Fonts ومجانيين. الأرقام تبقى غربية (0-9) حتى في العربية.</p>
+ <div class="ty">
+  <div class="row"><span class="lab">عرض 56</span><span style="font:800 clamp(36px,7vw,56px)/1 var(--disp);text-transform:uppercase">LEAGUES · الدوريات</span></div>
+  <div class="row"><span class="lab">قسم 24</span><span style="font:800 24px/1.2 var(--ar)">توقعات اليوم</span></div>
+  <div class="row"><span class="lab">نتيجة 32</span><span class="num" style="font-size:32px;font-weight:600">2 : 1 · 47%</span></div>
+  <div class="row"><span class="lab">عنوان كرت 18</span><span style="font:700 18px/1.3 var(--body)">الهلال ضد الدرعية</span></div>
+  <div class="row"><span class="lab">نص 15</span><span style="font-size:15px">كل توقع يتختم قبل المباراة في سلسلة مشفرة، وما يتبدلش.</span></div>
+  <div class="row"><span class="lab">وسم 13 / 11</span><span style="font-size:13px;color:var(--ink2)">الجولة 12 · <span style="font-size:11px;color:var(--mute)">آخر تحديث قبل دقيقة</span></span></div>
+ </div>
+</section>
+
+<section id="nav">
+ <style>
+ .datestrip{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
+ .day{scroll-snap-align:start;flex:none;width:56px;height:80px;border-radius:999px;border:1px solid var(--line2);background:var(--surface);color:var(--ink2);display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:10px 0}
+ .day b{width:36px;height:36px;border-radius:50%;background:var(--elev);display:grid;place-items:center;color:var(--ink);font-family:var(--disp);font-size:16px}
+ .day[aria-pressed=true]{background:var(--lime);color:var(--on-lime);border-color:var(--lime);box-shadow:0 0 24px #C6F43240}
+ .day[aria-pressed=true] b{background:var(--on-lime);color:var(--lime)}
+ .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+ .chip{height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line2);background:var(--surface);color:var(--ink);display:inline-flex;align-items:center;gap:8px}
+ .chip i{width:22px;height:22px;border-radius:50%;background:var(--elev);font-style:normal;font-size:11px;display:grid;place-items:center}
+ .chip[aria-pressed=true]{border-color:var(--lime);color:var(--lime)}
+ .seg{display:inline-flex;background:var(--elev);border-radius:999px;padding:4px;gap:2px;margin-top:16px;flex-wrap:wrap}
+ .seg button{height:40px;padding:0 16px;border:0;border-radius:999px;background:transparent;color:var(--ink2)}
+ .seg button[aria-pressed=true]{background:var(--lime);color:var(--on-lime);font-weight:700}
+ </style>
+ <h2>التنقل: الأيام، الدوريات، التبويبات</h2>
+ <p class="lead">العنصر النشط ليموني، والباقي رمادي داكن. كل زر 44px على الأقل باش يتضغط مليح بالإصبع.</p>
+ <div class="datestrip" id="days"></div>
+ <div class="chips" id="leagues"></div>
+ <div class="seg" id="tabs"></div>
+</section>
+
+<section id="cards">
+ <style>
+ .mrow{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) 44px;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);padding:14px;position:relative;overflow:hidden}
+ .mrow+.mrow{margin-top:10px}
+ .mrow.is-live::before{content:"";position:absolute;inset-block:0;inset-inline-start:0;width:4px;background:var(--live)}
+ .side{display:flex;align-items:center;gap:10px;font-weight:600}
+ .side.away{flex-direction:row-reverse;text-align:end}
+ .mini{width:36px;height:36px;border-radius:50%;background:var(--elev);display:grid;place-items:center;font:700 12px var(--disp);flex:none}
+ .sbox{background:var(--elev);border-radius:var(--r-in);padding:6px 12px;text-align:center;min-width:76px}
+ .sbox b{font:700 22px/1 var(--disp);direction:ltr;display:block}
+ .sbox small{font-size:11px;color:var(--ink2)}
+ .star{width:44px;height:44px;border-radius:50%;border:1px solid var(--line2);background:transparent;color:var(--ink2);font-size:18px}
+ .star[aria-pressed=true]{color:var(--gold);border-color:var(--gold)}
+ .live{display:inline-flex;align-items:center;gap:6px;background:var(--live);color:#fff;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700}
+ .live::before{content:"";width:6px;height:6px;border-radius:50%;background:#fff;animation:blink 1.2s infinite}
+ @keyframes blink{50%{opacity:.2}}
+ .form{display:flex;gap:4px}.form span{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font:700 11px var(--disp);color:#0B0C09}
+ .W{background:var(--win)}.D{background:var(--draw)}.L{background:var(--loss)}
+ @media(max-width:520px){.side span.nm{display:none}}
+ </style>
+ <h2>كروت المباريات</h2>
+ <p class="lead">سطر المباراة فيه علامة حمراء على الجنب كي تكون مباشرة، وزر نجمة للمتابعة. الصفحة الرئيسية فيها كرت ليموني وحيد للتوقع الأقوى.</p>
+ <div id="rows"></div>
+ <div style="display:flex;gap:16px;align-items:center;margin-top:18px;flex-wrap:wrap">
+  <span class="live">مباشر</span><span class="num" style="color:var(--ink2)">45'+4</span>
+  <span class="note">الفورمة:</span><span class="form" id="form"></span>
+ </div>
+</section>
+
+<section id="ai">
+ <style>
+ .probs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+ .prob{border-radius:var(--r-card);padding:16px 10px;text-align:center;background:var(--elev);color:var(--ink)}
+ .prob b{display:block;font:700 clamp(28px,6vw,40px)/1 var(--disp);direction:ltr}
+ .prob span{font-size:13px}
+ .prob.r1{background:var(--lime);color:var(--on-lime)}.prob.r2{background:#F5F6F2;color:#0B0C09}.prob.r3{background:var(--lime-soft);color:#0B0C09}
+ .ticket{position:relative;margin-top:18px;background:var(--elev);border:1px solid #FFB02040;border-radius:var(--r-card);padding:20px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;
+  -webkit-mask:radial-gradient(circle 12px at 0 50%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 12px at 100% 50%,#0000 98%,#000) right/51% 100% no-repeat;
+  mask:radial-gradient(circle 12px at 0 50%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 12px at 100% 50%,#0000 98%,#000) right/51% 100% no-repeat}
+ .seal{width:64px;height:64px;border-radius:50%;border:3px solid var(--gold);color:var(--gold);display:grid;place-items:center;font-weight:800;font-size:13px;text-align:center;line-height:1.1}
+ .ticket small{color:var(--ink2)}.ticket code{color:var(--gold);font-size:12px;direction:ltr;display:inline-block}
+ .stats{margin-top:18px;display:grid;gap:10px}
+ .st{display:grid;grid-template-columns:64px minmax(0,1fr) 64px;align-items:center;text-align:center;gap:10px}
+ .st .v{font:700 16px var(--disp);border-radius:999px;padding:4px 0}
+ .st .v.lead{background:var(--lime);color:var(--on-lime)}
+ .st .bar{height:8px;border-radius:999px;background:var(--elev);display:flex;overflow:hidden;direction:ltr}
+ .st .bar i{background:var(--lime)}.st .bar em{background:var(--ink2);margin-left:auto}
+ .st .lab{font-size:12px;color:var(--ink2);grid-column:1/-1;margin-bottom:-6px}
+ </style>
+ <h2>توقع الذكاء الاصطناعي</h2>
+ <p class="lead">ثلاث خانات بالترتيب حسب الاحتمال، مش حسب الفريق: الأقوى ليموني، والثاني أبيض، والثالث ليموني فاتح. التوقع المختوم يتبان كتذكرة ذهبية.</p>
+ <div class="probs" id="probs"></div>
+ <div class="ticket">
+  <div class="seal">مختوم<br>قبل</div>
+  <div><b>فوز San Jose Earthquakes</b><br><small>ثقة الذكاء الاصطناعي 46% · تختم قبل البداية بـ 32 دقيقة</small><br><code>sha256 · 9f3a…c41e</code></div>
+ </div>
+ <div class="stats" id="stats"></div>
+</section>
+
+<section id="kpi">
+ <style>
+ .kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,160px),1fr));gap:12px}
+ .kpi b{display:block;font:700 clamp(32px,6vw,44px)/1 var(--disp);direction:ltr;text-align:start;margin-top:8px}
+ .kpi span{font-size:13px;color:var(--ink2)}
+ .kpi .up{color:var(--lime);font-size:13px}
+ .track{display:grid;grid-template-columns:repeat(30,minmax(0,1fr));gap:3px;margin-top:14px;direction:ltr}
+ .track i{height:28px;border-radius:4px;background:var(--elev)}
+ .track .g{background:var(--lime)}.track .y{background:var(--gold)}.track .r{background:var(--loss)}
+ .lb{margin-top:18px;display:grid;gap:8px}
+ .lbr{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-in);padding:10px 14px}
+ .lbr.me{border-color:var(--lime);background:#C6F4320F}
+ .rk{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font:700 14px var(--disp);background:var(--elev)}
+ .rk.g1{background:var(--gold);color:#0B0C09}.rk.g2{background:#C9CDD3;color:#0B0C09}.rk.g3{background:#C07A45;color:#0B0C09}
+ </style>
+ <h2>المؤشرات والترتيب</h2>
+ <p class="lead">أرقام كبيرة بخط مضغوط، وشريط 30 يوم لدقة الذكاء الاصطناعي، وترتيب اللاعبين بإبراز مكانك أنت.</p>
+ <div class="kpis" id="kpis"></div>
+ <div class="card" style="margin-top:14px"><span style="color:var(--ink2);font-size:13px">دقة الذكاء الاصطناعي · آخر 30 يوم</span><div class="track" id="track"></div></div>
+ <div class="lb" id="lb"></div>
+</section>
+
+<section id="pick">
+ <style>
+ .picker{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,130px),1fr));gap:12px}
+ .tile{position:relative;aspect-ratio:1;border-radius:var(--r-card);background:var(--surface);border:2px solid var(--line);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+ .tile .mini{width:52px;height:52px;font-size:16px}
+ .tile[aria-pressed=true]{border-color:var(--lime)}
+ .tile[aria-pressed=true]::after{content:"✓";position:absolute;top:10px;inset-inline-end:10px;width:24px;height:24px;border-radius:50%;background:var(--lime);color:var(--on-lime);display:grid;place-items:center;font-weight:800;font-size:13px}
+ .pay{margin-top:20px;display:grid;gap:14px;background:linear-gradient(180deg,#2A2208,var(--surface) 55%);border:1px solid #FFB02040}
+ .pay h3{margin:0;font:800 24px/1.2 var(--ar);color:var(--gold)}
+ .pay ul{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+ .pay li::before{content:"✓";color:var(--on-lime);background:var(--lime);border-radius:50%;width:20px;height:20px;display:inline-grid;place-items:center;font-size:12px;margin-inline-end:8px}
+ .cta{height:52px;border:0;border-radius:999px;background:var(--lime);color:var(--on-lime);font-weight:800;font-size:16px}
+ </style>
+ <h2>اختيار الفرق والبريميوم</h2>
+ <p class="lead">شبكة مربعات لاختيار الفرق اللي تتابعها (للتنبيهات)، وكرت البريميوم بالذهبي. الأسعار ماشي محددة بعد، يقرّرها صاحب المشروع.</p>
+ <div class="picker" id="teams"></div>
+ <div class="card pay">
+  <h3>HADAF بريميوم</h3>
+  <ul><li>تنبيهات متقدمة لكل الفرق</li><li>تاريخ كامل للتوقعات وتصدير CSV</li><li>منحنى المعايرة لكل دوري</li></ul>
+  <button class="cta" type="button">اشترك</button>
+ </div>
+</section>
+
+<section id="navbar">
+ <style>
+ .bnav{display:flex;gap:8px;justify-content:center;background:#FFFFFF0D;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid var(--line2);border-radius:999px;padding:8px;width:max-content;max-width:100%;margin:0 auto}
+ .bnav button{height:48px;min-width:48px;border-radius:999px;border:0;background:var(--elev);color:var(--ink2);padding:0 14px;transition:background .2s,color .2s}
+ .bnav button[aria-pressed=true]{background:var(--lime);color:var(--on-lime);font-weight:700;padding:0 22px}
+ </style>
+ <h2>الشريط السفلي</h2>
+ <p class="lead">كبسولة زجاجية عايمة فوق أسفل الشاشة بـ 16px. التبويب النشط يتوسع بالليموني ويبين اسمو.</p>
+ <div class="bnav" id="bnav"></div>
+</section>
+
+<section id="rules">
+ <style>
+ .rules{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
+ .rules .card h3{margin:0 0 8px;font:700 17px var(--body)}.rules ul{margin:0;padding-inline-start:18px;color:var(--ink2);font-size:15px}
+ .yes h3{color:var(--lime)}.no h3{color:var(--loss)}
+ </style>
+ <h2>القواعد</h2>
+ <div class="rules">
+  <div class="card yes"><h3>نستعملو</h3><ul><li>ليموني واحد للحالة النشطة، وذهبي للمختوم والبريميوم</li><li>نص داكن فوق الليموني دايما</li><li>كرت بطل واحد في كل شاشة</li><li>كلاسات منطقية (ps/pe, start/end) باش يتقلب مع العربية</li><li>النتيجة دايما <code>dir="ltr"</code></li></ul></div>
+  <div class="card no"><h3>ما نستعملوش</h3><ul><li>أزرار "راهن الآن" ولا الأودز (HADAF ماشي موقع رهان)</li><li>صور اللاعبين ولقطات المباريات (حقوق الصور)</li><li>الزجاج على كل كرت، نخليه للشريط السفلي والنوافذ فقط</li><li>خطوط أو مكتبات مدفوعة</li></ul></div>
+ </div>
+</section>
+
+<section id="tokens">
+ <style>.copy{height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line2);background:var(--elev);color:var(--ink);margin-bottom:10px}</style>
+ <h2>الكود: Tailwind 4 tokens</h2>
+ <p class="lead">هذا يتحط في <code>app/globals.css</code> داخل <code>@theme</code> كي نطبقو التصميم على الموقع.</p>
+ <button class="copy" id="copyTok" type="button">انسخ الكود</button>
+ <pre id="tok">@theme{
+  --color-bg:#0B0C09; --color-surface:#17181A; --color-elev:#222326;
+  --color-line:#FFFFFF14; --color-line2:#FFFFFF24;
+  --color-lime:#C6F432; --color-lime-soft:#E5F99A; --color-on-lime:#0B0C09;
+  --color-gold:#FFB020; --color-live:#FF3B3B;
+  --color-win:#22C55E; --color-draw:#8A8F98; --color-loss:#EF4444;
+  --color-ink:#F5F6F2; --color-ink2:#A3A6A0; --color-mute:#6B6E68;
+  --radius-card:24px; --radius-in:16px;
+  --font-display:"Barlow Condensed","Cairo",sans-serif;
+  --font-ar-display:"Cairo","IBM Plex Sans Arabic",sans-serif;
+  --font-sans:"IBM Plex Sans Arabic",system-ui,sans-serif;
+}</pre>
+ <p class="note" style="margin-top:24px">HADAF · نظام التصميم v1 · 2026-12-05 · خطوط Google مفتوحة المصدر (SIL OFL)</p>
+</section>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+$("#heroSlot").append($("#heroTpl").content.cloneNode(true));
+
+const colors=[["خلفية","--base","#0B0C09"],["سطح الكرت","--surface","#17181A"],["مرتفع","--elev","#222326"],["ليموني (نشط)","--lime","#C6F432"],["ليموني فاتح","--lime-soft","#E5F99A"],["ذهبي (مختوم)","--gold","#FFB020"],["مباشر","--live","#FF3B3B"],["فوز","--win","#22C55E"],["تعادل","--draw","#8A8F98"],["خسارة","--loss","#EF4444"],["نص أساسي","--ink","#F5F6F2"],["نص ثانوي","--ink2","#A3A6A0"]];
+$("#swatches").innerHTML=colors.map(([n,v,h])=>`<button type="button" data-h="${h}"><div class="chipc" style="background:${h}"></div><div class="meta"><b>${esc(n)}</b><span>${h} · ${v}</span></div></button>`).join("");
+$("#swatches").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const h=b.dataset.h;navigator.clipboard?.writeText(h).then(()=>{$("#copied").textContent="تنسخ "+h},()=>{$("#copied").textContent=h})});
+
+const press=(box,sel)=>box.addEventListener("click",e=>{const b=e.target.closest(sel);if(!b)return;box.querySelectorAll(sel).forEach(x=>x.setAttribute("aria-pressed",x===b))});
+const days=["سبت","أحد","اثنين","ثلاثاء","أربعاء","خميس","جمعة"];
+$("#days").innerHTML=days.map((d,i)=>`<button class="day" type="button" aria-pressed="${i===3}">${d}<b>${12+i}</b></button>`).join("");press($("#days"),".day");
+const lg=[["UCL","أبطال أوروبا"],["EPL","البريميرليغ"],["LIGA","الليغا"],["DZ","الرابطة الجزائرية"],["SPL","الدوري السعودي"]];
+$("#leagues").innerHTML=lg.map(([c,n],i)=>`<button class="chip" type="button" aria-pressed="${i===0}"><i>${c}</i>${n}</button>`).join("");press($("#leagues"),".chip");
+$("#tabs").innerHTML=["التوقع","الإحصائيات","المواجهات","التشكيلة","الترتيب"].map((t,i)=>`<button type="button" aria-pressed="${i===0}">${t}</button>`).join("");press($("#tabs"),"button");
+
+const rows=[["CHE","Chelsea","MCI","Man City","2 - 0","35'",1],["ARS","Arsenal","FCB","Barcelona","1 - 2","34'",1],["MCA","MC Alger","CRB","CR Belouizdad","– : –","20:30",0]];
+$("#rows").innerHTML=rows.map(([a,an,b,bn,s,t,l])=>`<div class="mrow${l?" is-live":""}"><div class="side"><span class="mini">${a}</span><span class="nm">${an}</span></div><div class="sbox"><b>${s}</b><small dir="ltr">${t}</small></div><div class="side away"><span class="mini">${b}</span><span class="nm">${bn}</span></div><button class="star" type="button" aria-pressed="${l===1&&a==="CHE"}" aria-label="متابعة">★</button></div>`).join("");
+$("#rows").addEventListener("click",e=>{const b=e.target.closest(".star");if(b)b.setAttribute("aria-pressed",b.getAttribute("aria-pressed")!=="true")});
+$("#form").innerHTML=["W","D","L","W","W"].map(x=>`<span class="${x}">${x}</span>`).join("");
+
+const pr=[["San Jose",46],["تعادل",28],["Houston",26]];
+const rank=[...pr].sort((a,b)=>b[1]-a[1]).map(x=>x[0]);
+$("#probs").innerHTML=pr.map(([n,p])=>`<div class="prob r${rank.indexOf(n)+1}"><b>${p}%</b><span>${n}</span></div>`).join("");
+const st=[["التسديدات",15,5],["على المرمى",8,3],["الاستحواذ %",55,45],["الركنيات",7,1]];
+$("#stats").innerHTML=st.map(([l,a,b])=>`<div class="st"><div class="lab">${l}</div><span class="v ${a>=b?"lead":""}">${a}</span><div class="bar"><i style="width:${a/(a+b)*100}%"></i><em style="width:${b/(a+b)*100}%"></em></div><span class="v ${b>a?"lead":""}">${b}</span></div>`).join("");
+
+const k=[["مباريات اليوم","229",""],["مباشر الآن","1",""],["دقة الذكاء (30 يوم)","59%","+3 نقاط"],["لاعبين نشطين (7 أيام)","8",""]];
+$("#kpis").innerHTML=k.map(([n,v,u])=>`<div class="card kpi"><span>${n}</span><b>${v}</b>${u?`<span class="up">${u}</span>`:""}</div>`).join("");
+const tr="..........................ggyygyg".slice(-30);
+$("#track").innerHTML=[...tr].map(c=>`<i class="${c==="."?"":c}"></i>`).join("");
+const lb=[[1,"Tikawins","61%"],[2,"Atlas","58%"],[3,"Fennec","55%"],[7,"أنت","51%"]];
+$("#lb").innerHTML=lb.map(([r,n,p])=>`<div class="lbr${n==="أنت"?" me":""}"><span class="rk${r<4?" g"+r:""}">${r}</span><b>${esc(n)}</b><span class="num">${p}</span></div>`).join("");
+
+const tm=[["MCA","MC Alger"],["JSK","JS Kabylie"],["CRB","CR Belouizdad"],["RMA","Real Madrid"],["FCB","Barcelona"],["LIV","Liverpool"]];
+$("#teams").innerHTML=tm.map(([c,n],i)=>`<button class="tile" type="button" aria-pressed="${i===0||i===3}"><span class="mini">${c}</span>${n}</button>`).join("");
+$("#teams").addEventListener("click",e=>{const b=e.target.closest(".tile");if(b)b.setAttribute("aria-pressed",b.getAttribute("aria-pressed")!=="true")});
+
+const nv=[["⌂","الرئيسية"],["★","المتابعة"],["◔","الذكاء"],["☰","الترتيب"]];
+const navDraw=a=>{$("#bnav").innerHTML=nv.map(([i,n],j)=>`<button type="button" aria-pressed="${j===a}" aria-label="${n}" data-i="${j}">${i}${j===a?" "+n:""}</button>`).join("")};navDraw(0);
+$("#bnav").addEventListener("click",e=>{const b=e.target.closest("button");if(b)navDraw(+b.dataset.i)});
+
+$("#copyTok").addEventListener("click",()=>{navigator.clipboard?.writeText($("#tok").textContent).then(()=>{$("#copyTok").textContent="تنسخ ✓"},()=>{})});
+$("#dir").addEventListener("click",()=>{const h=document.documentElement,r=h.dir==="rtl";h.dir=r?"ltr":"rtl";$("#dir").textContent=r?"ارجع للعربية RTL":"جرّب الاتجاه LTR"});
+}
+</script>
+</body>
+</html>
