@@ -87,10 +87,10 @@ export default async function Home({searchParams}:{searchParams:Promise<{s?:stri
     {/* الوسط */}
     <section className="min-w-0" aria-label={t(lang,"h.matches")}>
      {/* المسرح: مباراة اليوم */}
-     {top&&!sp.l&&!sp.live&&<article className="stage relative rounded-[22px] p-4 sm:p-7 mb-5 overflow-hidden">
+     {top&&!sp.l&&!sp.live&&<article className="stage hero-lime relative rounded-[24px] p-4 sm:p-7 mb-5 overflow-hidden">
       <div className="relative flex items-center justify-between gap-3 text-xs text-[#C9CCE0]">
        <span className="flex items-center gap-2 min-w-0">{top.leagueLogo?<img src={top.leagueLogo} alt="" width={18} height={18} referrerPolicy="no-referrer" className="w-[18px] h-[18px] object-contain"/>:null}<span className="truncate">{leagueOf(top,lang)}</span></span>
-       <span className={"shrink-0 rounded-full px-3 py-1 font-semibold "+(top.state==="live"?"bg-pink/15 text-pink":"bg-white/10 text-[#E8EAF2]")}>{top.state==="live"?t(lang,"live_now"):t(lang,"h.match_of_day")}</span>
+       <span className={"hero-chip shrink-0 rounded-full px-3 py-1 font-semibold "+(top.state==="live"?"bg-pink/15 text-pink":"bg-white/10 text-[#E8EAF2]")}>{top.state==="live"?t(lang,"live_now"):t(lang,"h.match_of_day")}</span>
       </div>
       <div className="relative grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 sm:gap-4 mt-5">
        <div className="flex flex-col items-center gap-2.5 text-center min-w-0"><Crest name={top.home} size={72} logo={top.homeLogo}/><b className="text-white text-sm sm:text-base leading-6 line-clamp-2"><bdi>{top.home}</bdi></b>{top.homeRec&&<span className="text-[11px] text-mute tabular-nums">{fmtRec(top.homeRec,lang)}</span>}</div>
@@ -100,7 +100,7 @@ export default async function Home({searchParams}:{searchParams:Promise<{s?:stri
        </div>
        <div className="flex flex-col items-center gap-2.5 text-center min-w-0"><Crest name={top.away} size={72} logo={top.awayLogo}/><b className="text-white text-sm sm:text-base leading-6 line-clamp-2"><bdi>{top.away}</bdi></b>{top.awayRec&&<span className="text-[11px] text-mute tabular-nums">{fmtRec(top.awayRec,lang)}</span>}</div>
       </div>
-      {tp&&tpk&&<div className="relative mt-6 flex items-center gap-4 rounded-2xl bg-[#090C16]/70 border border-white/5 p-3 sm:p-4">
+      {tp&&tpk&&<div className="hero-dark relative mt-6 flex items-center gap-4 rounded-2xl bg-[#090C16]/70 border border-white/5 p-3 sm:p-4">
        <ProbRing h={tp.h} d={tp.d} a={tp.a} size={84} label={tlabel} pct={tp[tpk]} lang={lang}/>
        <div className="flex-1 min-w-0">
         <p className="text-[13px] text-[#C9CCE0]">{t(lang,"h.ai_sealed")} <b className="text-white"><bdi>{tlabel}</bdi></b></p>
