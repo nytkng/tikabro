@@ -39,8 +39,9 @@ Merged: #12 observability, #13 stars v2 on /u, #14+#15+#16 device team alerts (s
 #18 lite cookie httpOnly+secure + docs/ROADMAP_V3.md, #19 docs/design-system.html (DS v1),
 #20 DS v1 site-wide (violet token = lime #C6F432 active, pink token = red #FF4D4D live, gold kept for seal/premium; Barlow Condensed + Cairo via @fontsource),
 #21 lime hero card (.hero-lime), #22 rank-coloured ProbTiles + .ticket-gold sealed panel, #23 mobile floating BottomNav.
+Later the same day: #25 bottom nav hides on scroll + dark color-scheme, #26 AI tables spacing + lib/leagueName.ts, #27 sql/027 all soccer leagues (league_scan; owner must run it), #28 /alerts team picker + lib/teamAlerts.ts, #29 match stats DS style.
 Owner rule since 2026-12-03: merge PRs yourself once all checks are green.
-Next: team picker grid on /me (reuse /api/alerts), stat bars + timeline on match tabs, then ROADMAP_V3 section 1 (leagues table + importer, backtest before enabling).
+Next: confirm sql/027 ran (league_scan count, new leagues on home), per-league calibration report on /ai, leaderboard restyle, weekly winner card.
 Owner to do: enable Dependabot alerts + secret scanning, Turnstile + PLAYER_SECRET keys, pricing decision.
 
 ## v2 progress ≈ 40%
