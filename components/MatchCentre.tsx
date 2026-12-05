@@ -16,7 +16,7 @@ const OTHER:Record<string,string>={fieldGoalPct:"التسديد الميداني
  shotsTotal:"التسديدات",powerPlayGoals:"أهداف التفوق العددي",faceoffPercent:"المواجهات %",hits:"الضربات",blockedShots:"تسديدات مصدودة",takeaways:"الافتكاكات",giveaways:"الكرات الضائعة",penaltyMinutes:"دقائق العقوبة",
  runs:"الأشواط",errors:"الأخطاء",homeRuns:"هوم رن",strikeouts:"الإقصاءات",avg:"معدل الضرب"};
 const POS:Record<string,string>={G:"حارس",GK:"حارس",D:"دفاع",CD:"دفاع",LB:"ظهير",RB:"ظهير",M:"وسط",DM:"ارتكاز",AM:"صانع",F:"هجوم",CF:"مهاجم",LW:"جناح",RW:"جناح"};
-const RES:Record<string,[string,string]>={W:["ف","bg-teal text-bg"],D:["ت","bg-[#4A5273] text-white"],L:["خ","bg-pink text-bg"]};
+const RES:Record<string,[string,string]>={W:["ف","bg-win text-bg"],D:["ت","bg-draw text-bg"],L:["خ","bg-loss text-white"]};
 
 const num=(s:any)=>{const v=parseFloat(String(s??"").replace(/[^\d.\-]/g,""));return isNaN(v)?0:v};
 const L=({children}:{children:React.ReactNode})=><bdi>{children}</bdi>;
@@ -142,14 +142,14 @@ export default async function MatchCentre({id,lang="ar",part="all"}:{id:string;l
    <div className="flex justify-between text-sm mb-3"><span className="text-violet font-semibold"><L>{home.name}</L></span><span className="text-pink font-semibold"><L>{away.name}</L></span></div>
    <div className="flex flex-col gap-3">{d.stats.map(s=>{const t=s.hv+s.av||1;const hp=Math.round(s.hv/t*100);const hw=s.hv>s.av,aw=s.av>s.hv;
     return <div key={s.k}><div className="flex justify-between items-baseline text-sm mb-1">
-     <bdi dir="ltr" className={"font-display text-lg tabular-nums "+(hw?"text-white":"text-mute")}>{s.h}</bdi><span className="text-mute text-xs">{statLabel(s.k,d.soccer,lang)}</span><bdi dir="ltr" className={"font-display text-lg tabular-nums "+(aw?"text-white":"text-mute")}>{s.a}</bdi></div>
-     <div className="flex h-2 rounded-full overflow-hidden gap-[3px] bg-bg"><i style={{width:hp+"%"}} className={"bg-violet "+(hw?"":"opacity-50")}/><i style={{width:(100-hp)+"%"}} className={"bg-pink "+(aw?"":"opacity-50")}/></div></div>})}</div></Card>}
+     <bdi dir="ltr" className={"font-display text-lg tabular-nums min-w-12 text-center rounded-full px-2 "+(hw?"bg-violet text-bg font-bold":"text-mute")}>{s.h}</bdi><span className="text-mute text-xs">{statLabel(s.k,d.soccer,lang)}</span><bdi dir="ltr" className={"font-display text-lg tabular-nums min-w-12 text-center rounded-full px-2 "+(aw?"bg-violet text-bg font-bold":"text-mute")}>{s.a}</bdi></div>
+     <div className="flex h-2 rounded-full overflow-hidden gap-[3px] bg-s3"><i style={{width:hp+"%"}} className={"rounded-full "+(hw?"bg-violet":"bg-[#5A5C60]")}/><i style={{width:(100-hp)+"%"}} className={"rounded-full "+(aw?"bg-violet":"bg-[#5A5C60]")}/></div></div>})}</div></Card>}
 
   {on("lineups")&&hasLine&&d.soccer&&d.pitch.some(x=>x.p.length>=7)&&<Card t={t(lang,"mc.lineups")}><Pitch home={d.pitch[0]} away={d.pitch[1]} lang={lang}/></Card>}
   {on("lineups")&&hasLine&&!(d.soccer&&d.pitch.some(x=>x.p.length>=7))&&<Card t={t(lang,"mc.lineups")}><div className="grid grid-cols-2 gap-4">{d.lineups.map((l,i)=><div key={i} className="min-w-0">
    <div className={"flex justify-between items-center text-sm mb-2 "+(i===0?"text-violet":"text-pink")}><span className="font-semibold truncate"><L>{i===0?home.name:away.name}</L></span>{l.f&&<bdi dir="ltr" className="text-amber tabular-nums text-xs">{l.f}</bdi>}</div>
    <ul className="flex flex-col gap-1.5">{l.p.map((p,k)=><li key={k} className="flex items-center gap-2 text-sm min-w-0">
-    <span className={"w-7 h-7 flex-none rounded-lg flex items-center justify-center font-display tabular-nums text-bg "+(i===0?"bg-violet":"bg-pink")}>{p.j}</span>
+    <span className={"w-7 h-7 flex-none rounded-lg flex items-center justify-center font-display tabular-nums text-bg "+(i===0?"bg-violet":"bg-[#F5F6F2]")}>{p.j}</span>
     <span className="truncate text-white min-w-0 flex-1"><L>{p.n}</L></span>{p.pos&&<span className="text-[10px] text-mute flex-none">{pos(p.pos)}</span>}</li>)}</ul></div>)}</div></Card>}
 
   {on("h2h")&&(d.h2h.length>0||d.form.home.length>0||d.form.away.length>0)&&<Card t={t(lang,"mc.h2h")}>
