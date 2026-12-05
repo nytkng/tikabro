@@ -25,13 +25,16 @@ export function FormBoxes({f,lang,size="sm"}:{f?:string|null;lang:Lang;size?:"sm
 
 /* ===== بلاطات الاحتمال (Polymarket) ===== */
 export function ProbTiles({p,pick,labels,lang}:{p:{h:number;d:number;a:number};pick:"h"|"d"|"a"|null;labels:{h:string;d:string;a:string};lang:Lang}){
+  // ألوان حسب الترتيب (Design System v1): الأقوى ليموني، الثاني أبيض، الثالث ليموني فاتح. النص داكن دايما.
   const ks=(["h","d","a"] as const).filter(k=>k!=="d"||p.d>0);
-  return <div className={"grid gap-2 mt-5 "+(ks.length===3?"grid-cols-3":"grid-cols-2")}>{ks.map(k=>{const on=k===pick;
-    return <div key={k} className={"rounded-xl border px-2 py-3 text-center min-w-0 "+(on?"border-amber/70 bg-amber/10 shadow-[0_0_24px_-10px_var(--color-amber)]":"border-line bg-white/[.02]")}>
-      <div className={"text-[11px] truncate "+(on?"text-amber":"text-mute")}><bdi>{labels[k]}</bdi></div>
-      <b dir="ltr" className={"block font-display text-[30px] leading-9 tabular-nums mt-1 "+(on?"text-amber":"text-[#C9CCE0]")}>{p[k]}%</b>
-      {on?<div className="text-[10px] text-amber/90 mt-0.5">{t(lang,"viz.ai_pick")}</div>:<div className="h-[15px] mt-0.5" aria-hidden/>}
-      <div className="h-1 rounded-full bg-line mt-1 overflow-hidden" aria-hidden><i className="block h-full rounded-full" style={{width:p[k]+"%",background:on?A:k==="h"?V:k==="a"?P:"#4A5273"}}/></div>
+  const order=[...ks].sort((x,y)=>p[y]-p[x]);
+  const tone=["bg-[#C6F432] shadow-[0_0_28px_-10px_#C6F432]","bg-[#F5F6F2]","bg-[#E5F99A]"];
+  return <div className={"grid gap-2 mt-5 "+(ks.length===3?"grid-cols-3":"grid-cols-2")}>{ks.map(k=>{const on=k===pick,r=order.indexOf(k);
+    return <div key={k} className={"rounded-[20px] px-2 py-3 text-center min-w-0 text-[#0B0C09] "+tone[r]}>
+      <div className="text-[11px] font-semibold truncate opacity-75"><bdi>{labels[k]}</bdi></div>
+      <b dir="ltr" className="block font-display text-[32px] leading-9 tabular-nums mt-1">{p[k]}%</b>
+      {on?<div className="text-[10px] font-bold mt-0.5">{t(lang,"viz.ai_pick")}</div>:<div className="h-[15px] mt-0.5" aria-hidden/>}
+      <div className="h-1 rounded-full bg-black/10 mt-1 overflow-hidden" aria-hidden><i className="block h-full rounded-full bg-[#0B0C09]" style={{width:p[k]+"%"}}/></div>
     </div>})}</div>;
 }
 

@@ -128,7 +128,7 @@ export default async function MatchPage({params,searchParams}:{params:Promise<{i
     {TABS.map(x=><a key={x} href={tabHref(x)} aria-current={tab===x?"page":undefined} className={"min-h-[44px] grid place-items-center rounded-lg text-[13px] font-semibold "+(tab===x?"bg-violet !text-bg rounded-full":"text-mute hover:text-white hover:bg-hover")}>{t(lang,("viz.tab_"+x) as Key)}</a>)}
    </nav>
    {tab==="pred"&&<>
-   {pp?<section className="panel relative overflow-hidden p-5 sm:p-6">
+   {pp?<section className={"panel relative overflow-hidden p-5 sm:p-6"+(sealed?" ticket-gold":"")}>
      <div className="flex items-center gap-4">
       <ProbRing h={pp.h} d={pp.d} a={pp.a} size={104} label={aiLabel} pct={aiPct} lang={lang}/>
       <div className="flex-1 min-w-0"><div className="text-xs text-mute">{t(lang,sealed?"m.ai_sealed":"m.ai_now")}</div>
