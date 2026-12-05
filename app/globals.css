@@ -160,3 +160,5 @@ html.lite .bnav{background:#17181A}
 .bnav[data-hide=true]{transform:translateY(calc(100% + 24px));opacity:0;pointer-events:none}
 .bnav .bnav-on,.bnav .bnav-on *{color:#0B0C09!important}
 :root{color-scheme:dark}
+/* مسافة دنيا بين أعمدة كل الجداول (أولوية صفر، أي كلاس يغلبها) */
+:where(table) :where(th,td)+:where(th,td){padding-inline-start:10px}

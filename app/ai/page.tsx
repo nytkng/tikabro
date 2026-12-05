@@ -1,5 +1,6 @@
 // سجل الـ AI العلني: كل توقع مختوم ومحسوم، بلا انتقاء. التجميع الثقيل في SQL (008)، وإذا غاب نحسبو هنا.
 export const dynamic="force-dynamic";
+import {leagueName} from "@/lib/leagueName";
 import {db} from "@/lib/db";
 import Calibration,{type Bin} from "@/components/charts/Calibration";
 import Meter from "@/components/charts/Meter";
@@ -62,11 +63,11 @@ export default async function AI(){
   const brier=wavg(s=>s.brier,s=>s.n),cN=vers.reduce((a,s)=>a+s.crowd_cnt,0);
   const cB=wavg(s=>s.crowd_brier,s=>s.crowd_cnt),mB=wavg(s=>s.model_brier_c,s=>s.crowd_cnt);
   const card="rounded-2xl bg-card border border-line p-5";
-  const th="font-normal pb-2 text-start";const T=(k:Parameters<typeof t>[1],v?:Record<string,string|number>)=>t(lang,k,v);
-  const Table=({rows,name}:{rows:S[];name:(k:string)=>React.ReactNode})=>(<div className="overflow-x-auto"><table className="w-full text-sm tabular-nums">
-    <thead><tr className="text-mute"><th className={th}>{T("ai.col.name")}</th><th className={th}>{T("ai.col.n")}</th><th className={th}>{T("ai.col.hit")}</th><th className={th}>Brier</th><th className={th}>Log loss</th></tr></thead>
-    <tbody>{rows.map(s=><tr key={s.k} className="border-t border-line"><td className="py-2.5 text-white">{name(s.k)}</td><td dir="ltr" className="text-start">{s.n}</td><td dir="ltr" className="text-start">{pct(s.hits,s.n)}%</td>
-      <td dir="ltr" className={"text-start "+(s.brier!=null&&s.brier<0.667?"text-violet":"text-amber")}>{f3(s.brier)}</td><td dir="ltr" className="text-start text-mute">{f3(s.logloss)}</td></tr>)}</tbody></table></div>);
+  const th="font-normal pb-2 px-2 first:ps-0 text-end first:text-start whitespace-nowrap";const td="py-2.5 px-2 text-end whitespace-nowrap";const T=(k:Parameters<typeof t>[1],v?:Record<string,string|number>)=>t(lang,k,v);
+  const Table=({rows,name}:{rows:S[];name:(k:string)=>React.ReactNode})=>(<div className="overflow-x-auto -mx-1 px-1"><table className="w-full text-sm tabular-nums">
+    <thead><tr className="text-mute text-xs"><th className={th}>{T("ai.col.name")}</th><th className={th}>{T("ai.col.n")}</th><th className={th}>{T("ai.col.hit")}</th><th className={th}>Brier</th><th className={th+" hidden sm:table-cell"}>Log loss</th></tr></thead>
+    <tbody>{rows.map(s=><tr key={s.k} className="border-t border-line"><td className="py-2.5 pe-2 text-white leading-5 min-w-[9rem]">{name(s.k)}</td><td dir="ltr" className={td}>{s.n}</td><td dir="ltr" className={td}>{pct(s.hits,s.n)}%</td>
+      <td dir="ltr" className={td+" font-semibold "+(s.brier!=null&&s.brier<0.667?"text-violet":"text-amber")}>{f3(s.brier)}</td><td dir="ltr" className={td+" text-mute hidden sm:table-cell"}>{f3(s.logloss)}</td></tr>)}</tbody></table></div>);
   return(<div className="flex flex-col gap-6">
    <section className={card}>
     <h1 className="text-3xl font-bold text-white">{T("ai.title")}</h1>
@@ -82,11 +83,11 @@ export default async function AI(){
    </section>
 
    {vers.length>0&&<section className={card}><h2 className="text-lg font-semibold text-white mb-4">{T("ai.versions")}</h2><Table rows={vers} name={k=><bdi>{VER(lang)[k]||k}</bdi>}/></section>}
-   {lgs.length>0&&<section className={card}><h2 className="text-lg font-semibold text-white mb-4">{T("ai.by_league")}</h2><Table rows={lgs} name={k=>(lang==="ar"?arLeague(k)||NAMES[k]:null)||<bdi>{k}</bdi>}/></section>}
+   {lgs.length>0&&<section className={card}><h2 className="text-lg font-semibold text-white mb-4">{T("ai.by_league")}</h2><Table rows={lgs} name={k=>(lang==="ar"?arLeague(k)||NAMES[k]:null)||<bdi>{leagueName(k)}</bdi>}/></section>}
 
    {lgs.filter(s=>s.n>=5).length>=2&&<section className={card}><h2 className="text-lg font-semibold text-white mb-1">{t(lang,"viz.bubble")}</h2>
     <p className="text-sm text-mute mb-4 leading-7">{t(lang,"viz.bubble_note")}</p>
-    <LeagueBubbles lang={lang} data={lgs.map(s=>({k:s.k,label:(lang==="ar"?arLeague(s.k)||NAMES[s.k]:null)||s.k,n:s.n,hit:pct(s.hits,s.n)}))}/></section>}
+    <LeagueBubbles lang={lang} data={lgs.map(s=>({k:s.k,label:(lang==="ar"?arLeague(s.k)||NAMES[s.k]:null)||leagueName(s.k),n:s.n,hit:pct(s.hits,s.n)}))}/></section>}
 
    {dm.size>0&&<section className={card}><h2 className="text-lg font-semibold text-white mb-1">{T("hm.title")}</h2><p className="text-sm text-mute mb-4 leading-7">{T("hm.note")}</p><DayHeat days={[...dm.values()]} lang={lang}/></section>}
    {rps!=null&&<section className={card}><h2 className="text-lg font-semibold text-white mb-1">{T("ai.rps")}</h2><p className="font-display text-4xl text-white tabular-nums my-2" dir="ltr">{rps.toFixed(3)} <span className="text-sm text-mute font-sans">n={rn}</span></p><p className="text-sm text-mute leading-7">{T("ai.rps_note")}</p></section>}
