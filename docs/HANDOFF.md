@@ -34,6 +34,15 @@ Read this file first, then `docs/MASTER_PLAN_V2.md`. Last updated 2026-12-01 (co
 - `middleware.ts`: nonce CSP with strict-dynamic. GitHub Actions: security (Gitleaks, Semgrep CE, npm audit), weekly ZAP baseline, smoke test of 10 pages + CSP nonce, Dependabot. `.gitleaksignore` covers the public VAPID key.
 - Never add workflows that get database access without explicit permission.
 
+## Update 2026-12-05
+Merged: #12 observability, #13 stars v2 on /u, #14+#15+#16 device team alerts (sql/025 unused, sql/026 run; bell per team on match page),
+#18 lite cookie httpOnly+secure + docs/ROADMAP_V3.md, #19 docs/design-system.html (DS v1),
+#20 DS v1 site-wide (violet token = lime #C6F432 active, pink token = red #FF4D4D live, gold kept for seal/premium; Barlow Condensed + Cairo via @fontsource),
+#21 lime hero card (.hero-lime), #22 rank-coloured ProbTiles + .ticket-gold sealed panel, #23 mobile floating BottomNav.
+Owner rule since 2026-12-03: merge PRs yourself once all checks are green.
+Next: team picker grid on /me (reuse /api/alerts), stat bars + timeline on match tabs, then ROADMAP_V3 section 1 (leagues table + importer, backtest before enabling).
+Owner to do: enable Dependabot alerts + secret scanning, Turnstile + PLAYER_SECRET keys, pricing decision.
+
 ## v2 progress ≈ 40%
 Done: E1 scanning, E3 nonce CSP, E5 smoke tests, B1 history backfill, A1 peer score, A3 confidence picks,
 /me dashboard (calibration, Brier, peer trend), stars v2 + badges (lib/badges.ts), monthly divisions,
