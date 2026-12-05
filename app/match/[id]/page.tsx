@@ -125,7 +125,7 @@ export default async function MatchPage({params,searchParams}:{params:Promise<{i
    </section>
    {diverge&&<div role="note" className="flex flex-wrap items-center gap-2.5 rounded-xl border border-line bg-s2 px-3 py-2.5 text-[13px] leading-6"><span className="shrink-0 inline-flex items-center gap-1 rounded-full bg-loss/10 text-[#F08A8D] border border-loss/30 px-2.5 h-7 text-xs font-semibold">⚠️ {t(lang,"d2.diverge")}</span><span className="text-[#C9CCE0] min-w-0">{diverge}</span></div>}
    <nav id="tabs" aria-label={t(lang,"viz.tabs")} className="p-1 bg-card grid grid-cols-4 gap-1 rounded-xl border border-line">
-    {TABS.map(x=><a key={x} href={tabHref(x)} aria-current={tab===x?"page":undefined} className={"min-h-[44px] grid place-items-center rounded-lg text-[13px] font-semibold "+(tab===x?"bg-white !text-[#0B0D14]":"text-mute hover:text-white hover:bg-hover")}>{t(lang,("viz.tab_"+x) as Key)}</a>)}
+    {TABS.map(x=><a key={x} href={tabHref(x)} aria-current={tab===x?"page":undefined} className={"min-h-[44px] grid place-items-center rounded-lg text-[13px] font-semibold "+(tab===x?"bg-violet !text-bg rounded-full":"text-mute hover:text-white hover:bg-hover")}>{t(lang,("viz.tab_"+x) as Key)}</a>)}
    </nav>
    {tab==="pred"&&<>
    {pp?<section className="panel relative overflow-hidden p-5 sm:p-6">

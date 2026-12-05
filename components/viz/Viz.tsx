@@ -1,6 +1,6 @@
 // رسومات SVG مكتوبة باليد (بلا مكتبات، بلا JS في المتصفح). كلها مكونات سيرفر.
 import {t,type Lang} from "@/lib/i18n";
-const V="#8B7CFF",P="#E879A6",A="#FFB020",M="#9AA1B5",R="#F87171";
+const V="#C6F432",P="#FF4D4D",A="#FFB020",M="#9AA1B5",R="#F87171";
 const r1=(x:number)=>Math.round(x*10)/10;
 
 /** منحنى ناعم يمر على النقاط (Catmull-Rom → Bezier) */

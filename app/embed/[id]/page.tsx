@@ -16,7 +16,7 @@ export default async function Embed({params,searchParams}:{params:Promise<{id:st
       <a href={link} target="_blank" rel="noopener" className="block font-semibold mt-1 hover:underline">{m.home} – {m.away}</a>
       <div className="mt-3 flex flex-col gap-2">{rows.map(([k,v])=><div key={k} className="text-sm">
         <div className="flex justify-between text-[#C9CCE0]"><span>{k}</span><b dir="ltr" className="tabular-nums text-white">{v}%</b></div>
-        <div className="h-2 rounded-full bg-[#1E2436] mt-1 overflow-hidden"><i className="block h-full bg-[#8B7CFF]" style={{width:`${v}%`}}/></div></div>)}</div>
+        <div className="h-2 rounded-full bg-[#1E2436] mt-1 overflow-hidden"><i className="block h-full bg-[#C6F432]" style={{width:`${v}%`}}/></div></div>)}</div>
     </>:<p className="text-sm text-[#9AA1B5] mt-2">—</p>}
     <a href="https://tikabro.thenytkng.workers.dev" target="_blank" rel="noopener" className="block text-xs text-[#9AA1B5] mt-4 underline">{t(lang,"emb.powered")}</a>
   </div>);

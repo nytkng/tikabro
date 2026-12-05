@@ -65,7 +65,7 @@ export default function Pitch({home,away,lang}:{home:Team;away:Team;lang:Lang}){
     <path d={`M${W/2-30} ${M+bh}A40 40 0 0 0 ${W/2+30} ${M+bh}`}/><path d={`M${W/2-30} ${H-M-bh}A40 40 0 0 1 ${W/2+30} ${H-M-bh}`}/>
    </g>
    <g fill="#fff" fillOpacity=".35"><circle cx={W/2} cy={MID} r="2.5"/><circle cx={W/2} cy={M+44} r="2"/><circle cx={W/2} cy={H-M-44} r="2"/></g>
-   {place(ar,true,"#E879A6")}{place(hr,false,"#8B7CFF")}
+   {place(ar,true,"#FF4D4D")}{place(hr,false,"#C6F432")}
   </svg>
   <div className="flex justify-between items-center text-sm mt-2 text-violet"><span className="font-semibold truncate"><bdi>{home.name}</bdi></span>{home.f&&<bdi dir="ltr" className="text-amber tabular-nums text-xs">{home.f}</bdi>}</div>
   <div className="sr-only">{[home,away].map((x,i)=><ul key={i} aria-label={lab(x)}>{x.p.map((p,k)=><li key={k}><bdi>{p.j} {p.n}</bdi>{badges(p)?" — "+badges(p):""}</li>)}</ul>)}</div>

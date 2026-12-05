@@ -178,7 +178,7 @@ export default async function Home({searchParams}:{searchParams:Promise<{s?:stri
       <Seal size={54} className="absolute top-4 end-4 rotate-[-8deg]">{t(lang,"h.friends_seal")}</Seal>
       <h2 className="text-[15px] font-semibold text-white">{t(lang,"h.friends_t")}</h2>
       <p className="text-[13px] text-[#C9CCE0] mt-1.5 leading-6 max-w-[200px]">{t(lang,"h.friends_p")}</p>
-      <span className="mt-4 inline-flex items-center h-11 px-5 rounded-xl bg-white text-[#0B0D14] text-sm font-semibold">{t(lang,"h.friends_cta")}</span>
+      <span className="mt-4 inline-flex items-center h-11 px-5 rounded-xl bg-violet text-bg text-sm font-semibold">{t(lang,"h.friends_cta")}</span>
      </a>
     </aside>
    </div>

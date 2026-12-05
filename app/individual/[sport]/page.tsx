@@ -33,7 +33,7 @@ export default async function Page({params}:{params:Promise<{sport:string}>}){
   return (
     <main className="mx-auto max-w-4xl p-4" dir={dirOf(lang)}>
       <nav className="mb-4 flex gap-2 overflow-x-auto">
-        {IND_SPORTS.map(s=><Link key={s} href={`/individual/${s}`} className={`whitespace-nowrap rounded-2xl border border-line px-3 py-1.5 text-sm ${s===sport?"bg-violet-600 text-white":"bg-card text-mute"}`}>{indLabel(s,lang)}</Link>)}
+        {IND_SPORTS.map(s=><Link key={s} href={`/individual/${s}`} className={`whitespace-nowrap rounded-2xl border border-line px-3 py-1.5 text-sm ${s===sport?"bg-violet text-bg font-semibold":"bg-card text-mute"}`}>{indLabel(s,lang)}</Link>)}
       </nav>
       <h1 className="font-display mb-4 text-2xl text-white">{indLabel(sport,lang)}</h1>
       {list.length===0?(

@@ -77,7 +77,7 @@ export default async function AI(){
      <div><dt className="text-sm text-mute">{T("ai.rate")}</dt><dd className="font-display text-4xl text-violet mt-1 tabular-nums" dir="ltr">{pct(hits,n)}%</dd></div>
      <div><dt className="text-sm text-mute">{T("ai.brier_lower")}</dt><dd className="font-display text-4xl text-white mt-1 tabular-nums" dir="ltr">{f3(brier)}</dd></div>
     </dl>
-    {brier!=null&&<div className="mt-5 flex flex-col gap-3"><Meter label={T("ai.ours")} value={brier} color="#8B7CFF" lang={lang}/><Meter label={T("ai.uniform")} value={0.667} color="#9AA1B5" lang={lang}/></div>}
+    {brier!=null&&<div className="mt-5 flex flex-col gap-3"><Meter label={T("ai.ours")} value={brier} color="#C6F432" lang={lang}/><Meter label={T("ai.uniform")} value={0.667} color="#9AA1B5" lang={lang}/></div>}
     <p className="text-sm text-mute mt-4 leading-7">{T("ai.brier_note")}</p></>}
    </section>
 
@@ -107,7 +107,7 @@ export default async function AI(){
    {cN>0&&cB!=null&&mB!=null&&<section className={card}>
     <h2 className="text-lg font-semibold text-white mb-1">{T("ai.vs_crowd")}</h2>
     <p className="text-sm text-mute mb-4 leading-7">{T("ai.vs_note",{n:cN})}</p>
-    <div className="flex flex-col gap-3"><Meter label={T("ai.ai")} value={mB} color="#8B7CFF" lang={lang}/><Meter label={T("ai.crowd")} value={cB} color="#E879A6" lang={lang}/></div>
+    <div className="flex flex-col gap-3"><Meter label={T("ai.ai")} value={mB} color="#C6F432" lang={lang}/><Meter label={T("ai.crowd")} value={cB} color="#FF4D4D" lang={lang}/></div>
     <p className="mt-4 font-semibold text-white">{T(Math.abs(mB-cB)<0.005?"ai.tie":mB<cB?"ai.ai_better":"ai.crowd_better")}</p>
    </section>}
 

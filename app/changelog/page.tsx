@@ -13,7 +13,7 @@ export default async function Changelog(){
    </section>
    <ol className="relative flex flex-col gap-5 border-s border-line ms-3 ps-5">
     {releasesFor(lang).map(r=>{const [lbk,cl]=BADGE[r.status];const lb=t(lang,lbk);return(<li key={r.version} className="relative">
-     <span className={"absolute -start-[27px] top-6 size-3 rounded-full "+(r.status==="current"?"bg-violet shadow-[0_0_12px_#8B7CFF]":r.status==="planned"?"bg-amber":"bg-line")}/>
+     <span className={"absolute -start-[27px] top-6 size-3 rounded-full "+(r.status==="current"?"bg-violet shadow-[0_0_12px_#C6F432]":r.status==="planned"?"bg-amber":"bg-line")}/>
      <article className="rounded-2xl bg-card border border-line p-5">
       <div className="flex flex-wrap items-center gap-2"><code dir="ltr" className="text-sm text-white font-mono">{r.version}</code><span className={"text-xs rounded-full border px-2 py-0.5 "+cl}>{lb}</span><span dir="ltr" className="text-xs text-mute ms-auto tabular-nums">{r.date}</span></div>
       <h2 className="text-lg font-semibold text-white mt-2">{r.name}</h2>

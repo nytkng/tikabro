@@ -1,5 +1,5 @@
 // شعار الفريق من المصدر، وإذا ما كانش نرجعو لحرف ملوّن فوق درع.
-const cols=["#8B7CFF","#E879A6","#5EC8B8","#FFB020"];
+const cols=["#C6F432","#FF4D4D","#5EC8B8","#FFB020"];
 export default function Crest({name,size=40,logo}:{name:string;size?:number;logo?:string|null}){
   if(logo&&/default-team-logo/i.test(logo))logo=null;
   if(logo)return <span aria-hidden="true" className="crest grid place-items-center flex-none rounded-full" style={{width:size,height:size}}><img src={logo} alt="" width={size} height={size} loading="lazy" decoding="async" referrerPolicy="no-referrer" className="object-contain" style={{width:size*0.82,height:size*0.82}}/></span>;

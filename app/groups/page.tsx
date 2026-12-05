@@ -12,7 +12,7 @@ export default async function Groups(){
   if(!me)return(<section className={card}>
     <h1 className="font-display text-2xl font-bold text-white mb-3">{t(lang,"gr.title")}</h1>
     <p className="text-mute leading-7 mb-4">{t(lang,"gr.pitch")}</p>
-    <a href="/login" className="btn h-11 rounded-xl bg-white !text-[#0B0D14] font-semibold px-5 inline-flex items-center">{t(lang,"gr.login_start")}</a>
+    <a href="/login" className="btn h-11 rounded-xl bg-violet !text-bg font-semibold px-5 inline-flex items-center">{t(lang,"gr.login_start")}</a>
   </section>);
   const rows=await db<M[]>(`group_members?player_id=eq.${me.id}&select=group_id,groups(name,code,owner)&order=joined_at.desc`);
   return(<div className="flex flex-col gap-4">

@@ -80,8 +80,8 @@ export default async function Learn(){
      <div key={x.k} className="grid grid-cols-[1fr_auto_auto_auto] items-center gap-3 py-2.5 border-t border-line first:border-0 text-sm">
       <span className="text-white">{monthName(lang,+mm)} <span dir="ltr">{y}</span> <span className="text-mute text-xs">(<span dir="ltr">{x.n}</span>)</span></span>
       <span className="text-violet tabular-nums" dir="ltr">AI {x.ai.toFixed(3)}</span>
-      <span className="text-[#E879A6] tabular-nums" dir="ltr">{x.cr.toFixed(3)}</span>
-      <span className={"text-xs rounded-full px-2 py-0.5 border "+(wk==="crowd"?"border-[#E879A6]/50 text-[#E879A6]":wk==="ai"?"border-violet/50 text-violet":"border-line text-mute")}>{w}</span>
+      <span className="text-[#FF4D4D] tabular-nums" dir="ltr">{x.cr.toFixed(3)}</span>
+      <span className={"text-xs rounded-full px-2 py-0.5 border "+(wk==="crowd"?"border-[#FF4D4D]/50 text-[#FF4D4D]":wk==="ai"?"border-violet/50 text-violet":"border-line text-mute")}>{w}</span>
      </div>)})}</div>}
    </section>
   </div>);
