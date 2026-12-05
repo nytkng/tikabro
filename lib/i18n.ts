@@ -18,6 +18,7 @@ const D={
  menu:{ar:"القائمة",fr:"Menu",en:"Menu"},
  "nav.matches":{ar:"المباريات",fr:"Matchs",en:"Matches"},
  "nav.radar":{ar:"رادار",fr:"Radar",en:"Radar"},
+ "nav.alerts":{ar:"تنبيهاتي",fr:"Mes alertes",en:"My alerts"},
  "nav.creator":{ar:"للبث",fr:"Streamers",en:"Streamers"},
  "nav.leaders":{ar:"الترتيب",fr:"Classement",en:"Leaderboard"},
  "nav.groups":{ar:"دوريات الأصحاب",fr:"Ligues entre amis",en:"Friends leagues"},
