@@ -30,7 +30,7 @@ export default async function KpiTracker({lang,todayCount,liveCount}:{lang:Lang;
 
   // 30 يوم، من الأقدم للأحدث
   const days=Array.from({length:30},(_,i)=>{const d=new Date(Date.now()-(29-i)*864e5);return dayKey(d)});
-  const tone=(r:number|undefined)=>r===undefined?"bg-[#1E2436]":r>=60?"bg-teal":r>=40?"bg-amber":"bg-pink";
+  const tone=(r:number|undefined)=>r===undefined?"bg-s3":r>=60?"bg-violet":r>=40?"bg-amber":"bg-pink";
 
   const kpis:[string,string|number][]=[
     [T("kpi.today"),todayCount],
@@ -48,7 +48,7 @@ export default async function KpiTracker({lang,todayCount,liveCount}:{lang:Lang;
         {days.map(d=>{const g=byDay.get(d);const r=g?Math.round(g.h/g.n*100):undefined;
           return <i key={d} title={r===undefined?d:`${d}: ${r}%`} className={"h-6 rounded-[3px] "+tone(r)}/>})}
       </div>
-      <div className="flex gap-3 text-[11px] text-mute mt-2"><span><i className="inline-block size-2 rounded-sm bg-teal me-1"/>≥60%</span><span><i className="inline-block size-2 rounded-sm bg-amber me-1"/>40–59%</span><span><i className="inline-block size-2 rounded-sm bg-pink me-1"/>&lt;40%</span></div>
+      <div className="flex gap-3 text-[11px] text-mute mt-2"><span><i className="inline-block size-2 rounded-sm bg-violet me-1"/>≥60%</span><span><i className="inline-block size-2 rounded-sm bg-amber me-1"/>40–59%</span><span><i className="inline-block size-2 rounded-sm bg-pink me-1"/>&lt;40%</span></div>
     </div>
   </section>);
 }

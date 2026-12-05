@@ -32,7 +32,7 @@ export default async function Group({params,searchParams}:{params:Promise<{code:
       <a href="/groups" className="text-mute text-sm hover:text-violet">{t(lang,"gr.back")}</a>
       <h1 className="font-display text-2xl font-bold text-white mt-2">{g.name}</h1>
       <p className="text-mute text-sm mt-1">{t(lang,"gr.members",{n:count})}</p>
-      {!isMember&&<div className="mt-4">{me?(count>=50?<p className="text-amber">{t(lang,"gr.full")}</p>:<GroupJoin mode="joinCode" code={g.code} lang={lang}/>):<a href="/login" className="btn h-11 rounded-xl bg-white !text-[#0B0D14] font-semibold px-5 inline-flex items-center">{t(lang,"gr.login_join")}</a>}</div>}
+      {!isMember&&<div className="mt-4">{me?(count>=50?<p className="text-amber">{t(lang,"gr.full")}</p>:<GroupJoin mode="joinCode" code={g.code} lang={lang}/>):<a href="/login" className="btn h-11 rounded-xl bg-violet !text-bg font-semibold px-5 inline-flex items-center">{t(lang,"gr.login_join")}</a>}</div>}
     </section>
     <section className={card}>
       <div className="flex gap-2 mb-4 text-sm"><a href={`/groups/${g.code}`} className={tab(!all)}>{t(lang,"gr.week")}</a><a href={`/groups/${g.code}?r=all`} className={tab(all)}>{t(lang,"gr.all")}</a></div>
@@ -44,7 +44,7 @@ export default async function Group({params,searchParams}:{params:Promise<{code:
       <h2 className="font-display text-lg font-bold text-pink mb-3">{t(lang,"gr.invite")}</h2>
       <p className="text-mute text-sm mb-2">{t(lang,"gr.code")} <span dir="ltr" className="text-white font-mono tracking-widest">{g.code}</span></p>
       <input readOnly value={link} dir="ltr" className="w-full h-11 rounded-xl bg-bg border border-line px-3 text-white mb-3"/>
-      <a href={wa} target="_blank" rel="noopener noreferrer" className="btn h-11 rounded-xl bg-white !text-[#0B0D14] font-semibold px-5 inline-flex items-center">{t(lang,"gr.send_wa")}</a>
+      <a href={wa} target="_blank" rel="noopener noreferrer" className="btn h-11 rounded-xl bg-violet !text-bg font-semibold px-5 inline-flex items-center">{t(lang,"gr.send_wa")}</a>
     </section>
     {isMember&&<GroupJoin mode="leave" code={g.code} lang={lang}/>}
   </div>);

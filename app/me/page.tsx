@@ -26,7 +26,7 @@ export default async function Me(){
   if(!me)return(<section className={card}>
     <h1 className="font-display text-2xl text-white mb-3">{T("me.title")}</h1>
     <p className="text-mute leading-7 mb-4">{T("me.login")}</p>
-    <a href="/login" className="btn h-11 rounded-xl bg-white !text-[#0B0D14] font-semibold px-5 inline-flex items-center">{T("me.login_btn")}</a>
+    <a href="/login" className="btn h-11 rounded-xl bg-violet !text-bg font-semibold px-5 inline-flex items-center">{T("me.login_btn")}</a>
   </section>);
 
   const id=me.id;
@@ -130,7 +130,7 @@ export default async function Me(){
       <p className="text-xs text-mute leading-6 mb-3">{T("me.peer_note")}</p>
       {P.length?<svg viewBox={`0 0 ${W} ${H}`} className="block w-full h-[120px]" preserveAspectRatio="none" role="img" aria-label={T("me.peer_h")}>
         <line x1="0" x2={W} y1={mid} y2={mid} stroke="#1E2436"/>
-        {P.map((p,i)=>{const h=Math.abs(p.v)/M*(H/2-4),pos=p.v>=0;return <rect key={p.c.match_id+p.c.kickoff} x={i*bw+1} y={pos?mid-h:mid} width={Math.max(bw-2,1)} height={Math.max(h,0.5)} rx="1" fill={pos?"#5EC8B8":"#E879A6"}><title>{sign(p.v)}</title></rect>})}
+        {P.map((p,i)=>{const h=Math.abs(p.v)/M*(H/2-4),pos=p.v>=0;return <rect key={p.c.match_id+p.c.kickoff} x={i*bw+1} y={pos?mid-h:mid} width={Math.max(bw-2,1)} height={Math.max(h,0.5)} rx="1" fill={pos?"#5EC8B8":"#FF4D4D"}><title>{sign(p.v)}</title></rect>})}
       </svg>:<p className="text-mute text-sm">{T("me.peer_none")}</p>}
       {peerLast!==null&&<p className="text-sm text-[#C9CCE0] mt-3">{T("me.peer_avg")}: <b dir="ltr" className="tabular-nums text-white">{sign(peerLast)}</b></p>}
     </section>

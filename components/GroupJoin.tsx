@@ -21,7 +21,7 @@ export default function GroupJoin({mode,code,lang="ar"}:{mode:Mode;code?:string;
       router.refresh();
     }catch{setErr(t(lang,"gr.net"))}finally{setBusy(false)}
   }
-  const btn="btn h-11 rounded-xl bg-white !text-[#0B0D14] font-semibold px-5 disabled:opacity-60";
+  const btn="btn h-11 rounded-xl bg-violet !text-bg font-semibold px-5 disabled:opacity-60";
   if(mode==="leave")return(<div><button onClick={()=>go()} disabled={busy} className="text-sm text-mute hover:text-pink">{busy?"...":t(lang,"gr.leave")}</button>{err&&<p className="text-pink text-sm mt-2">{err}</p>}</div>);
   if(mode==="joinCode")return(<div><button onClick={()=>go()} disabled={busy} className={btn}>{busy?"...":t(lang,"gr.join_this")}</button>{err&&<p className="text-pink text-sm mt-2">{err}</p>}</div>);
   return(<form onSubmit={go} className="flex flex-col gap-2">

@@ -11,8 +11,8 @@ export default function Calibration({bins:raw,lang="ar"}:{bins:Bin[];lang?:Lang}
       {[0,.5,1].map(t=><g key={t}><line x1={pad} x2={W} y1={H-t*H} y2={H-t*H} stroke="#1E2436"/><text x={0} y={H-t*H+3} fontSize="8" fill="#9AA1B5">{t*100}</text></g>)}
       {bins.map((b,i)=>{const x=pad+i*bw+2,w=(bw-6)/2,s=b.n?b.said:0,h=b.n?b.happened:0;return <g key={i}>
         <title>{`${i*10}–${i*10+10}%: `+t(lang,"ai.cal_tip",{s:Math.round(s*100),h:Math.round(h*100),n:b.n})}</title>
-        <rect x={x} y={H-s*H} width={w} height={s*H} rx="2" fill="none" stroke="#8B7CFF" strokeWidth="1.2"/>
-        <rect x={x+w+2} y={H-h*H} width={w} height={h*H} rx="2" fill="#8B7CFF" opacity={b.n<20?.45:1}/>
+        <rect x={x} y={H-s*H} width={w} height={s*H} rx="2" fill="none" stroke="#C6F432" strokeWidth="1.2"/>
+        <rect x={x+w+2} y={H-h*H} width={w} height={h*H} rx="2" fill="#C6F432" opacity={b.n<20?.45:1}/>
         <text x={x+w} y={H+12} fontSize="8" fill="#9AA1B5" textAnchor="middle">{i*10}</text></g>})}
     </svg>
     <figcaption className="flex gap-4 text-xs text-mute mt-2 justify-end" dir={dirOf(lang)}>

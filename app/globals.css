@@ -1,5 +1,5 @@
 @import "tailwindcss";
-@theme{--color-bg:#0B0E13;--color-s1:#0B0E13;--color-s2:#11151C;--color-s3:#171C25;--color-stroke:#232A36;--color-win:#2FBF71;--color-draw:#8B93A1;--color-loss:#E5484D;--color-surface:#141824;--color-line:#232A36;--color-ink:#E8EAF2;--color-mute:#9AA1B5;--color-violet:#8B7CFF;--color-amber:#FFB020;--color-pink:#E879A6;--color-teal:#5EC8B8;--font-sans:"IBM Plex Sans Arabic",system-ui,sans-serif;--font-display:"Lalezar","IBM Plex Sans Arabic",sans-serif;--color-card:#11151C;--color-hover:#171C25}
+@theme{--color-bg:#0B0C09;--color-s1:#0B0C09;--color-s2:#17181A;--color-s3:#222326;--color-stroke:#2A2B2E;--color-win:#22C55E;--color-draw:#8A8F98;--color-loss:#EF4444;--color-surface:#17181A;--color-line:#2A2B2E;--color-ink:#F5F6F2;--color-mute:#A3A6A0;--color-violet:#C6F432;--color-amber:#FFB020;--color-pink:#FF4D4D;--color-teal:#5EC8B8;--font-sans:"IBM Plex Sans Arabic",system-ui,sans-serif;--font-display:"Barlow Condensed","Cairo","IBM Plex Sans Arabic",sans-serif;--color-lime:#C6F432;--color-lime-soft:#E5F99A;--color-on-lime:#0B0C09;--color-gold:#FFB020;--color-live:#FF4D4D;--radius-card:24px;--color-card:#17181A;--color-hover:#222326}
 body{background:radial-gradient(900px 420px at 85% -8%,#1B1840 0%,rgba(11,13,20,0) 70%),#0B0E13;color:#E8EAF2;font-family:var(--font-sans);font-variant-numeric:tabular-nums;margin:0}
 a{color:inherit;text-decoration:none}
 button,a.btn{min-height:44px}
@@ -101,3 +101,37 @@ html.lite img{display:none!important}
 html.lite .crest{background:#232A36}
 html.lite *,html.lite *::before,html.lite *::after{animation:none!important;transition:none!important;backdrop-filter:none!important;box-shadow:none!important}
 .empty-note::before{content:attr(data-t)}
+
+/* ===== Design System v1 (docs/design-system.html): ليموني للنشط، ذهبي للمختوم، أحمر للمباشر ===== */
+:root{--surface-1:#17181A;--surface-2:#1C1D20;--edge:#2A2B2E;--glow-amber:rgba(255,176,32,.28);--lime:#C6F432;--on-lime:#0B0C09}
+body{background:radial-gradient(1000px 500px at 80% -10%,rgba(198,244,50,.07) 0%,transparent 65%),#0B0C09;color:#F5F6F2}
+:lang(ar) .font-display{font-family:"Cairo","Barlow Condensed",sans-serif;font-weight:800}
+.font-display,.scoreboard,.score-cell{font-variant-numeric:tabular-nums}
+:focus-visible{outline-color:#C6F432}
+.hdr{background:linear-gradient(180deg,rgba(11,12,9,.96),rgba(11,12,9,.86))}
+.panel{background:#17181A;border-color:#FFFFFF14;border-radius:24px;box-shadow:none}
+.stage{background:radial-gradient(120% 80% at 50% -20%,rgba(198,244,50,.12),transparent 60%),linear-gradient(180deg,#1C1D20,#121310);border-color:#FFFFFF14;box-shadow:0 30px 60px -40px rgba(198,244,50,.25)}
+.scoreboard{background:#0B0C09;border-color:#FFFFFF14}
+.chip{border-color:#FFFFFF24;color:#F5F6F2}
+.chip.on,.day-tab.on,.sport-pill.on{background:#C6F432;color:#0B0C09;border-color:#C6F432;font-weight:700;box-shadow:0 0 24px rgba(198,244,50,.22)}
+.chip.on-pink{border-color:#FF4D4D}
+.sport-pill{border-radius:999px;color:#F5F6F2}
+.sport-pill.on .cnt{color:#0B0C09;background:rgba(0,0,0,.12)}
+.day-tab{border-radius:999px}
+.seg{border-radius:999px;background:#222326;border-color:transparent}
+.seg label{border-radius:999px}
+.seg input:checked+label{background:#C6F432;color:#0B0C09;box-shadow:none}
+.seg input:checked+label span{color:#0B0C09}
+.seg input:focus-visible+label,.side-link.on{outline-color:#C6F432}
+.side-link.on{box-shadow:inset -3px 0 0 #C6F432}
+.cta{color:#0B0C09;background:#C6F432;box-shadow:0 10px 28px -12px rgba(198,244,50,.45);border-radius:999px}
+.tick-card{background:#17181A;border-color:#2A2B2E}.tick-card:hover{border-color:rgba(255,77,77,.5)}
+.live-dot{background:#FF4D4D}
+.mrow[data-st=live]{background:linear-gradient(270deg,rgba(255,77,77,.07),transparent 40%)}
+.mrow[data-st=live]::after{content:"";position:absolute;inset-block:8px;inset-inline-start:0;width:3px;border-radius:3px;background:#FF4D4D}
+.ai-tick{background:#C6F432;box-shadow:0 0 0 3px rgba(198,244,50,.18)}
+.ai-chip{color:#F5F6F2;background:rgba(198,244,50,.10);border-color:rgba(198,244,50,.35)}
+.ai-chip.hit{background:rgba(34,197,94,.12);border-color:rgba(34,197,94,.45);color:#86EFAC}
+.lg-head{background:linear-gradient(90deg,rgba(255,255,255,.015),rgba(255,255,255,.03))}
+.steps li b{background:#0B0C09}
+html.lite body{background:#0B0C09}

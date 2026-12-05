@@ -24,7 +24,7 @@ export default async function Search({searchParams}:{searchParams:Promise<{q?:st
     <h1 className="font-display text-3xl text-white">{t(lang,"s.title")}</h1>
     <form action="/search" role="search" className="flex gap-2">
       <input name="q" defaultValue={q} autoFocus minLength={2} maxLength={40} placeholder={t(lang,"s.ph")} aria-label={t(lang,"s.ph")} className="flex-1 h-12 rounded-xl bg-s2 border border-line px-4 text-white placeholder:text-mute focus:outline-none focus:border-violet"/>
-      <button className="h-12 px-5 rounded-xl bg-white text-[#0B0E13] font-semibold">{t(lang,"s.go")}</button></form>
+      <button className="h-12 px-5 rounded-xl bg-violet text-bg font-semibold">{t(lang,"s.go")}</button></form>
     {q.length>=2&&!teams.length&&<p className="panel p-5 text-sm text-mute leading-7">{t(lang,"s.none",{q})}</p>}
     {teams.length>0&&<section><h2 className="text-lg font-semibold text-white mb-3">{t(lang,"s.teams")}</h2>
      <ul className="grid sm:grid-cols-2 gap-2">{teams.map(x=><li key={x.sport+x.id}><a href={`/team/${x.sport}/${x.id}`} className="panel flex items-center gap-3 p-3 hover:border-[#3A4352]">
