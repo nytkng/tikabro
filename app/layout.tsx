@@ -7,7 +7,7 @@ import InstallPrompt from "@/components/InstallPrompt";
 import {getLang,getLite} from "@/lib/lang";
 import {t,dirOf} from "@/lib/i18n";
 export const metadata:Metadata={title:{default:"هدف — الأرينا",template:"%s · هدف"},description:"توقعات رياضية مختومة وشفافة. تحدّى الـ AI وأثبت أنك متوقع حقيقي. للتوقعات فقط، بلا مراهنة.",metadataBase:new URL(process.env.SITE_URL||"https://tikabro.thenytkng.workers.dev")};
-export const viewport:Viewport={themeColor:"#0B0E13",width:"device-width",initialScale:1};
+export const viewport:Viewport={themeColor:"#0B0C09",colorScheme:"dark",width:"device-width",initialScale:1};
 export default async function Root({children}:{children:React.ReactNode}){
   const lang=await getLang(),lite=await getLite();
   return(<html lang={lang} dir={dirOf(lang)} className={lite?"lite":undefined}><body><Header/><main className="mx-auto max-w-[1320px] px-3 sm:px-6 py-5 pb-28 md:pb-20">{children}</main>
