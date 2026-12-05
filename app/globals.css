@@ -135,3 +135,18 @@ body{background:radial-gradient(1000px 500px at 80% -10%,rgba(198,244,50,.07) 0%
 .lg-head{background:linear-gradient(90deg,rgba(255,255,255,.015),rgba(255,255,255,.03))}
 .steps li b{background:#0B0C09}
 html.lite body{background:#0B0C09}
+/* الكرت البطل الليموني: مباراة اليوم */
+.hero-lime{background:#C6F432;border:0;box-shadow:0 0 48px -8px rgba(198,244,50,.35);padding-bottom:44px}
+.hero-lime::before{display:none}
+.hero-lime::after{content:"";position:absolute;top:auto;bottom:-1px;inset-inline:auto;left:50%;transform:translateX(-50%);width:132px;height:20px;border-radius:20px 20px 0 0;background:#0B0C09;filter:none}
+.hero-lime :is(.text-white,.text-\[\#C9CCE0\],.text-\[\#E8EAF2\]):not(:is(.scoreboard,.hero-dark) *){color:#0B0C09}
+.hero-lime .text-mute:not(:is(.scoreboard,.hero-dark) *){color:rgba(11,12,9,.66)}
+.hero-lime .hero-chip.hero-chip{background:#0B0C09;color:#C6F432!important}
+.hero-lime .hero-chip.text-pink{color:#FF4D4D!important}
+.hero-lime .crest-fb{box-shadow:0 0 0 3px #0B0C09!important}
+.hero-lime .crest{background:#fff;box-shadow:0 0 0 3px #0B0C09,0 8px 18px -8px rgba(0,0,0,.5)}
+.hero-lime .scoreboard{background:#0B0C09;border-color:transparent;box-shadow:none}
+.hero-lime .hero-dark{background:#0B0C09;border-color:transparent}
+.hero-lime .cta{background:#0B0C09;color:#C6F432;box-shadow:none}
+.hero-lime .seal-mark{background:#0B0C09}
+html.lite .hero-lime::after{display:none}
