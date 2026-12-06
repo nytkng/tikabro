@@ -42,6 +42,9 @@ export default async function Home({searchParams}:{searchParams:Promise<{s?:stri
   const leagues=[...lg.entries()].sort((a,b)=>rank(a[1].slug)-rank(b[1].slug)||b[1].n-a[1].n);
   const groups=new Map<string,Match[]>();for(const m of ms){const k=m.league||t(lang,"h.other");if(!groups.has(k))groups.set(k,[]);groups.get(k)!.push(m)}
   const ordered=[...groups.entries()].sort((a,b)=>(a[1].some(m=>m.state==="live")?0:1)-(b[1].some(m=>m.state==="live")?0:1)||rank(a[1][0].slug)-rank(b[1][0].slug)||b[1].length-a[1].length);
+  // حد العرض: الصفحة تتحضّر في Cloudflare بوقت معالج محدود. نعرضو ~90 ماتش كاملين، والباقي عنوان دوري برك.
+  const BUDGET=sp.l?100000:90;let used=0;const full=new Set<string>();
+  ordered.forEach(([name,list],gi)=>{if(gi<6||used+list.length<=BUDGET){full.add(name);used+=list.length}});
   const pre=inSport.filter(m=>m.probs&&m.state==="pre");
   const top=pre.sort((a,b)=>rank(a.slug)-rank(b.slug)||Math.max(b.probs!.h,b.probs!.a)-Math.max(a.probs!.h,a.probs!.a))[0]||inSport.find(m=>m.state==="live");
   const days=[-2,-1,0,1,2].map(o=>algDate(o));
@@ -137,7 +140,13 @@ export default async function Home({searchParams}:{searchParams:Promise<{s?:stri
       <fieldset className="seg mb-3"><legend className="sr-only">{t(lang,"h.filter")}</legend>
        {([["all",t(lang,"h.f_all"),ms.length],["live",t(lang,"live"),st.live],["pre",t(lang,"h.f_pre"),st.pre],["post",t(lang,"final"),st.post]] as const).map(([k,lbl,n],i)=><span key={k} className="contents"><input type="radio" name="f" id={"f-"+k} defaultChecked={i===0} className="sr-only"/><label htmlFor={"f-"+k}>{lbl}<span className="tabular-nums">{n}</span></label></span>)}
       </fieldset>
-      <div className="flex flex-col gap-3">{ordered.map(([name,list],gi)=><details key={name} open={gi<10} className="lgroup panel overflow-hidden">
+      <div className="flex flex-col gap-3">{ordered.map(([name,list],gi)=>!full.has(name)?<a key={name} href={q({l:list[0].slug||list[0].league})} className="lgroup panel flex items-center gap-2.5 ps-4 pe-3 h-12 hover:bg-hover">
+        {list[0].leagueLogo?<img src={list[0].leagueLogo} alt="" width={22} height={22} loading="lazy" referrerPolicy="no-referrer" className="w-[22px] h-[22px] object-contain"/>:<span className="w-[22px] h-[22px] rounded bg-line"/>}
+        <span className="flex-1 truncate text-[14px] font-semibold text-white">{leagueOf(list[0],lang)||name}</span>
+        {list.some(m=>m.state==="live")&&<i className="live-dot !mb-0"/>}
+        <span className="text-xs text-mute tabular-nums">{list.length}</span>
+        <span className="text-[11px] text-violet px-2">{t(lang,"h.league")}</span>
+       </a>:<details key={name} open={gi<10} className="lgroup panel overflow-hidden">
        <summary className="lg-head flex items-center gap-2.5 ps-4 pe-2 h-12 cursor-pointer select-none">
         {list[0].leagueLogo?<img src={list[0].leagueLogo} alt="" width={22} height={22} loading="lazy" referrerPolicy="no-referrer" className="w-[22px] h-[22px] object-contain"/>:<span className="w-[22px] h-[22px] rounded bg-line"/>}
         <span className="flex-1 truncate text-[14px] font-semibold text-white">{leagueOf(list[0],lang)||name}</span>
