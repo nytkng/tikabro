@@ -23,15 +23,15 @@ Prediction sites sell confidence. HADAF sells **proof**.
 ## 2. Exclusive features (ordered backlog)
 Each item has a definition of done. Ship one per PR.
 
-1. **Safe pick (double chance).** Done in PR 36 on the match page. Next: show it as a chip in MatchRow when the straight pick is below 55%, and grade it separately on /ai (hit rate of 1X/X2).
+1. **Safe pick (double chance).** Done: match page (PR 36), MatchRow chip (PR 44), graded on /ai (PR 45). Was: show it as a chip in MatchRow when the straight pick is below 55%, and grade it separately on /ai (hit rate of 1X/X2).
 2. **Honest slip builder ("قسيمة ذكية").** Done: /slip (PR 40, markets PR 41). Remaining: share as an image card. The user adds legs (1X2, double chance, BTTS, over/under). The page shows the true combined probability from HADAF's model next to the bookmaker's implied probability, plus the expected value. It warns when the slip has more than 6 legs and suggests the 3 weakest legs to drop. Done when it works for any match on the site and is shareable as an image card.
-3. **My slips ("قسائمي").** The user logs a slip; each leg is matched to a HADAF prediction. After settlement it shows the user's hit rate per market against the AI's. Done when the owner's 5 Dec slip appears with a per-leg comparison (data is already in docs/data).
+3. **My slips ("قسائمي").** Done: /slips (PR 43). The user logs a slip; each leg is matched to a HADAF prediction. After settlement it shows the user's hit rate per market against the AI's. Done when the owner's 5 Dec slip appears with a per-leg comparison (data is already in docs/data).
 4. **Market model.** Exists (sql/018, Dixon-Coles, sealed BTTS and over 2.5); used in /slip. Remaining: over 1.5/3.5 and team-to-score. Poisson goals model per team (attack/defence from recent results) giving BTTS, over 1.5/2.5/3.5 and team-to-score probabilities. Sealed like 1X2. Backtest RPS/Brier against the openfootball data before going live (method: docs/BACKTEST_PI.md).
 5. **Public seal audit.** Done: /verify (PR 37). /verify shows `seal_audit` live: total sealed, 0 after kick-off, median minutes before kick-off, and a "check any match" box. Done when the numbers on the page match the SQL view.
 6. **Upset radar.** Matches where the AI and the crowd disagree by 20 points or more, ranked by disagreement. Graded afterwards: who was right, AI or crowd.
 7. **Why this pick (Darja).** A template-generated explanation from model inputs (form, Elo gap, home edge, draw risk). No LLM cost. For example: "الهلال في فورمة 4 انتصارات، والفرق في القوة كبير، لكن خطر التعادل 27%".
 8. **Calibration by league.** On /ai, per league: a reliability curve and the Brier score against the 0.667 baseline. Leagues below baseline get a public "low confidence" label.
-9. **Weekly winner card.** Auto-generated share image of the best forecaster of the week, for TikTok/Instagram (the owner has about 1M followers).
+9. **Weekly winner card.** Done: /api/card/week (PR 47). Auto-generated share image of the best forecaster of the week, for TikTok/Instagram (the owner has about 1M followers).
 10. **Streamer duel.** In TikTok live mode, the audience picks against the AI on one match, with a live tally and a sealed result card.
 
 ## 3. Data coverage (status)
