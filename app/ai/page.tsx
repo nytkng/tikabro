@@ -57,6 +57,12 @@ export default async function AI(){
   for(const r of rr){const k=r.settled_at.slice(0,10);const x=dm.get(k)||{d:k,n:0,h:0};x.n++;if(r.hit)x.h++;dm.set(k,x);
     if(r.p_draw!=null){const ph=sc(r.p_home)!,pd=sc(r.p_draw)!;const oh=r.outcome==="home"?1:0,od=r.outcome==="draw"?1:0;rs+=((ph-oh)**2+(ph+pd-oh-od)**2)/2;rn++}}
   const rps=rn?rs/rn:null;
+  // الاختيار الآمن (فرصة مزدوجة) مقابل الاختيار المباشر، على نفس الماتشات (3 نتائج ممكنة)، آخر 92 يوم
+  const sg={all:{n:0,s:0,d:0},low:{n:0,s:0,d:0}};
+  for(const r of rr){if(r.p_draw==null)continue;const ph=sc(r.p_home)!,pd=sc(r.p_draw)!,pa=sc(r.p_away)!;
+    const straight=ph>=pd&&ph>=pa?"home":pa>=pd?"away":"draw";const dcHome=ph+pd>=pa+pd;
+    const sHit=r.outcome===straight,dHit=r.outcome==="draw"||r.outcome===(dcHome?"home":"away");
+    for(const g of [sg.all,...(Math.max(ph,pd,pa)<0.55?[sg.low]:[])]){g.n++;if(sHit)g.s++;if(dHit)g.d++}}
   const vers=summary.filter(s=>s.grp==="version"),lgs=summary.filter(s=>s.grp==="league");
   const n=vers.reduce((a,s)=>a+s.n,0),hits=vers.reduce((a,s)=>a+s.hits,0);
   const wavg=(f:(s:S)=>number|null,w:(s:S)=>number)=>{let a=0,b=0;for(const s of vers){const v=f(s);if(v!=null){a+=v*w(s);b+=w(s)}}return b?a/b:null};
@@ -90,6 +96,13 @@ export default async function AI(){
     <LeagueBubbles lang={lang} data={lgs.map(s=>({k:s.k,label:(lang==="ar"?arLeague(s.k)||NAMES[s.k]:null)||leagueName(s.k),n:s.n,hit:pct(s.hits,s.n)}))}/></section>}
 
    {dm.size>0&&<section className={card}><h2 className="text-lg font-semibold text-white mb-1">{T("hm.title")}</h2><p className="text-sm text-mute mb-4 leading-7">{T("hm.note")}</p><DayHeat days={[...dm.values()]} lang={lang}/></section>}
+   {sg.all.n>0&&(()=>{const X=({"ar": ["الاختيار الآمن مقابل الاختيار المباشر", "على نفس الماتشات، آخر 3 شهور. الاختيار الآمن = فوز الفريق الأقوى أو تعادل.", "كل الماتشات", "كي يكون الذكاء الاصطناعي أقل من 55%", "مباشر", "آمن"], "fr": ["Choix sûr contre choix direct", "Mêmes matchs, 3 derniers mois. Choix sûr = victoire du favori ou nul.", "Tous les matchs", "Quand l'IA est sous 55 %", "Direct", "Sûr"], "en": ["Safe pick vs straight pick", "Same matches, last 3 months. Safe pick = the stronger side wins or draws.", "All matches", "When the AI is under 55%", "Straight", "Safe"]} as Record<string,string[]>)[lang]||[];const P=(a:number,n:number)=>n?Math.round(100*a/n)+"%":"—";
+    return <section className={card}><h2 className="text-lg font-semibold text-white mb-1">{X[0]}</h2><p className="text-sm text-mute mb-4 leading-7">{X[1]}</p>
+     <div className="grid sm:grid-cols-2 gap-3">{[[X[2],sg.all],[X[3],sg.low]].map(([k,g])=>{const v=g as {n:number;s:number;d:number};return <div key={String(k)} className="rounded-2xl bg-s3 p-4">
+      <span className="text-xs text-mute">{String(k)} · <bdi dir="ltr">{v.n}</bdi></span>
+      <div className="grid grid-cols-2 gap-2 mt-2"><div><span className="text-xs text-mute">{X[4]}</span><b className="block font-display text-3xl text-white tabular-nums"><bdi dir="ltr">{P(v.s,v.n)}</bdi></b></div>
+       <div><span className="text-xs text-mute">{X[5]}</span><b className="block font-display text-3xl text-[#C6F432] tabular-nums"><bdi dir="ltr">{P(v.d,v.n)}</bdi></b></div></div></div>})}</div>
+    </section>})()}
    {rps!=null&&<section className={card}><h2 className="text-lg font-semibold text-white mb-1">{T("ai.rps")}</h2><p className="font-display text-4xl text-white tabular-nums my-2" dir="ltr">{rps.toFixed(3)} <span className="text-sm text-mute font-sans">n={rn}</span></p><p className="text-sm text-mute leading-7">{T("ai.rps_note")}</p></section>}
    {(()=>{const L=lgs.filter(s=>s.n>=10&&s.brier!=null).map(s=>({s,sk:1-(s.brier as number)/0.667})).sort((a,b)=>b.sk-a.sk);if(L.length<2)return null;const mx=Math.max(.01,...L.map(x=>x.sk));
     return <section className={card}><h2 className="text-lg font-semibold text-white mb-1">{T("tr.title")}</h2><p className="text-sm text-mute mb-4 leading-7">{T("tr.note")}</p>

@@ -50,7 +50,7 @@ export default async function Profile({params}:{params:Promise<{nick:string}>}){
     {p.bio&&<p className="relative text-[#C9CCE0] mt-4 leading-7 text-sm">{p.bio}</p>}
    </section>
    <section className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">{tiles.map(([t,v,c])=>
-     <div key={t} className="panel p-4"><div className="text-xs text-mute">{t}</div><b dir="ltr" className={"block font-display text-3xl mt-1 text-start tabular-nums "+c}>{v}</b></div>)}</section>
+     <div key={t} className="panel p-4"><div className="text-xs text-mute">{t}</div><b className={"block font-display text-3xl mt-1 text-start tabular-nums "+c}><bdi dir="ltr">{v}</bdi></b></div>)}</section>
    <p className="text-xs text-mute leading-6 -mt-1">{T("u.stars_note")}</p>
    <section className="panel p-5 sm:p-6"><div className="flex items-center justify-between gap-3 mb-4"><h2 className="font-display text-xl text-white flex items-center gap-2"><i aria-hidden className="w-1.5 h-5 rounded-full bg-amber"/>{T("u.recent")}</h2>
      {(hits+miss)>0&&<span className="text-xs text-mute"><b className="text-teal tabular-nums">{hits}</b> {T("u.hits")} · <b className="text-pink tabular-nums">{miss}</b> {T("u.misses")}</span>}</div>

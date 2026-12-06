@@ -29,7 +29,7 @@ export default async function Verify({searchParams}:{searchParams:Promise<{q?:st
     <h1 className="text-2xl font-bold">{t(l,"ledger.title")}</h1>
     {audit&&<section aria-label={AU[0]} className="panel p-4">
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">{[[AU[0],audit.sealed_total,""],[AU[1],audit.before_kickoff,"text-[#C6F432]"],[AU[2],audit.after_kickoff,audit.after_kickoff===0?"text-[#C6F432]":"text-loss"],[AU[3],audit.median_minutes_before,""]].map(([k,v,c])=>
-        <div key={String(k)} className="rounded-2xl bg-s3 p-3"><span className="block text-xs text-mute">{k}</span><b dir="ltr" className={"block font-display text-3xl tabular-nums mt-1 "+c}>{Number(v).toLocaleString("en-US")}</b></div>)}</div>
+        <div key={String(k)} className="rounded-2xl bg-s3 p-3"><span className="block text-xs text-mute">{k}</span><b className={"block font-display text-3xl tabular-nums mt-1 "+c}><bdi dir="ltr">{Number(v).toLocaleString("en-US")}</bdi></b></div>)}</div>
       <p className="text-xs text-mute mt-3 leading-6">{AU[5]} · {AU[4]}: <bdi dir="ltr">{audit.min_minutes_before}</bdi></p>
     </section>}
     <section className={box}>

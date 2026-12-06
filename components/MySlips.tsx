@@ -34,9 +34,9 @@ export default function MySlips({lang}:{lang:Lang}){
     <p className="text-xs text-mute leading-6">{tx.note}</p>
     {tot.n>0&&<section className="stage p-5">
       <div className="grid grid-cols-3 gap-3 items-end">
-        <div><span className="text-xs text-mute">{tx.you}</span><b dir="ltr" className="block font-display text-[40px] leading-none text-[#C6F432] tabular-nums">{pct(tot.me,tot.n)}</b></div>
-        <div><span className="text-xs text-mute">{tx.ai}</span><b dir="ltr" className="block font-display text-[40px] leading-none text-white tabular-nums">{pct(tot.ai,tot.n)}</b></div>
-        <div className="text-xs text-mute"><b dir="ltr" className="block font-display text-2xl text-white tabular-nums">{tot.n}</b>{tx.legs}</div>
+        <div><span className="text-xs text-mute">{tx.you}</span><b className="block font-display text-[40px] leading-none text-[#C6F432] tabular-nums"><bdi dir="ltr">{pct(tot.me,tot.n)}</bdi></b></div>
+        <div><span className="text-xs text-mute">{tx.ai}</span><b className="block font-display text-[40px] leading-none text-white tabular-nums"><bdi dir="ltr">{pct(tot.ai,tot.n)}</bdi></b></div>
+        <div className="text-xs text-mute"><b className="block font-display text-2xl text-white tabular-nums"><bdi dir="ltr">{tot.n}</bdi></b>{tx.legs}</div>
       </div>
       <h2 className="text-sm text-mute mt-5 mb-2">{tx.by}</h2>
       <ul className="flex flex-col gap-2">{Object.entries(agg).map(([k,v])=><li key={k} className="grid grid-cols-[1fr_auto_auto] gap-4 items-center text-sm">

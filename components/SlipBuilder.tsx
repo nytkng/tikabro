@@ -62,16 +62,16 @@ export default function SlipBuilder({matches,lang}:{matches:SlipMatch[];lang:Lan
           <div className="grid grid-cols-3 gap-2 items-end">
             <label className="flex flex-col gap-1 text-[11px] text-mute">{tx.odds}<input inputMode="decimal" value={l.odds} onChange={e=>set(l.id,{odds:e.target.value})} placeholder="1.50" dir="ltr"
               className="h-11 rounded-xl bg-s3 border border-line px-3 text-[16px] text-white tabular-nums outline-none focus:border-[#C6F432]"/></label>
-            <div className="text-[11px] text-mute">{tx.prob}<b dir="ltr" className="block font-display text-2xl text-white tabular-nums">{fmtPct(p)}</b></div>
-            <div className="text-[11px] text-mute">{tx.ev}<b dir="ltr" className={"block font-display text-2xl tabular-nums "+(ev==null?"text-mute":ev>=0?"text-[#C6F432]":"text-loss")}>{ev==null?"—":(ev>=0?"+":"")+(ev*100).toFixed(0)+"%"}</b></div>
+            <div className="text-[11px] text-mute">{tx.prob}<b className="block font-display text-2xl text-white tabular-nums"><bdi dir="ltr">{fmtPct(p)}</bdi></b></div>
+            <div className="text-[11px] text-mute">{tx.ev}<b className={"block font-display text-2xl tabular-nums "+(ev==null?"text-mute":ev>=0?"text-[#C6F432]":"text-loss")}><bdi dir="ltr">{ev==null?"—":(ev>=0?"+":"")+(ev*100).toFixed(0)+"%"}</bdi></b></div>
           </div>
         </div>)})}
     </section>
 
     {rows.length>0&&<section className="stage p-5 flex flex-col gap-4" aria-live="polite">
       <div className="grid grid-cols-2 gap-3">
-        <div><span className="text-xs text-mute">{tx.total}</span><b dir="ltr" className={"block font-display text-[44px] leading-none tabular-nums "+(tp>=0.25?"text-[#C6F432]":tp>=0.05?"text-amber":"text-loss")}>{fmtPct(tp)}</b></div>
-        <div><span className="text-xs text-mute">{tx.book}</span><b dir="ltr" className="block font-display text-[44px] leading-none tabular-nums text-white">{to?fmtPct(1/to):"—"}</b>{to&&<span dir="ltr" className="text-xs text-mute">@{to.toFixed(2)}</span>}</div>
+        <div><span className="text-xs text-mute">{tx.total}</span><b className={"block font-display text-[44px] leading-none tabular-nums "+(tp>=0.25?"text-[#C6F432]":tp>=0.05?"text-amber":"text-loss")}><bdi dir="ltr">{fmtPct(tp)}</bdi></b></div>
+        <div><span className="text-xs text-mute">{tx.book}</span><b className="block font-display text-[44px] leading-none tabular-nums text-white"><bdi dir="ltr">{to?fmtPct(1/to):"—"}</bdi></b>{to&&<span dir="ltr" className="text-xs text-mute">@{to.toFixed(2)}</span>}</div>
       </div>
       {ev!=null&&<p className="text-sm"><b className={ev>=0?"text-[#C6F432]":"text-loss"} dir="ltr">{(ev>=0?"+":"")+(ev*100).toFixed(0)}%</b> <span className="text-mute">{tx.value} {tx.perStake} · {ev>=0?tx.good:tx.bad}</span></p>}
       {rows.length>6&&<p className="text-sm text-amber leading-7">{tx.long(rows.length)}</p>}
