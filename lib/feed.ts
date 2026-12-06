@@ -4,7 +4,7 @@ import {predict,predictTwoWay,type Rec} from "./model";
 import type {Match,Sport} from "./types";
 import {arLeague} from "./arabic";
 export type Row={id:string;eid:string;sport:string;slug:string|null;league_name:string|null;league_logo:string|null;kickoff:string;state:string|null;detail:string|null;clock:string|null;home:string;away:string;home_logo:string|null;away_logo:string|null;home_rec:string|null;away_rec:string|null;score_h:number|null;score_a:number|null;home_form?:string|null;away_form?:string|null};
-const SPORT:Record<string,Sport>={soccer:"football",basketball:"basketball",hockey:"hockey",football:"american",baseball:"baseball",rugby:"rugby","rugby-league":"rugby",volleyball:"volleyball","australian-football":"aussie",lacrosse:"lacrosse","field-hockey":"fieldhockey"};
+const SPORT:Record<string,Sport>={soccer:"football",basketball:"basketball",hockey:"hockey",football:"american",baseball:"baseball",rugby:"rugby","rugby-league":"rugby",volleyball:"volleyball","australian-football":"aussie",lacrosse:"lacrosse","field-hockey":"fieldhockey",handball:"handball"};
 const rec=(s:string|null):Rec|null=>{if(!s||!/^\d+(-\d+){1,2}$/.test(s))return null;const a=s.split("-").map(Number);return a.length===3?{w:a[0],d:a[1],l:a[2]}:{w:a[0],d:0,l:a[1]}};
 export const COLS="id,eid,sport,slug,league_name,league_logo,kickoff,state,detail,clock,home,away,home_logo,away_logo,home_rec,away_rec,score_h,score_a";
 // أعمدة الفورمة (016) اختيارية: إذا ما زال ما تطبقش الـ SQL، نعاودو بلاها
@@ -25,6 +25,18 @@ export async function dayFromDB(date:string):Promise<Match[]|null>{
   const rows=await sel(c=>`matches?kickoff=gte.${encodeURIComponent(start)}&kickoff=lt.${encodeURIComponent(end)}&select=${c}&order=kickoff.asc&limit=3000`);
   if(!rows||!rows.length)return null;
   return rows.map(toMatch);
+}
+// نسخة خفيفة للصفحة الرئيسية: ماتشات رياضة وحدة برك + عدّ خفيف لكل الرياضات (باش نبقاو تحت حد المعالج في Cloudflare).
+export async function dayFast(date:string,sport:Sport):Promise<{list:Match[];counts:Map<string,number>;total:number}|null>{
+  const start=new Date(date+"T00:00:00+01:00").toISOString(),end=new Date(Date.parse(start)+864e5).toISOString();
+  const rng=`kickoff=gte.${encodeURIComponent(start)}&kickoff=lt.${encodeURIComponent(end)}`;
+  const dbs=Object.keys(SPORT).filter(k=>SPORT[k]===sport);
+  const [cnt,rows]=await Promise.all([
+    db<{sport:string}[]>(`matches?${rng}&select=sport&limit=6000`),
+    dbs.length?sel(c=>`matches?${rng}&sport=in.(${dbs.join(",")})&select=${c}&order=kickoff.asc&limit=1500`):Promise.resolve([] as Row[])]);
+  if(!cnt||!cnt.length)return null;
+  const counts=new Map<string,number>();for(const r of cnt){const k=SPORT[r.sport]||"football";counts.set(k,(counts.get(k)||0)+1)}
+  return {list:(rows||[]).map(toMatch),counts,total:cnt.length};
 }
 export async function matchFromDB(eid:string):Promise<Match|null>{
   const r=await sel(c=>`matches?eid=eq.${encodeURIComponent(eid)}&select=${c}&limit=1`);
