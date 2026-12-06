@@ -27,7 +27,7 @@ export default async function Leaders({searchParams}:{searchParams:Promise<{r?:s
   const pod=[top3[1],top3[0],top3[2]].map((x,k)=>x?{x,r:[2,1,3][k]}:null);
   return(<div className="flex flex-col gap-5">
    <header className="stage relative overflow-hidden rounded-[22px] p-5 sm:p-7"><div className="relative">
-    <h1 className="font-display text-[32px] text-white leading-tight">{t(lang,"ld.title")}</h1><p className="text-sm text-[#C9CCE0] mt-1">{t(lang,"ld.sub")}</p>
+    <h1 className="font-display text-[32px] text-white leading-tight">{t(lang,"ld.title")}</h1><p className="text-sm text-[#C9CCE0] mt-1">{t(lang,"ld.sub")}</p><a href="/api/card/week" target="_blank" rel="noopener" className="chip mt-3 inline-flex">{lang==="fr"?"Carte du gagnant de la semaine (image)":lang==="en"?"Weekly winner card (image)":"بطاقة فائز الأسبوع (صورة)"} ↗</a>
     {list.length>0&&<div className="grid grid-cols-3 items-end gap-2 mt-6">{pod.map((o,k)=>o?<div key={k} className="flex flex-col items-center gap-2 min-w-0 text-center">
       <span className="medal !w-11 !h-11 !text-base" style={{["--m" as string]:med[o.r-1]}}>{o.r}</span>
       <span className={"text-[13px] font-semibold truncate max-w-full "+(o.x.ai?"text-amber":"text-white")}>{nameEl(o.x)}</span>
