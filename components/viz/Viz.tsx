@@ -29,13 +29,28 @@ export function ProbTiles({p,pick,labels,lang}:{p:{h:number;d:number;a:number};p
   const ks=(["h","d","a"] as const).filter(k=>k!=="d"||p.d>0);
   const order=[...ks].sort((x,y)=>p[y]-p[x]);
   const tone=["bg-[#C6F432] shadow-[0_0_28px_-10px_#C6F432]","bg-[#F5F6F2]","bg-[#E5F99A]"];
-  return <div className={"grid gap-2 mt-5 "+(ks.length===3?"grid-cols-3":"grid-cols-2")}>{ks.map(k=>{const on=k===pick,r=order.indexOf(k);
+  return <><div className={"grid gap-2 mt-5 "+(ks.length===3?"grid-cols-3":"grid-cols-2")}>{ks.map(k=>{const on=k===pick,r=order.indexOf(k);
     return <div key={k} className={"rounded-[20px] px-2 py-3 text-center min-w-0 text-[#0B0C09] "+tone[r]}>
       <div className="text-[11px] font-semibold truncate opacity-75"><bdi>{labels[k]}</bdi></div>
       <b dir="ltr" className="block font-display text-[32px] leading-9 tabular-nums mt-1">{p[k]}%</b>
       {on?<div className="text-[10px] font-bold mt-0.5">{t(lang,"viz.ai_pick")}</div>:<div className="h-[15px] mt-0.5" aria-hidden/>}
       <div className="h-1 rounded-full bg-black/10 mt-1 overflow-hidden" aria-hidden><i className="block h-full rounded-full bg-[#0B0C09]" style={{width:p[k]+"%"}}/></div>
-    </div>})}</div>;
+    </div>})}</div>
+    {ks.length===3&&<SafePick p={p} labels={labels} lang={lang}/>}</>;
+}
+
+/* الاختيار الآمن (فرصة مزدوجة): فوز أو تعادل. يغطي التعادلات اللي يفوّتها الاختيار المباشر. */
+const SP={ar:{t:"الاختيار الآمن",or:"أو تعادل",w:"فوز",n:"أكثر أمانا من الاختيار المباشر بـ"},fr:{t:"Choix sûr",or:"ou nul",w:"",n:"Plus sûr que le choix direct de"},en:{t:"Safe pick",or:"or draw",w:"",n:"Safer than the straight pick by"}};
+function SafePick({p,labels,lang}:{p:{h:number;d:number;a:number};labels:{h:string;d:string;a:string};lang:Lang}){
+  const x=SP[lang as keyof typeof SP]||SP.ar;
+  const hx=p.h+p.d,xa=p.a+p.d;const side=hx>=xa?"h":"a";const v=Math.min(99,side==="h"?hx:xa);
+  const gain=v-Math.max(p.h,p.d,p.a);
+  return <div className="mt-3 flex items-center gap-3 rounded-[18px] border border-[#C6F432]/35 bg-[#C6F432]/[.07] px-4 py-3">
+    <span aria-hidden className="size-9 rounded-full bg-[#C6F432] text-[#0B0C09] grid place-items-center font-display text-[13px] font-bold shrink-0">{side==="h"?"1X":"X2"}</span>
+    <span className="flex-1 min-w-0"><b className="block text-[13px] text-white">{x.t}: {x.w&&x.w+" "}<bdi>{labels[side]}</bdi> {x.or}</b>
+      <span className="block text-[11px] text-mute">{x.n} <bdi dir="ltr">+{gain}%</bdi></span></span>
+    <b dir="ltr" className="font-display text-[28px] leading-none text-[#C6F432] tabular-nums">{v}%</b>
+  </div>;
 }
 
 /* ===== خط تحرك التوقع ===== */
