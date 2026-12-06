@@ -2,6 +2,7 @@
 // القسيمة الذكية: اختار ماتشات، اكتب الأودز، وشوف الفرصة الحقيقية والقيمة. الحساب كامل في المتصفح.
 import {useEffect,useMemo,useState} from "react";
 import type {Lang} from "@/lib/i18n";
+import {loadSlips,saveSlips} from "@/lib/slips";
 
 export type SlipMatch={id:string;sp:string;h:string;a:string;lg:string;ko:string;p:[number,number,number];mk?:[number,number]};
 type Pick="1"|"X"|"2"|"1X"|"X2"|"12"|"GG"|"NG"|"O2.5"|"U2.5";
@@ -9,9 +10,9 @@ type Leg={id:string;pick:Pick;odds:string};
 const KEY="hadaf_slip_v1";
 
 const L={
- ar:{search:"ابحث على فريق ولا دوري…",add:"زيد للقسيمة",legs:"القسيمة",empty:"ما زلت ما زدت حتى ماتش. ابحث وزيد.",odds:"الأودز",prob:"فرصة HADAF",ev:"القيمة",total:"الفرصة الحقيقية للقسيمة",book:"فرصة حسب الأودز",value:"القيمة المتوقعة",perStake:"لكل 1 تراهن بيه",weak:"أضعف الماتشات (نحّيهم)",long:(n:number)=>`القسيمة فيها ${n} ماتش. كل ماتش تزيدو ينقّص الفرصة. فوق 6 ماتشات، الخسارة تقريبا مضمونة حتى كي يكونو الاختيارات مليحة.`,clear:"فرّغ القسيمة",copy:"انسخ الملخص",copied:"تنسخ",good:"أودز فيها قيمة",bad:"أودز ناقصة",note:"GG = الجوج يسجلو، NG = واحد ما يسجلش، O2.5/U2.5 = فوق/تحت 2.5 أهداف. الاحتمالات من نموذج HADAF المختوم. الأودز تكتبها إنت من الموقع اللي تراهن فيه. هذا حساب، ماشي نصيحة رهان.",x:"تعادل",rm:"نحّي"},
- fr:{search:"Chercher une équipe ou une ligue…",add:"Ajouter",legs:"Ticket",empty:"Aucun match. Cherche et ajoute.",odds:"Cote",prob:"Chance HADAF",ev:"Valeur",total:"Vraie chance du ticket",book:"Chance selon les cotes",value:"Valeur attendue",perStake:"par 1 misé",weak:"Matchs les plus faibles (à retirer)",long:(n:number)=>`${n} matchs : chaque match ajouté réduit la chance. Au-delà de 6, la perte est quasi certaine même avec de bons choix.`,clear:"Vider",copy:"Copier le résumé",copied:"Copié",good:"cote avec valeur",bad:"cote trop basse",note:"GG = les deux marquent, NG = non, O2.5/U2.5 = plus/moins de 2,5 buts. Probabilités du modèle HADAF scellé. Tu saisis les cotes de ton bookmaker. C'est un calcul, pas un conseil de pari.",x:"Nul",rm:"Retirer"},
- en:{search:"Search a team or league…",add:"Add",legs:"Slip",empty:"No match yet. Search and add.",odds:"Odds",prob:"HADAF chance",ev:"Value",total:"True slip chance",book:"Chance implied by odds",value:"Expected value",perStake:"per 1 staked",weak:"Weakest legs (drop them)",long:(n:number)=>`${n} legs: every leg cuts the chance. Past 6 legs a loss is almost certain even with good picks.`,clear:"Clear",copy:"Copy summary",copied:"Copied",good:"value odds",bad:"odds too short",note:"GG = both teams score, NG = not, O2.5/U2.5 = over/under 2.5 goals. Probabilities from HADAF's sealed model. You enter your bookmaker's odds. This is maths, not betting advice.",x:"Draw",rm:"Remove"},
+ ar:{search:"ابحث على فريق ولا دوري…",add:"زيد للقسيمة",legs:"القسيمة",empty:"ما زلت ما زدت حتى ماتش. ابحث وزيد.",odds:"الأودز",prob:"فرصة HADAF",ev:"القيمة",total:"الفرصة الحقيقية للقسيمة",book:"فرصة حسب الأودز",value:"القيمة المتوقعة",perStake:"لكل 1 تراهن بيه",weak:"أضعف الماتشات (نحّيهم)",long:(n:number)=>`القسيمة فيها ${n} ماتش. كل ماتش تزيدو ينقّص الفرصة. فوق 6 ماتشات، الخسارة تقريبا مضمونة حتى كي يكونو الاختيارات مليحة.`,save:"احفظ في قسائمي",saved:"تحفظت ✓",mine:"قسائمي",clear:"فرّغ القسيمة",copy:"انسخ الملخص",copied:"تنسخ",good:"أودز فيها قيمة",bad:"أودز ناقصة",note:"GG = الجوج يسجلو، NG = واحد ما يسجلش، O2.5/U2.5 = فوق/تحت 2.5 أهداف. الاحتمالات من نموذج HADAF المختوم. الأودز تكتبها إنت من الموقع اللي تراهن فيه. هذا حساب، ماشي نصيحة رهان.",x:"تعادل",rm:"نحّي"},
+ fr:{search:"Chercher une équipe ou une ligue…",add:"Ajouter",legs:"Ticket",empty:"Aucun match. Cherche et ajoute.",odds:"Cote",prob:"Chance HADAF",ev:"Valeur",total:"Vraie chance du ticket",book:"Chance selon les cotes",value:"Valeur attendue",perStake:"par 1 misé",weak:"Matchs les plus faibles (à retirer)",long:(n:number)=>`${n} matchs : chaque match ajouté réduit la chance. Au-delà de 6, la perte est quasi certaine même avec de bons choix.`,save:"Enregistrer",saved:"Enregistré ✓",mine:"Mes tickets",clear:"Vider",copy:"Copier le résumé",copied:"Copié",good:"cote avec valeur",bad:"cote trop basse",note:"GG = les deux marquent, NG = non, O2.5/U2.5 = plus/moins de 2,5 buts. Probabilités du modèle HADAF scellé. Tu saisis les cotes de ton bookmaker. C'est un calcul, pas un conseil de pari.",x:"Nul",rm:"Retirer"},
+ en:{search:"Search a team or league…",add:"Add",legs:"Slip",empty:"No match yet. Search and add.",odds:"Odds",prob:"HADAF chance",ev:"Value",total:"True slip chance",book:"Chance implied by odds",value:"Expected value",perStake:"per 1 staked",weak:"Weakest legs (drop them)",long:(n:number)=>`${n} legs: every leg cuts the chance. Past 6 legs a loss is almost certain even with good picks.`,save:"Save to my slips",saved:"Saved ✓",mine:"My slips",clear:"Clear",copy:"Copy summary",copied:"Copied",good:"value odds",bad:"odds too short",note:"GG = both teams score, NG = not, O2.5/U2.5 = over/under 2.5 goals. Probabilities from HADAF's sealed model. You enter your bookmaker's odds. This is maths, not betting advice.",x:"Draw",rm:"Remove"},
 };
 // p بالمية (0-100)؛ mk احتمالات 0-1 (الجوج يسجلو، فوق 2.5)
 const pr=(m:SlipMatch,k:Pick)=>{const[h,d,a]=m.p;const[b,o]=m.mk||[0,0];
@@ -33,11 +34,14 @@ export default function SlipBuilder({matches,lang}:{matches:SlipMatch[];lang:Lan
   const set=(id:string,f:Partial<Leg>)=>setLegs(v=>v.map(x=>x.id===id?{...x,...f}:x));
   const add=(m:SlipMatch)=>{const[h,,a]=m.p;setLegs(v=>[...v,{id:m.id,pick:m.p[1]>0?(h>=a?"1X":"X2"):(h>=a?"1":"2"),odds:""}]);setQ("")};
   const time=(iso:string)=>new Date(iso).toLocaleString(lang==="ar"?"ar-DZ":lang,{weekday:"short",hour:"2-digit",minute:"2-digit",timeZone:"Africa/Algiers"});
+  function save(){const legsFull=rows.map(r=>({id:r.m.id,pick:r.l.pick,odds:r.l.odds,h:r.m.h,a:r.m.a,lg:r.m.lg,ko:r.m.ko,p:r.m.p,mk:r.m.mk}));
+    saveSlips([...loadSlips(),{id:Date.now().toString(36),at:new Date().toISOString(),legs:legsFull}]);setLegs([]);setOk(tx.saved);setTimeout(()=>setOk(""),1800)}
   async function copy(){const t=rows.map(r=>`${r.m.h} - ${r.m.a}: ${r.l.pick} (${fmtPct(r.p)}${r.o?` @${r.o}`:""})`).join("\n")+`\n${tx.total}: ${fmtPct(tp)}${to?`\n${tx.odds}: ${to.toFixed(2)} · ${tx.value}: ${(ev!*100).toFixed(0)}%`:""}\nhttps://tikabro.thenytkng.workers.dev/slip`;
     try{await navigator.clipboard.writeText(t);setOk(tx.copied);setTimeout(()=>setOk(""),1500)}catch{}}
 
   return <div className="flex flex-col gap-5">
     <p className="text-xs text-mute leading-6">{tx.note}</p>
+    <div className="flex items-center gap-3">{ok&&<span role="status" className="text-sm text-[#C6F432]">{ok}</span>}<a href="/slips" className="chip ms-auto">{tx.mine} →</a></div>
     <div className="relative">
       <input type="search" value={q} onChange={e=>setQ(e.target.value)} placeholder={tx.search} aria-label={tx.search}
         className="w-full h-12 rounded-full bg-card border border-line px-5 text-[16px] text-white placeholder:text-mute focus:border-[#C6F432] outline-none"/>
@@ -72,7 +76,8 @@ export default function SlipBuilder({matches,lang}:{matches:SlipMatch[];lang:Lan
       {ev!=null&&<p className="text-sm"><b className={ev>=0?"text-[#C6F432]":"text-loss"} dir="ltr">{(ev>=0?"+":"")+(ev*100).toFixed(0)}%</b> <span className="text-mute">{tx.value} {tx.perStake} · {ev>=0?tx.good:tx.bad}</span></p>}
       {rows.length>6&&<p className="text-sm text-amber leading-7">{tx.long(rows.length)}</p>}
       {weak.length>0&&<div><span className="text-xs text-mute">{tx.weak}</span><ul className="mt-1.5 flex flex-col gap-1">{weak.map(w=><li key={w.l.id} className="text-sm text-white flex gap-2"><span className="text-amber tabular-nums" dir="ltr">{fmtPct(w.p)}</span><bdi className="truncate">{w.m.h} – {w.m.a} ({w.l.pick})</bdi></li>)}</ul></div>}
-      <div className="flex gap-2 flex-wrap"><button type="button" onClick={copy} className="cta h-11 px-5 rounded-full font-bold">{ok||tx.copy}</button>
+      <div className="flex gap-2 flex-wrap"><button type="button" onClick={save} className="cta h-11 px-5 rounded-full font-bold">{tx.save}</button>
+        <button type="button" onClick={copy} className="chip">{tx.copy}</button>
         <button type="button" onClick={()=>setLegs([])} className="chip">{tx.clear}</button></div>
     </section>}
   </div>;
