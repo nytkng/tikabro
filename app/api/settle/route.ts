@@ -34,16 +34,23 @@ export async function GET(req:Request){
   const got=(req.headers.get("authorization")||"").replace(/^Bearer\s+/i,"").trim();
   if(!same(got,secret))return NextResponse.json({error:"unauthorized"},{status:401});
 
+  // ميزانية الطلبات الفرعية في Cloudflare المجاني = 50: 4 ثابتة + 34 تسجيل من الجدول + 4×2 من ESPN مباشرة.
   const before=new Date(Date.now()-2*3600e3).toISOString();
-  const rows=await db<P[]>(`predictions?settled_at=is.null&void=eq.false&kickoff=lt.${encodeURIComponent(before)}&select=match_id,league,kickoff,p_home,p_draw,p_away&order=kickoff.asc&limit=${LIMIT}`);
+  // 1) التوقعات اللي فات عليها 7 أيام بلا نتيجة (ماتش ملغى/مؤجل): نعلّموها ملغاة باش ما تسدّش الصف
+  const stale=new Date(Date.now()-7*864e5).toISOString();
+  const voided=await dbRaw(`predictions?settled_at=is.null&void=eq.false&kickoff=lt.${encodeURIComponent(stale)}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({void:true})});
+  // 2) نقراو صف كبير (الأحدث أولا) ونحسبو منو كل اللي نتيجتو جاهزة في جدول matches
+  const rows=await db<P[]>(`predictions?settled_at=is.null&void=eq.false&kickoff=lt.${encodeURIComponent(before)}&select=match_id,league,kickoff,p_home,p_draw,p_away&order=kickoff.desc&limit=300`);
   if(!rows)return NextResponse.json({error:"db read failed"},{status:502});
 
   let done=0,skipped=0,failed=0;
-  // النتيجة من جدول matches أولا (يتحدث من المصدر كل 5 دقائق)، وإلا من ESPN مباشرة
   const ids=rows.map(r=>r.match_id).filter(x=>/^\d{3,12}$/.test(x));
   const fin=ids.length?await db<{eid:string;state:string;score_h:number|null;score_a:number|null}[]>(`matches?eid=in.(${ids.join(",")})&state=eq.post&select=eid,state,score_h,score_a`):null;
   const fm=new Map((fin||[]).filter(x=>x.score_h!==null&&x.score_a!==null).map(x=>[x.eid,{rh:x.score_h!,ra:x.score_a!}]));
-  const res=await Promise.all(rows.map(async p=>({p,r:fm.get(p.match_id)??await result(p)})));
+  const ready=rows.filter(p=>fm.has(p.match_id)).slice(0,34);
+  const rest=rows.filter(p=>!fm.has(p.match_id)&&/^\d{6,9}$/.test(p.match_id)).slice(0,4);
+  const res=[...ready.map(p=>({p,r:fm.get(p.match_id)!as {rh:number;ra:number}|"skip"})),...await Promise.all(rest.map(async p=>({p,r:await result(p)})))];
+  skipped=rows.length-res.length;
   for(const {p,r} of res){
     if(r==="skip"){skipped++;continue}
     const outcome=r.rh>r.ra?"home":r.rh<r.ra?"away":"draw";
@@ -59,5 +66,5 @@ export async function GET(req:Request){
   }
   // ننقل النتيجة لتوقعات اللاعبين (الدالة موجودة في قاعدة البيانات)
   const s=await dbRaw("rpc/settle_picks",{method:"POST",body:"{}"});
-  return NextResponse.json({ok:true,checked:rows.length,settled:done,skipped,failed,picks:s.ok?s.json:null,picks_error:s.ok?undefined:s.json?.message});
+  return NextResponse.json({ok:true,voided_ok:voided.ok,checked:rows.length,settled:done,skipped,failed,picks:s.ok?s.json:null,picks_error:s.ok?undefined:s.json?.message});
 }
