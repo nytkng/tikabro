@@ -34,6 +34,11 @@ Read this file first, then `docs/MASTER_PLAN_V2.md`. Last updated 2026-12-01 (co
 - `middleware.ts`: nonce CSP with strict-dynamic. GitHub Actions: security (Gitleaks, Semgrep CE, npm audit), weekly ZAP baseline, smoke test of 10 pages + CSP nonce, Dependabot. `.gitleaksignore` covers the public VAPID key.
 - Never add workflows that get database access without explicit permission.
 
+## Update 2026-12-06
+Merged #26-#41: AI tables and league names, sql/027 all ESPN soccer leagues (220), sql/028-029 TheSportsDB per-league + country discovery, #33-#34 home CPU (per-sport dayFast, lib/memo.ts, 36-row budget; measured 76 -> 40 ms), sql/030 seal guard trigger + seal_audit (2688 sealed, 0 after kick-off), #36 safe pick + unblocked settlement, #37 /verify audit, sql/031 team logos + keep-logo trigger, #39 league links for all sports + styled 404 + sql/032 30-day backfill and computed records, #40-#41 /slip smart slip with GG/NG/O2.5/U2.5.
+All sql/027-032 have been run by the owner.
+Next: "My slips" (MASTER_PROMPT item 3, owner slip in docs/data), safe-pick chip in MatchRow + grade double chance on /ai, upset radar, Darja "why this pick".
+
 ## Update 2026-12-05
 Merged: #12 observability, #13 stars v2 on /u, #14+#15+#16 device team alerts (sql/025 unused, sql/026 run; bell per team on match page),
 #18 lite cookie httpOnly+secure + docs/ROADMAP_V3.md, #19 docs/design-system.html (DS v1),
