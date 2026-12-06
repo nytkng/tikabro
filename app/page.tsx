@@ -1,6 +1,8 @@
 import TrustLine from "@/components/ledger/TrustLine";
 import KpiTracker from "@/components/home/KpiTracker";
 import {getDay,isDate} from "@/lib/day";
+import {dayFast} from "@/lib/feed";
+import {memo} from "@/lib/memo";
 import MatchRow from "@/components/MatchRow";
 import VersusBar from "@/components/VersusBar";
 import LiveRefresh from "@/components/LiveRefresh";
@@ -17,7 +19,7 @@ import type {Match,Sport} from "@/lib/types";
 import {getLang} from "@/lib/lang";
 import {t,locOf,leagueOf,type Key,type Lang} from "@/lib/i18n";
 export const dynamic="force-dynamic";
-const sports:[Key,Sport,string][]=[["sp.football","football","⚽"],["sp.basketball","basketball","🏀"],["sp.hockey","hockey","🏒"],["sp.american","american","🏈"],["sp.baseball","baseball","⚾"],["sp.rugby","rugby","🏉"],["sp.volleyball","volleyball","🏐"],["sp.aussie","aussie","🏉"],["sp.lacrosse","lacrosse","🥍"],["sp.fieldhockey","fieldhockey","🏑"]];
+const sports:[Key,Sport,string][]=[["sp.football","football","⚽"],["sp.basketball","basketball","🏀"],["sp.hockey","hockey","🏒"],["sp.american","american","🏈"],["sp.baseball","baseball","⚾"],["sp.rugby","rugby","🏉"],["sp.volleyball","volleyball","🏐"],["sp.handball","handball","🤾"],["sp.aussie","aussie","🏉"],["sp.lacrosse","lacrosse","🥍"],["sp.fieldhockey","fieldhockey","🏑"]];
 const PRI=["alg.1","caf.champions","caf.confed","ksa.1","eng.1","esp.1","uefa.champions","ita.1","ger.1","fra.1","uefa.europa","uefa.europa.conf","mar.1","egy.1","tun.1","fifa.world","uefa.nations","por.1","ned.1","tur.1","bra.1","arg.1","usa.1","mex.1","eng.2","nba","nhl","nfl","mlb","wnba","180659","271937","270559","267979","270557","244293","college-football","mens-college-basketball"];
 const rank=(s?:string)=>{const i=PRI.indexOf(s||"");return i<0?999:i};
 const algDate=(off=0)=>new Date(Date.now()+off*864e5).toLocaleDateString("en-CA",{timeZone:"Africa/Algiers"});
@@ -29,13 +31,14 @@ export default async function Home({searchParams}:{searchParams:Promise<{s?:stri
   const cur=sports.find(x=>x[1]===sp.s)?.[1]??"football";
   const today=algDate(0);const date=sp.d&&isDate(sp.d)?sp.d:today;
   const since=new Date(Date.now()-7*864e5).toISOString();
-  const [all,vs,leaders]=await Promise.all([getDay(date),date===today?weekVersus().catch(()=>null):Promise.resolve(null),
+  const [fast,vs,leaders]=await Promise.all([memo(`day:${date}:${cur}`,45e3,()=>dayFast(date,cur)).catch(()=>null),date===today?weekVersus().catch(()=>null):Promise.resolve(null),
     db<Lead[]>("rpc/leaderboard",{method:"POST",body:JSON.stringify({p_since:since,p_min:1,p_days:1,p_age:"0 seconds"})}).catch(()=>null)]);
+  const all=fast?[]:await getDay(date);
   const sample=all.some(m=>m.sample);
-  const inSport=all.filter(m=>m.sport===cur||m.sample);
+  const inSport=fast?fast.list:all.filter(m=>m.sport===cur||m.sample);
   const liveAll=inSport.filter(m=>m.state==="live").length;
   let ms=inSport;if(sp.l)ms=ms.filter(m=>(m.slug||m.league)===sp.l);if(sp.live)ms=ms.filter(m=>m.state==="live");
-  const counts=new Map<string,number>();for(const m of all)counts.set(m.sport,(counts.get(m.sport)||0)+1);
+  const counts=fast?fast.counts:new Map<string,number>();if(!fast)for(const m of all)counts.set(m.sport,(counts.get(m.sport)||0)+1);
   // الدوريات المتاحة في هذا اليوم
   const lg=new Map<string,{name:string;logo?:string|null;n:number;live:number;slug?:string}>();
   for(const m of inSport){const k=m.slug&&m.slug!=="all"?m.slug:m.league;const x=lg.get(k)||{name:leagueOf(m,lang),logo:m.leagueLogo,n:0,live:0,slug:m.slug};x.n++;if(m.state==="live")x.live++;lg.set(k,x)}
@@ -43,8 +46,8 @@ export default async function Home({searchParams}:{searchParams:Promise<{s?:stri
   const groups=new Map<string,Match[]>();for(const m of ms){const k=m.league||t(lang,"h.other");if(!groups.has(k))groups.set(k,[]);groups.get(k)!.push(m)}
   const ordered=[...groups.entries()].sort((a,b)=>(a[1].some(m=>m.state==="live")?0:1)-(b[1].some(m=>m.state==="live")?0:1)||rank(a[1][0].slug)-rank(b[1][0].slug)||b[1].length-a[1].length);
   // حد العرض: الصفحة تتحضّر في Cloudflare بوقت معالج محدود. نعرضو ~90 ماتش كاملين، والباقي عنوان دوري برك.
-  const BUDGET=sp.l?100000:90;let used=0;const full=new Set<string>();
-  ordered.forEach(([name,list],gi)=>{if(gi<6||used+list.length<=BUDGET){full.add(name);used+=list.length}});
+  const BUDGET=sp.l?100000:36;let used=0;const full=new Set<string>();
+  ordered.forEach(([name,list],gi)=>{if(gi<3||used+list.length<=BUDGET){full.add(name);used+=list.length}});
   const pre=inSport.filter(m=>m.probs&&m.state==="pre");
   const top=pre.sort((a,b)=>rank(a.slug)-rank(b.slug)||Math.max(b.probs!.h,b.probs!.a)-Math.max(a.probs!.h,a.probs!.a))[0]||inSport.find(m=>m.state==="live");
   const days=[-2,-1,0,1,2].map(o=>algDate(o));
@@ -54,7 +57,7 @@ export default async function Home({searchParams}:{searchParams:Promise<{s?:stri
   const st={live:ms.filter(m=>m.state==="live").length,pre:ms.filter(m=>m.state==="pre").length,post:ms.filter(m=>m.state==="post").length};
   // تاريخ الاحتمالات لكل الماتشات الجاية — استعلام واحد
   const hid=(m:Match)=>`${m.id.split("-")[0]}:${m.id.split(":")[1]||""}`;
-  const upIds=ms.filter(m=>m.state==="pre"&&m.probs&&!m.sample).map(hid).slice(0,150);
+  const upIds=ordered.filter(([n])=>full.has(n)).flatMap(([,l])=>l).filter(m=>m.state==="pre"&&m.probs&&!m.sample).map(hid).slice(0,40);
   // حالة فارغة: نقترح أقرب رياضة/نهار فيه ماتشات
   const nextDay=(()=>{const n=new Date(date+"T12:00:00Z");n.setUTCDate(n.getUTCDate()+1);return n.toISOString().slice(0,10)})();
   const otherSport=sports.find(x=>x[1]!==cur&&(counts.get(x[1])||0)>0);
@@ -70,7 +73,7 @@ export default async function Home({searchParams}:{searchParams:Promise<{s?:stri
   return(<>
    <LiveRefresh on={liveAll>0}/>
    <TrustLine lang={lang}/>
-   {date===today&&<KpiTracker lang={lang} todayCount={all.length} liveCount={liveAll}/>}
+   {date===today&&<KpiTracker lang={lang} todayCount={fast?fast.total:all.length} liveCount={liveAll}/>}
    <span hidden data-live-count={liveAll}/>
    {/* الرياضات */}
    <nav aria-label={t(lang,"h.sports")} className="flex gap-2 mb-4 overflow-x-auto scroll-x -mx-3 px-3 sm:mx-0 sm:px-0">{[...sports.map(([tk,k,ic])=><a key={k} href={q({s:k})} aria-current={k===cur?"page":undefined} className={"sport-pill "+(k===cur?"on":"")}><span aria-hidden className="text-base">{ic}</span>{t(lang,tk)}<span className="cnt tabular-nums">{counts.get(k)||0}</span></a>),...([[t(lang,"sp.tennis"),"tennis","🎾"],[t(lang,"sp.golf"),"golf","⛳"],[t(lang,"sp.f1"),"f1","🏎️"],["UFC","ufc","🥊"],["سباقات السيارات","racing","🏁"]] as const).map(([tt,k,ic])=><a key={k} href={`/individual/${k}`} className="sport-pill"><span aria-hidden className="text-base">{ic}</span>{tt}</a>)]}</nav>
@@ -82,7 +85,7 @@ export default async function Home({searchParams}:{searchParams:Promise<{s?:stri
       <a href={q({})} className={"side-link justify-between "+(!sp.l&&!sp.live?"on":"")}>{t(lang,"h.all_leagues")}<span className="text-xs text-mute tabular-nums">{inSport.length}</span></a>
       {liveAll>0&&<a href={q({live:"1"})} className={"side-link justify-between !text-pink "+(sp.live?"on":"")}><span className="flex items-center gap-2"><i className="live-dot !mb-0"/>{t(lang,"live_now")}</span><span className="text-xs tabular-nums">{liveAll}</span></a>}
       <div className="h-px bg-line my-2"/>
-      {leagues.map(([k,x])=><a key={k} href={q({l:k})} className={"side-link "+(sp.l===k?"on":"")}>
+      {leagues.slice(0,40).map(([k,x])=><a key={k} href={q({l:k})} className={"side-link "+(sp.l===k?"on":"")}>
         {x.logo?<img src={x.logo} alt="" width={20} height={20} loading="lazy" referrerPolicy="no-referrer" className="w-5 h-5 object-contain shrink-0"/>:<span className="w-5 h-5 rounded bg-line shrink-0"/>}
         <span className="flex-1 truncate">{x.name}</span>{x.live>0?<i className="live-dot !mb-0"/>:<span className="text-[11px] text-mute tabular-nums">{x.n}</span>}</a>)}
      </div>
@@ -140,7 +143,7 @@ export default async function Home({searchParams}:{searchParams:Promise<{s?:stri
       <fieldset className="seg mb-3"><legend className="sr-only">{t(lang,"h.filter")}</legend>
        {([["all",t(lang,"h.f_all"),ms.length],["live",t(lang,"live"),st.live],["pre",t(lang,"h.f_pre"),st.pre],["post",t(lang,"final"),st.post]] as const).map(([k,lbl,n],i)=><span key={k} className="contents"><input type="radio" name="f" id={"f-"+k} defaultChecked={i===0} className="sr-only"/><label htmlFor={"f-"+k}>{lbl}<span className="tabular-nums">{n}</span></label></span>)}
       </fieldset>
-      <div className="flex flex-col gap-3">{ordered.map(([name,list],gi)=>!full.has(name)?<a key={name} href={q({l:list[0].slug||list[0].league})} className="lgroup panel flex items-center gap-2.5 ps-4 pe-3 h-12 hover:bg-hover">
+      <div className="flex flex-col gap-3">{ordered.slice(0,full.size+45).map(([name,list],gi)=>!full.has(name)?<a key={name} href={q({l:list[0].slug||list[0].league})} className="lgroup panel flex items-center gap-2.5 ps-4 pe-3 h-12 hover:bg-hover">
         {list[0].leagueLogo?<img src={list[0].leagueLogo} alt="" width={22} height={22} loading="lazy" referrerPolicy="no-referrer" className="w-[22px] h-[22px] object-contain"/>:<span className="w-[22px] h-[22px] rounded bg-line"/>}
         <span className="flex-1 truncate text-[14px] font-semibold text-white">{leagueOf(list[0],lang)||name}</span>
         {list.some(m=>m.state==="live")&&<i className="live-dot !mb-0"/>}
