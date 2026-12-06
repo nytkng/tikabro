@@ -11,7 +11,7 @@ export async function generateMetadata({params}:{params:Promise<{sport:string;sl
   const {sport,slug}=await params;return {metadataBase:new URL(SITE_URL),...leagueMeta(sport,slug)};
 }
 
-const SPORTS=["soccer","basketball","hockey","football","baseball"];
+import {TEAM_SPORTS as SPORTS} from "@/lib/team";
 type Stat={name?:string;displayValue?:string;value?:number};
 type Entry={team?:{displayName?:string;shortDisplayName?:string;logos?:{href?:string}[]};note?:{color?:string;description?:string};stats?:Stat[]};
 type Group={name?:string;standings?:{entries?:Entry[]};children?:Group[]};

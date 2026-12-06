@@ -1,4 +1,5 @@
 import TrustLine from "@/components/ledger/TrustLine";
+import {leagueHref} from "@/lib/leagueHref";
 import KpiTracker from "@/components/home/KpiTracker";
 import {getDay,isDate} from "@/lib/day";
 import {dayFast} from "@/lib/feed";
@@ -155,7 +156,7 @@ export default async function Home({searchParams}:{searchParams:Promise<{s?:stri
         <span className="flex-1 truncate text-[14px] font-semibold text-white">{leagueOf(list[0],lang)||name}</span>
         {list.some(m=>m.state==="live")&&<i className="live-dot !mb-0"/>}
         <span className="text-xs text-mute tabular-nums">{list.length}</span>
-        <a href={list[0].slug&&list[0].slug!=="all"?`/league/${list[0].id.split("-")[0]}/${list[0].slug}`:q({l:name})} className="text-[11px] text-violet hover:text-white px-2 min-h-11 inline-flex items-center">{t(lang,"h.league")}</a>
+        <a href={leagueHref(list[0].id,list[0].slug,name)} className="text-[11px] text-violet hover:text-white px-2 min-h-11 inline-flex items-center">{t(lang,"h.league")}</a>
         <span aria-hidden className="chev"/>
        </summary>
        <div className="p-1.5 flex flex-col">{[...list].sort((a,b)=>Number(!a.probs)-Number(!b.probs)).map(m=><MatchRow key={m.id} m={m} lang={lang} hist={hm.get(hid(m))}/>)}</div>

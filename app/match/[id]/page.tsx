@@ -1,4 +1,6 @@
+import {TEAM_SPORTS} from "@/lib/team";
 import {getDay} from "@/lib/day";
+import {leagueHref} from "@/lib/leagueHref";
 import {matchFromDB,teamIds} from "@/lib/feed";
 import {goalsMap,rankMap} from "@/lib/espn";
 import {predictDCFull} from "@/lib/model";
@@ -79,7 +81,7 @@ export default async function MatchPage({params,searchParams}:{params:Promise<{i
   const win=(i:0|1)=>post&&m.score?(i===0?m.score[0]>m.score[1]:m.score[1]>m.score[0]):false;
   const aiLabel=pk2==="h"?W(m.home):pk2==="a"?W(m.away):DR;
   const aiPct=pp&&pk2?pp[pk2]:0;
-  const sp=key.split("-")[0];const ids=m.sample?null:await teamIds(eid0).catch(()=>null);
+  const sp=TEAM_SPORTS.filter(s=>key.split(":")[0].startsWith(s+"-")).sort((a,b)=>b.length-a.length)[0]||key.split("-")[0];const ids=m.sample?null:await teamIds(eid0).catch(()=>null);
   const [hist,viz]=await Promise.all([pk2&&!m.sample?probHistory(`${sp}:${eid0}`,pk2):null,ids&&(tab==="stats"||tab==="h2h")?teamViz(sp,ids,m,lang):null]);
   // الفورمة ضد الترتيب: فريق تحت في الجدول ربح ≥2 أكثر في آخر 5
   const wins=(f?:string|null)=>{const x=(f||"").toUpperCase().replace(/[^WDL]/g,"").slice(0,5);return x.length>=5?[...x].filter(c=>c==="W").length:null};
@@ -103,7 +105,7 @@ export default async function MatchPage({params,searchParams}:{params:Promise<{i
      <b dir="ltr" className={"scoreboard rounded-md px-2.5 leading-7 font-display text-base tabular-nums "+(live?"text-pink":"text-white")}>{m.score?`${m.score[0]} - ${m.score[1]}`:kt}</b>
      <bdi className="truncate flex-1 text-white text-end">{m.away}</bdi><Crest name={m.away} size={22} logo={m.awayLogo}/></div></StickyScore>
    <div className="flex flex-wrap items-center justify-between gap-2">
-    <a href={m.slug&&m.slug!=="all"?`/league/${key.split("-")[0]}/${m.slug}`:"/"} className="chip hover:text-white">{m.leagueLogo?<img src={m.leagueLogo} alt="" width={18} height={18} referrerPolicy="no-referrer" className="w-[18px] h-[18px] object-contain"/>:null}<bdi className="truncate max-w-[190px]">{leagueOf(m,lang)}</bdi></a>
+    <a href={leagueHref(key,m.slug,m.league)} className="chip hover:text-white">{m.leagueLogo?<img src={m.leagueLogo} alt="" width={18} height={18} referrerPolicy="no-referrer" className="w-[18px] h-[18px] object-contain"/>:null}<bdi className="truncate max-w-[190px]">{leagueOf(m,lang)}</bdi></a>
     {!m.sample&&!post&&<FollowMatch id={eid} mkey={key} lang={lang}/>}
     {!m.sample&&!post&&<TeamAlerts home={m.home} away={m.away} lang={lang}/>}
     {!m.sample&&<a href={`/live/${encodeURIComponent(key)}`} className="chip hover:text-white hover:bg-hover">{t(lang,"m.live_mode")}</a>}

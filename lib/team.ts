@@ -2,7 +2,7 @@
 import {db} from "./db";
 import {COLS,toMatch,type Row} from "./feed";
 import type {Match} from "./types";
-export const TEAM_SPORTS=["soccer","basketball","hockey","football","baseball","rugby","rugby-league","volleyball","australian-football","lacrosse","field-hockey"];
+export const TEAM_SPORTS=["soccer","basketball","hockey","football","baseball","rugby","rugby-league","volleyball","australian-football","lacrosse","field-hockey","handball"];
 export const validTeam=(sport:string,id:string)=>TEAM_SPORTS.includes(sport)&&/^(\d{1,10}|ts\d{1,10})$/.test(id);
 type R=Row&{home_id:string|null;away_id:string|null};
 export type TeamData={name:string;logo:string|null;slug:string|null;leagueName:string|null;league:string;
