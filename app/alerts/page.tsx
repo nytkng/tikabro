@@ -23,7 +23,7 @@ export default async function Alerts(){
       if(cur){cur.n++;cur.rank=Math.min(cur.rank,rank);if(!cur.logo&&logo)cur.logo=logo}
       else map.set(name,{name,logo:logo??null,league:m.league||"",n:1,rank});
     }}
-  const teams=[...map.values()].sort((a,b)=>a.rank-b.rank||b.n-a.n||a.name.localeCompare(b.name)).map(({rank,...t})=>t);
+  const teams=[...map.values()].sort((a,b)=>a.rank-b.rank||b.n-a.n||a.name.localeCompare(b.name)).slice(0,400).map(({rank,...t})=>t);
   return <div className="max-w-[1100px] mx-auto">
     <h1 className="font-display text-[34px] sm:text-[44px] leading-none text-white mb-3">{TITLE[lang]||TITLE.ar}</h1>
     <TeamPicker teams={teams} lang={lang}/>
