@@ -162,3 +162,4 @@ html.lite .bnav{background:#17181A}
 :root{color-scheme:dark}
 /* مسافة دنيا بين أعمدة كل الجداول (أولوية صفر، أي كلاس يغلبها) */
 :where(table) :where(th,td)+:where(th,td){padding-inline-start:10px}
+.safe-chip{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 8px;border-radius:999px;font-size:11px;border:1px solid rgba(198,244,50,.45);color:#C6F432;background:rgba(198,244,50,.06)}

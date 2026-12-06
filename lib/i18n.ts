@@ -20,6 +20,7 @@ const D={
  "nav.radar":{ar:"رادار",fr:"Radar",en:"Radar"},
  "nav.alerts":{ar:"تنبيهاتي",fr:"Mes alertes",en:"My alerts"},
  "nav.slip":{ar:"القسيمة الذكية",fr:"Ticket intelligent",en:"Smart slip"},
+ "mr.safe":{ar:"الاختيار الآمن: فوز أو تعادل",fr:"Choix sûr : victoire ou nul",en:"Safe pick: win or draw"},
  "nav.slips":{ar:"قسائمي",fr:"Mes tickets",en:"My slips"},
  "nav.creator":{ar:"للبث",fr:"Streamers",en:"Streamers"},
  "nav.leaders":{ar:"الترتيب",fr:"Classement",en:"Leaderboard"},
