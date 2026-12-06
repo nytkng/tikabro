@@ -32,7 +32,7 @@ export function ProbTiles({p,pick,labels,lang}:{p:{h:number;d:number;a:number};p
   return <><div className={"grid gap-2 mt-5 "+(ks.length===3?"grid-cols-3":"grid-cols-2")}>{ks.map(k=>{const on=k===pick,r=order.indexOf(k);
     return <div key={k} className={"rounded-[20px] px-2 py-3 text-center min-w-0 text-[#0B0C09] "+tone[r]}>
       <div className="text-[11px] font-semibold truncate opacity-75"><bdi>{labels[k]}</bdi></div>
-      <b dir="ltr" className="block font-display text-[32px] leading-9 tabular-nums mt-1">{p[k]}%</b>
+      <b className="block font-display text-[32px] leading-9 tabular-nums mt-1"><bdi dir="ltr">{p[k]}%</bdi></b>
       {on?<div className="text-[10px] font-bold mt-0.5">{t(lang,"viz.ai_pick")}</div>:<div className="h-[15px] mt-0.5" aria-hidden/>}
       <div className="h-1 rounded-full bg-black/10 mt-1 overflow-hidden" aria-hidden><i className="block h-full rounded-full bg-[#0B0C09]" style={{width:p[k]+"%"}}/></div>
     </div>})}</div>

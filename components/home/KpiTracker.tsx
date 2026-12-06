@@ -42,7 +42,7 @@ export default async function KpiTracker({lang,todayCount,liveCount}:{lang:Lang;
 
   return(<section className="flex flex-col gap-3">
     <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">{kpis.map(([k,v])=>
-      <div key={k} className="panel p-4"><div className="text-xs text-mute">{k}</div><b dir="ltr" className="block font-display text-3xl mt-1 text-start tabular-nums text-white">{v}</b></div>)}</div>
+      <div key={k} className="panel p-4"><div className="text-xs text-mute">{k}</div><b className="block font-display text-3xl mt-1 text-start tabular-nums text-white"><bdi dir="ltr">{v}</bdi></b></div>)}</div>
     <div className="panel p-4">
       <div className="flex items-center justify-between text-xs text-mute mb-2"><span>{T("kpi.tracker")}</span><span dir="ltr" className="tabular-nums">{rate30===null?"":`${N} ${T("kpi.settled")}`}</span></div>
       <div className="grid gap-[3px]" style={{gridTemplateColumns:"repeat(30,minmax(0,1fr))"}} role="img" aria-label={T("kpi.tracker")}>
