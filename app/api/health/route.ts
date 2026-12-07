@@ -9,6 +9,8 @@ export async function GET(){
   const d0=new Date(now+3600e3);d0.setUTCHours(0,0,0,0);
   const dayList=[-2,-1,0,1,2].map(i=>{const a=new Date(d0.getTime()+i*864e5-3600e3);return {k:new Date(a.getTime()+3600e3).toISOString().slice(0,10),a,b:new Date(a.getTime()+864e5)}});
   const counts=Promise.all(dayList.map(d=>{const q=`matches?select=eid&kickoff=gte.${iso(d.a)}&kickoff=lt.${iso(d.b)}`;return Promise.all([dbCount(q),dbCount(q+"&sport=eq.soccer")])}));
+  const odds=dbCount(`matches?select=eid&mk_h=not.is.null&kickoff=gte.${iso(new Date(now))}&kickoff=lt.${iso(new Date(now+2*864e5))}`);
+  const sealedMkt=dbCount(`predictions?select=match_id&mkt_home=not.is.null&created_at=gte.${iso(new Date(now-864e5))}`);
   const [p,last,sealed,backlog]=await Promise.all([
     dbRaw("predictions?select=match_id&limit=1"),
     dbRaw("matches?select=sport,updated_at&order=updated_at.desc&limit=400"),
@@ -35,6 +37,7 @@ export async function GET(){
     feed:{freshest_min:feedAge,by_sport_min:Object.fromEntries(Object.entries(lastBy).map(([k,v])=>[k,ageMin(v)]))},
     days,
     sealed_24h:sealed,
+    odds_next_48h:await odds, sealed_with_market_24h:await sealedMkt,
     unsettled_backlog:backlog,
     at:new Date(now).toISOString(),
   },{headers:{"Cache-Control":"no-store"}});
