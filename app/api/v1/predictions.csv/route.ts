@@ -19,11 +19,14 @@ export async function GET(req:Request){
   const stream=new ReadableStream<Uint8Array>({
     start(c){c.enqueue(enc.encode(`# license: ${LICENSE}; attribution: ${ATTRIBUTION}\n${FIELDS.join(",")}\n`))},
     async pull(c){
-      if(d>to||failed){c.close();return}
-      const rows=await openPredictions(d,d,1000);
-      if(!rows){failed=true;c.enqueue(enc.encode(`# error: data unavailable from ${d}\n`))}
-      else if(rows.length)c.enqueue(enc.encode(rows.map(r=>FIELDS.map(f=>csvCell((r as Record<string,unknown>)[f])).join(",")).join("\n")+"\n"));
-      d=addDays(d,1);
+      // نكمّلو حتى نبعثو حاجة: يوم فارغ ما لازمش يوقّف الـ stream
+      while(true){
+        if(d>to||failed){c.close();return}
+        const rows=await openPredictions(d,d,1000);
+        d=addDays(d,1);
+        if(!rows){failed=true;c.enqueue(enc.encode(`# error: data unavailable from ${addDays(d,-1)}\n`));return}
+        if(rows.length){c.enqueue(enc.encode(rows.map(r=>FIELDS.map(f=>csvCell((r as Record<string,unknown>)[f])).join(",")).join("\n")+"\n"));return}
+      }
     }});
   return new Response(stream,{headers:{...C,"Content-Type":"text/csv; charset=utf-8","Content-Disposition":`attachment; filename="hadaf-predictions-${from}_${to}.csv"`,"Cache-Control":"public, max-age=300, s-maxage=300"}});
 }
