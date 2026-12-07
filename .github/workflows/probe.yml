@@ -1,0 +1,16 @@
+# فحص يدوي للموقع الحي (يستعملو المطوّر باش يشوف صفحة ولا API من برّا). يقرا برك، ما يبدّل والو.
+name: probe
+on:
+  workflow_dispatch:
+    inputs:
+      path: {description: "path on the site, e.g. /api/health", required: true, default: "/api/health"}
+permissions: {contents: read}
+jobs:
+  get:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fetch
+        env: {P: "${{ inputs.path }}"}
+        run: |
+          case "$P" in /*) ;; *) echo "path must start with /"; exit 1;; esac
+          curl -s -w '\nHTTP %{http_code} in %{time_total}s\n' "https://tikabro.thenytkng.workers.dev$P" | head -c 20000
