@@ -1,0 +1,20 @@
+# ينزّل التوقعات المختومة العامة (Open Data CSV) ويطبعها في الـ log باش المطوّر يدير backtest. يقرا برك.
+name: dump
+on:
+  workflow_dispatch:
+    inputs:
+      from: {description: "YYYY-MM-DD", required: true}
+      to: {description: "YYYY-MM-DD", required: true}
+permissions: {contents: read}
+jobs:
+  csv:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fetch
+        env: {F: "${{ inputs.from }}", T: "${{ inputs.to }}"}
+        run: |
+          echo "$F$T" | grep -qE '^[0-9]{4}-[0-9]{2}-[0-9]{2}[0-9]{4}-[0-9]{2}-[0-9]{2}$' || exit 1
+          curl -sf "https://tikabro.thenytkng.workers.dev/api/v1/predictions.csv?from=$F&to=$T" -o p.csv
+          wc -l p.csv
+          gzip -9c p.csv | base64 -w 0 > p.b64
+          echo "B64START"; fold -w 4000 p.b64; echo; echo "B64END"
