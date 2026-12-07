@@ -553,6 +553,7 @@ const D={
  "kpi.live":{ar:"مباشر الآن",fr:"En direct",en:"Live now"},
  "kpi.rate30":{ar:"نسبة الـ AI (30 يوم)",fr:"Taux IA (30 j)",en:"AI hit rate (30d)"},
  "kpi.players7":{ar:"لاعبين نشيطين (7 أيام)",fr:"Joueurs actifs (7 j)",en:"Active players (7d)"},
+ "kpi.trackerN":{ar:"سجل الـ AI آخر {n} يوم (من الإطلاق)",fr:"Suivi IA sur {n} jours (depuis le lancement)",en:"AI tracker, last {n} days (since launch)"},
  "kpi.tracker":{ar:"سجل الـ AI آخر 30 يوم",fr:"Suivi IA sur 30 jours",en:"AI tracker, last 30 days"},
  "kpi.settled":{ar:"توقع مسوّى",fr:"réglés",en:"settled"},
  "emb.ai":{ar:"توقع الـ AI",fr:"Prono IA",en:"AI forecast"},

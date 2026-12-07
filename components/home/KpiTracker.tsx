@@ -30,7 +30,10 @@ export default async function KpiTracker({lang,todayCount,liveCount}:{lang:Lang;
   const players7=picks?new Set(picks.map(p=>p.player_id)).size:null;
 
   // 30 يوم، من الأقدم للأحدث
-  const days=Array.from({length:30},(_,i)=>{const d=new Date(Date.now()-(29-i)*864e5);return dayKey(d)});
+  const all30=Array.from({length:30},(_,i)=>{const d=new Date(Date.now()-(29-i)*864e5);return dayKey(d)});
+  // ما نبيّنوش أيام قبل أول توقع مسجّل (قبل الإطلاق) باش ما يبانش الشريط فارغ
+  const first=all30.findIndex(d=>byDay.has(d));
+  const days=first>0&&all30.length-first>=7?all30.slice(first):all30;
   const tone=(r:number|undefined)=>r===undefined?"bg-s3":r>=60?"bg-violet":r>=40?"bg-amber":"bg-pink";
 
   const kpis:[string,string|number][]=[
@@ -44,8 +47,8 @@ export default async function KpiTracker({lang,todayCount,liveCount}:{lang:Lang;
     <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">{kpis.map(([k,v])=>
       <div key={k} className="panel p-4"><div className="text-xs text-mute">{k}</div><b className="block font-display text-3xl mt-1 text-start tabular-nums text-white"><bdi dir="ltr">{v}</bdi></b></div>)}</div>
     <div className="panel p-4">
-      <div className="flex items-center justify-between text-xs text-mute mb-2"><span>{T("kpi.tracker")}</span><span dir="ltr" className="tabular-nums">{rate30===null?"":`${N} ${T("kpi.settled")}`}</span></div>
-      <div className="grid gap-[3px]" style={{gridTemplateColumns:"repeat(30,minmax(0,1fr))"}} role="img" aria-label={T("kpi.tracker")}>
+      <div className="flex items-center justify-between text-xs text-mute mb-2"><span>{days.length<30?T("kpi.trackerN",{n:days.length}):T("kpi.tracker")}</span><span dir="ltr" className="tabular-nums">{rate30===null?"":`${N} ${T("kpi.settled")}`}</span></div>
+      <div className="grid gap-[3px]" style={{gridTemplateColumns:`repeat(${days.length},minmax(0,1fr))`}} role="img" aria-label={T("kpi.tracker")}>
         {days.map(d=>{const g=byDay.get(d);const r=g?Math.round(g.h/g.n*100):undefined;
           return <i key={d} title={r===undefined?d:`${d}: ${r}%`} className={"h-6 rounded-[3px] "+tone(r)}/>})}
       </div>
