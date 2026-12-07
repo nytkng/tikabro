@@ -3,12 +3,13 @@
 import {useEffect,useMemo,useState} from "react";
 import type {Lang} from "@/lib/i18n";
 import {aiPick,legResult,loadSlips,market,saveSlips,type SavedSlip} from "@/lib/slips";
+import {goalProb} from "@/lib/markets";
 
 type St={state:string;sh:number|null;sa:number|null};
 const L={
- ar:{empty:"ما عندك حتى قسيمة محفوظة. ابني قسيمة وأحفظها.",build:"ابني قسيمة",you:"إنت",ai:"الذكاء الاصطناعي",by:"الصحة حسب السوق",legs:"اختيارات تقيّمت",pending:"مازال",won:"ربحت",lost:"خسرت",open:"مفتوحة",del:"امسح",m:{"1X2":"1X2","DC":"فرصة مزدوجة","GG":"الجوج يسجلو","OU":"فوق/تحت 2.5"},note:"القسائم محفوظة في هذا الجهاز برك. المقارنة على نفس الماتشات ونفس السوق.",chance:"الفرصة كانت"},
- fr:{empty:"Aucun ticket enregistré. Construis un ticket et enregistre-le.",build:"Construire un ticket",you:"Toi",ai:"IA",by:"Réussite par marché",legs:"choix évalués",pending:"en cours",won:"gagné",lost:"perdu",open:"ouvert",del:"Supprimer",m:{"1X2":"1X2","DC":"Double chance","GG":"Les deux marquent","OU":"Plus/moins 2,5"},note:"Tickets enregistrés sur cet appareil uniquement. Comparaison sur les mêmes matchs et le même marché.",chance:"Chance réelle"},
- en:{empty:"No saved slip yet. Build one and save it.",build:"Build a slip",you:"You",ai:"AI",by:"Hit rate by market",legs:"legs graded",pending:"pending",won:"won",lost:"lost",open:"open",del:"Delete",m:{"1X2":"1X2","DC":"Double chance","GG":"Both teams score","OU":"Over/under 2.5"},note:"Slips are stored on this device only. Comparison uses the same matches and the same market.",chance:"True chance was"},
+ ar:{empty:"ما عندك حتى قسيمة محفوظة. ابني قسيمة وأحفظها.",build:"ابني قسيمة",you:"إنت",ai:"الذكاء الاصطناعي",by:"الصحة حسب السوق",legs:"اختيارات تقيّمت",pending:"مازال",won:"ربحت",lost:"خسرت",open:"مفتوحة",del:"امسح",m:{"1X2":"1X2","DC":"فرصة مزدوجة","GG":"الجوج يسجلو","OU":"فوق/تحت","TS":"الفريق يسجل"},note:"القسائم محفوظة في هذا الجهاز برك. المقارنة على نفس الماتشات ونفس السوق.",chance:"الفرصة كانت"},
+ fr:{empty:"Aucun ticket enregistré. Construis un ticket et enregistre-le.",build:"Construire un ticket",you:"Toi",ai:"IA",by:"Réussite par marché",legs:"choix évalués",pending:"en cours",won:"gagné",lost:"perdu",open:"ouvert",del:"Supprimer",m:{"1X2":"1X2","DC":"Double chance","GG":"Les deux marquent","OU":"Plus/moins","TS":"Équipe marque"},note:"Tickets enregistrés sur cet appareil uniquement. Comparaison sur les mêmes matchs et le même marché.",chance:"Chance réelle"},
+ en:{empty:"No saved slip yet. Build one and save it.",build:"Build a slip",you:"You",ai:"AI",by:"Hit rate by market",legs:"legs graded",pending:"pending",won:"won",lost:"lost",open:"open",del:"Delete",m:{"1X2":"1X2","DC":"Double chance","GG":"Both teams score","OU":"Over/under","TS":"Team to score"},note:"Slips are stored on this device only. Comparison uses the same matches and the same market.",chance:"True chance was"},
 };
 const pct=(a:number,n:number)=>n?Math.round(100*a/n)+"%":"—";
 const eidOf=(id:string)=>id.split(":")[1]||"";
@@ -45,7 +46,7 @@ export default function MySlips({lang}:{lang:Lang}){
         <span className={"tabular-nums "+(v.ai>v.me?"text-[#C6F432]":"text-mute")}>AI <b><bdi dir="ltr">{pct(v.ai,v.n)}</bdi></b></span></li>)}</ul>
     </section>}
     {graded.map(({s,legs})=>{const done=legs.every(x=>x.done),lost=legs.some(x=>x.me===false),won=done&&!lost;
-      const chance=s.legs.reduce((a,l)=>{const[h,d,aw]=l.p;const[b,o]=l.mk||[0,0];const v:Record<string,number>={"1":h/100,"X":d/100,"2":aw/100,"1X":(h+d)/100,"X2":(aw+d)/100,"12":(h+aw)/100,"GG":b,"NG":1-b,"O2.5":o,"U2.5":1-o};return a*(v[l.pick]??1)},1);
+      const chance=s.legs.reduce((a,l)=>{const[h,d,aw]=l.p;const v:Record<string,number>={"1":h/100,"X":d/100,"2":aw/100,"1X":(h+d)/100,"X2":(aw+d)/100,"12":(h+aw)/100};return a*(v[l.pick]??goalProb(l.mk,l.pick)??1)},1);
       return <article key={s.id} className="panel p-4 flex flex-col gap-2">
         <header className="flex items-center gap-2"><b className="text-white text-sm">{new Date(s.at).toLocaleString(lang==="ar"?"ar-DZ":lang,{dateStyle:"medium",timeStyle:"short",timeZone:"Africa/Algiers"})}</b>
           <span className={"text-xs font-bold rounded-full px-2.5 py-0.5 "+(lost?"bg-loss/20 text-loss":won?"bg-[#C6F432] text-[#0B0C09]":"bg-s3 text-mute")}>{lost?tx.lost:won?tx.won:tx.open}</span>
