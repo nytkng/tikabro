@@ -1,6 +1,6 @@
 // بطاقة فائز الأسبوع (1080×1350، للتيك توك والإنستغرام). العربية تتشكّل بـ lib/arShape.
 import {ImageResponse} from "next/og";
-import {db} from "@/lib/db";
+import {db,dbAll} from "@/lib/db";
 import {memo} from "@/lib/memo";
 import {ogFonts,OG_FAMILY,nm,arLine} from "@/lib/ogFont";
 
@@ -11,7 +11,7 @@ export async function GET(){
   const since=new Date(Date.now()-7*864e5).toISOString();
   const [top,ai]=await memo("weekcard",10*60e3,()=>Promise.all([
     db<P[]>("rpc/peer_board",post({p_since:since,p_min:5,p_limit:3})).catch(()=>null),
-    db<{hit:boolean|null}[]>(`predictions?settled_at=gte.${encodeURIComponent(since)}&void=eq.false&select=hit&limit=5000`).catch(()=>null)]));
+    dbAll<{hit:boolean|null}>(`predictions?settled_at=gte.${encodeURIComponent(since)}&void=eq.false&select=hit&order=match_id.asc`,5000).catch(()=>null)]));
   const L=top||[];const done=(ai||[]).filter(x=>x.hit!==null),an=done.length,ah=done.filter(x=>x.hit).length;
   const w=L[0];
   const end=new Date(),start=new Date(Date.now()-6*864e5);

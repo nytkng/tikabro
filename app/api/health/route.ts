@@ -1,17 +1,19 @@
 export const dynamic = "force-dynamic";
-import {dbRaw} from "@/lib/db";
+import {dbRaw,dbCount} from "@/lib/db";
 // فحص صحة الموقع بلا SQL: الاتصال، طزاجة البيانات (آخر تحديث للماتشات)، عدد الماتشات في كل نهار،
 // الختم والتسوية. ما يكشف حتى مفتاح ولا معلومة شخصية.
 const iso=(d:Date)=>d.toISOString();
-const dayKey=(s:string)=>new Date(new Date(s).getTime()+3600e3).toISOString().slice(0,10); // توقيت الجزائر
 export async function GET(){
   const now=Date.now();
-  const [p,last,win,sealed,backlog]=await Promise.all([
+  // أيام بتوقيت الجزائر (UTC+1): من أول أمس حتى بعد غدوة
+  const d0=new Date(now+3600e3);d0.setUTCHours(0,0,0,0);
+  const dayList=[-2,-1,0,1,2].map(i=>{const a=new Date(d0.getTime()+i*864e5-3600e3);return {k:new Date(a.getTime()+3600e3).toISOString().slice(0,10),a,b:new Date(a.getTime()+864e5)}});
+  const counts=Promise.all(dayList.map(d=>{const q=`matches?select=eid&kickoff=gte.${iso(d.a)}&kickoff=lt.${iso(d.b)}`;return Promise.all([dbCount(q),dbCount(q+"&sport=eq.soccer")])}));
+  const [p,last,sealed,backlog]=await Promise.all([
     dbRaw("predictions?select=match_id&limit=1"),
     dbRaw("matches?select=sport,updated_at&order=updated_at.desc&limit=400"),
-    dbRaw(`matches?select=sport,kickoff&kickoff=gte.${iso(new Date(now-2*864e5))}&kickoff=lt.${iso(new Date(now+3*864e5))}&limit=6000`),
-    dbRaw(`predictions?select=match_id&created_at=gte.${iso(new Date(now-864e5))}&limit=5000`),
-    dbRaw(`predictions?select=match_id&settled_at=is.null&void=is.false&kickoff=lt.${iso(new Date(now-6*3600e3))}&kickoff=gt.${iso(new Date(now-7*864e5))}&limit=2000`),
+    dbCount(`predictions?select=match_id&created_at=gte.${iso(new Date(now-864e5))}`),
+    dbCount(`predictions?select=match_id&settled_at=is.null&void=is.false&kickoff=lt.${iso(new Date(now-6*3600e3))}&kickoff=gt.${iso(new Date(now-7*864e5))}`),
   ]);
   const lastBy:Record<string,number>={};
   for(const r of (last.json as {sport:string;updated_at:string}[]|null)||[]){
@@ -19,23 +21,21 @@ export async function GET(){
   }
   const ageMin=(t?:number)=>t?Math.round((now-t)/6e4):null;
   const freshest=Math.max(0,...Object.values(lastBy));
-  const days:Record<string,{all:number;football:number}>={};
-  for(const r of (win.json as {sport:string;kickoff:string}[]|null)||[]){
-    const k=dayKey(r.kickoff);(days[k]||={all:0,football:0}).all++;if(r.sport==="soccer")days[k].football++;
-  }
+  const cs=await counts;
+  const days=Object.fromEntries(dayList.map((d,i)=>[d.k,{all:cs[i][0],football:cs[i][1]}]));
   const feedAge=ageMin(freshest||undefined);
   const issues:string[]=[];
   if(!p.ok)issues.push("db");
   if(feedAge===null||feedAge>45)issues.push("feed_stale");
-  if(sealed.ok&&(sealed.json?.length??0)===0)issues.push("no_seals_24h");
-  if(backlog.ok&&(backlog.json?.length??0)>200)issues.push("settle_backlog");
+  if(sealed===0)issues.push("no_seals_24h");
+  if((backlog??0)>200)issues.push("settle_backlog");
   return Response.json({
     ok:issues.length===0, issues,
     db:p.ok?"connected":"failed",
     feed:{freshest_min:feedAge,by_sport_min:Object.fromEntries(Object.entries(lastBy).map(([k,v])=>[k,ageMin(v)]))},
-    days:Object.fromEntries(Object.entries(days).sort()),
-    sealed_24h:sealed.ok?sealed.json?.length??0:null,
-    unsettled_backlog:backlog.ok?backlog.json?.length??0:null,
+    days,
+    sealed_24h:sealed,
+    unsettled_backlog:backlog,
     at:new Date(now).toISOString(),
   },{headers:{"Cache-Control":"no-store"}});
 }
