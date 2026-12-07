@@ -35,6 +35,11 @@ Read this file first, then `docs/MASTER_PLAN_V2.md`. Last updated 2026-12-01 (co
 - Never add workflows that get database access without explicit permission.
 
 ## Update 2026-12-07
+Ops (#55-#57): the developer can check the live site without the owner. Dispatch `.github/workflows/probe.yml` with the REST API
+(`gh api -X POST repos/nytkng/tikabro/actions/workflows/probe.yml/dispatches -f ref=main -f inputs[path]=/api/health [-f inputs[grep]=text]`) and read the job log.
+/api/health reports feed freshness per sport, exact matches per day, seals in 24h and settlement backlog; smoke.yml fails if the feed is stale.
+PostgREST caps every response at 1000 rows: use dbAll (paged, stable order) or dbCount (exact count). The 30-day tracker was showing 992 of 2932 settled before #56.
+Dec 7 check: few matches on Monday is normal (Sun 456, Mon 97, Tue 152); all jobs healthy.
 Later: #53 Arabic on share images (shaped Cairo via lib/arShape.ts + lib/ogFont.ts; regenerate with scripts/build_ar_font.py then scripts/og_fonts_b64.mjs). #54 goal markets: sql/033 (owner must run) adds sealed lam_h/lam_a, O1.5/O3.5, team-to-score + freeze trigger; match page GoalMarkets panel; slip picks O1.5/U1.5/O3.5/U3.5/H+/A+. Code falls back to BTTS/O2.5 until 033 runs. Do not commit AGENTS.md / next-env.d.ts that `next dev` rewrites.
 #49 streamer duel (QR via qrcode-generator, verdict, /api/card/duel), #50 per-league trust notice (lib/trust.ts), #51 /api/card/slip. All 10 MASTER_PROMPT items have a first version; see its section 5 for what comes next.
 
