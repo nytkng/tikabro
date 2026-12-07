@@ -18,6 +18,7 @@ const D={
  menu:{ar:"القائمة",fr:"Menu",en:"Menu"},
  "nav.matches":{ar:"المباريات",fr:"Matchs",en:"Matches"},
  "nav.radar":{ar:"رادار",fr:"Radar",en:"Radar"},
+ "nav.value":{ar:"قيم اليوم",fr:"Values",en:"Value"},
  "nav.alerts":{ar:"تنبيهاتي",fr:"Mes alertes",en:"My alerts"},
  "nav.slip":{ar:"القسيمة الذكية",fr:"Ticket intelligent",en:"Smart slip"},
  "mr.safe":{ar:"الاختيار الآمن: فوز أو تعادل",fr:"Choix sûr : victoire ou nul",en:"Safe pick: win or draw"},
