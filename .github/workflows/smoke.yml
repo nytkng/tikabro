@@ -23,3 +23,13 @@ jobs:
           done
           curl -sI "$B/" | grep -qi "content-security-policy: .*nonce-" || { echo "FAIL CSP nonce missing"; fail=1; }
           exit $fail
+  health:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Wait for deploy
+        if: github.event_name == 'push'
+        run: sleep 240
+      - name: Data health (feed freshness, matches per day, seals, settlement)
+        run: |
+          curl -s https://tikabro.thenytkng.workers.dev/api/health | tee h.json | python3 -m json.tool
+          python3 -c "import json,sys;h=json.load(open('h.json'));bad=[i for i in h.get('issues',[]) if i in('db','feed_stale')];print('ISSUES',h.get('issues'));sys.exit(1 if bad else 0)"
