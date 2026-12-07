@@ -4,13 +4,16 @@ on:
   workflow_dispatch:
     inputs:
       path: {description: "path on the site, e.g. /api/health", required: true, default: "/api/health"}
+      grep: {description: "optional text to search for in the page", required: false, default: ""}
 permissions: {contents: read}
 jobs:
   get:
     runs-on: ubuntu-latest
     steps:
       - name: Fetch
-        env: {P: "${{ inputs.path }}"}
+        env: {P: "${{ inputs.path }}", G: "${{ inputs.grep }}"}
         run: |
           case "$P" in /*) ;; *) echo "path must start with /"; exit 1;; esac
-          curl -s -w '\nHTTP %{http_code} in %{time_total}s\n' "https://tikabro.thenytkng.workers.dev$P" | head -c 20000
+          curl -s -o body.txt -w 'HTTP %{http_code} in %{time_total}s size %{size_download}\n' "https://tikabro.thenytkng.workers.dev$P"
+          grep -c "Application error" body.txt || true
+          if [ -n "$G" ]; then grep -oE ".{0,80}$G.{0,80}" body.txt | head -20 || echo "no match"; else head -c 20000 body.txt; fi
