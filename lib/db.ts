@@ -28,3 +28,13 @@ export async function dbCount(path:string):Promise<number|null>{
     return Number.isFinite(n)?n:null;
   }catch{return null}
 }
+
+// يجيب كل السطور صفحة بصفحة (PostgREST يقطع عند 1000). path لازم يكون فيه order ثابت.
+export async function dbAll<T>(path:string,max=5000):Promise<T[]|null>{
+  const out:T[]=[];
+  for(let off=0;off<max;off+=1000){
+    const r=await db<T[]>(`${path}&offset=${off}&limit=${Math.min(1000,max-off)}`);
+    if(!r)return off?out:null;out.push(...r);if(r.length<1000)break;
+  }
+  return out;
+}

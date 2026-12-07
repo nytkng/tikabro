@@ -1,7 +1,8 @@
 // سجل الـ AI العلني: كل توقع مختوم ومحسوم، بلا انتقاء. التجميع الثقيل في SQL (008)، وإذا غاب نحسبو هنا.
 export const dynamic="force-dynamic";
 import {leagueName} from "@/lib/leagueName";
-import {db} from "@/lib/db";
+import {db,dbAll} from "@/lib/db";
+import {memo} from "@/lib/memo";
 import Calibration,{type Bin} from "@/components/charts/Calibration";
 import Meter from "@/components/charts/Meter";
 import Crest from "@/components/Crest";
@@ -52,7 +53,7 @@ export default async function AI(){
     const l=local(rows);summary=summary||l.summary;bins=bins||l.bins;worst=worst||l.worst;
   }
   const since=new Date(Date.now()-92*864e5).toISOString();
-  const rr=(await db<{settled_at:string;hit:boolean|null;outcome:string;p_home:number;p_draw:number|null;p_away:number}[]>(`predictions?settled_at=gte.${encodeURIComponent(since)}&void=eq.false&outcome=not.is.null&select=settled_at,hit,outcome,p_home,p_draw,p_away&limit=6000`))||[];
+  const rr=(await memo(`ai-rr`,10*60e3,()=>dbAll<{settled_at:string;hit:boolean|null;outcome:string;p_home:number;p_draw:number|null;p_away:number}>(`predictions?settled_at=gte.${encodeURIComponent(since)}&void=eq.false&outcome=not.is.null&select=settled_at,hit,outcome,p_home,p_draw,p_away&order=match_id.asc`,8000)))||[];
   const dm=new Map<string,Day>();let rs=0,rn=0;
   for(const r of rr){const k=r.settled_at.slice(0,10);const x=dm.get(k)||{d:k,n:0,h:0};x.n++;if(r.hit)x.h++;dm.set(k,x);
     if(r.p_draw!=null){const ph=sc(r.p_home)!,pd=sc(r.p_draw)!;const oh=r.outcome==="home"?1:0,od=r.outcome==="draw"?1:0;rs+=((ph-oh)**2+(ph+pd-oh-od)**2)/2;rn++}}

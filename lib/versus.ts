@@ -1,11 +1,11 @@
 // البشر ضد الآلة: نسبة الإصابة في آخر 7 أيام، على نفس المباريات اللي فيها توقعات بشر.
-import {db} from "./db";
+import {dbAll} from "./db";
 export type Versus={humans:number;ai:number;picks:number;matches:number}|null;
 export async function weekVersus():Promise<Versus>{
   const since=encodeURIComponent(new Date(Date.now()-7*864e5).toISOString());
   const [picks,preds]=await Promise.all([
-    db<{match_id:string;hit:boolean|null}[]>(`picks?settled_at=gte.${since}&void=not.is.true&select=match_id,hit&limit=20000`),
-    db<{match_id:string;hit:boolean|null}[]>(`predictions?settled_at=gte.${since}&void=eq.false&select=match_id,hit&limit=5000`),
+    dbAll<{match_id:string;hit:boolean|null}>(`picks?settled_at=gte.${since}&void=not.is.true&select=match_id,hit&order=player_id.asc,match_id.asc`,20000),
+    dbAll<{match_id:string;hit:boolean|null}>(`predictions?settled_at=gte.${since}&void=eq.false&select=match_id,hit&order=match_id.asc`,8000),
   ]);
   if(!picks||!preds)return null;
   const p=picks.filter(x=>x.hit!==null);

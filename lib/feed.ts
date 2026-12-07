@@ -22,18 +22,24 @@ export function toMatch(r:Row):Match{
 // يوم بتوقيت الجزائر
 export async function dayFromDB(date:string):Promise<Match[]|null>{
   const start=new Date(date+"T00:00:00+01:00").toISOString(),end=new Date(Date.parse(start)+864e5).toISOString();
-  const rows=await sel(c=>`matches?kickoff=gte.${encodeURIComponent(start)}&kickoff=lt.${encodeURIComponent(end)}&select=${c}&order=kickoff.asc&limit=3000`);
+  const rows=await sel(c=>`matches?kickoff=gte.${encodeURIComponent(start)}&kickoff=lt.${encodeURIComponent(end)}&select=${c}&order=kickoff.asc,id.asc&limit=1000`).then(async r=>{if(!r||r.length<1000)return r;const out=[...r];for(let o=1000;o<3000;o+=1000){const x=await sel(c=>`matches?kickoff=gte.${encodeURIComponent(start)}&kickoff=lt.${encodeURIComponent(end)}&select=${c}&order=kickoff.asc,id.asc&offset=${o}&limit=1000`);if(!x)break;out.push(...x);if(x.length<1000)break}return out});
   if(!rows||!rows.length)return null;
   return rows.map(toMatch);
 }
 // نسخة خفيفة للصفحة الرئيسية: ماتشات رياضة وحدة برك + عدّ خفيف لكل الرياضات (باش نبقاو تحت حد المعالج في Cloudflare).
+// PostgREST يرجّع 1000 سطر على الأكثر في الطلب: نكمّلو بالصفحات كي يتعمّر.
+async function allPages<T>(q:string,max:number):Promise<T[]|null>{
+  const out:T[]=[];
+  for(let i=0;i<max;i++){const r=await db<T[]>(`${q}&offset=${i*1000}&limit=1000`);if(!r)return i?out:null;out.push(...r);if(r.length<1000)break;}
+  return out;
+}
 export async function dayFast(date:string,sport:Sport):Promise<{list:Match[];counts:Map<string,number>;total:number}|null>{
   const start=new Date(date+"T00:00:00+01:00").toISOString(),end=new Date(Date.parse(start)+864e5).toISOString();
   const rng=`kickoff=gte.${encodeURIComponent(start)}&kickoff=lt.${encodeURIComponent(end)}`;
   const dbs=Object.keys(SPORT).filter(k=>SPORT[k]===sport);
   const [cnt,rows]=await Promise.all([
-    db<{sport:string}[]>(`matches?${rng}&select=sport&limit=6000`),
-    dbs.length?sel(c=>`matches?${rng}&sport=in.(${dbs.join(",")})&select=${c}&order=kickoff.asc&limit=1500`):Promise.resolve([] as Row[])]);
+    allPages<{sport:string}>(`matches?${rng}&select=sport&order=id.asc`,6),
+    dbs.length?sel(c=>`matches?${rng}&sport=in.(${dbs.join(",")})&select=${c}&order=kickoff.asc,id.asc&limit=1000`).then(async r=>r&&r.length===1000?[...r,...((await sel(c=>`matches?${rng}&sport=in.(${dbs.join(",")})&select=${c}&order=kickoff.asc,id.asc&offset=1000&limit=500`))||[])]:r):Promise.resolve([] as Row[])]);
   if(!cnt||!cnt.length)return null;
   const counts=new Map<string,number>();for(const r of cnt){const k=SPORT[r.sport]||"football";counts.set(k,(counts.get(k)||0)+1)}
   return {list:(rows||[]).map(toMatch),counts,total:cnt.length};
