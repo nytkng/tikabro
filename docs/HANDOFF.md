@@ -35,6 +35,7 @@ Read this file first, then `docs/MASTER_PLAN_V2.md`. Last updated 2026-12-01 (co
 - Never add workflows that get database access without explicit permission.
 
 ## Update 2026-12-07
+Model arena (#64, sql/034): matches.mk_* = de-vigged DraftKings moneylines from ESPN (parsed in hadaf_parse), sealed into predictions.mkt_*; predictions.m_* = raw model. hadaf_arena() nightly 03:41: per sport group, power calibration (p^a) is activated only if it beats raw logloss on the last 7 days (fit on older days); market blend weight activated only if it beats the model by >=0.003 Brier on >=60 sealed matches. Seal versions: v3, v3-cal, v3-mkt, v3-cal-mkt. Top-league exclusion removed from hadaf_seal (old CodeWords site still seals some; CodeWords account is out of credits). Backtest tooling: dump.yml (open-data CSV via logs), /tmp-style scripts in docs not kept; walk-forward result Dec 7: college basketball Brier 0.3948->0.3775 with a-only calibration, soccer/hockey no gain.
 Ops (#55-#57): the developer can check the live site without the owner. Dispatch `.github/workflows/probe.yml` with the REST API
 (`gh api -X POST repos/nytkng/tikabro/actions/workflows/probe.yml/dispatches -f ref=main -f inputs[path]=/api/health [-f inputs[grep]=text]`) and read the job log.
 /api/health reports feed freshness per sport, exact matches per day, seals in 24h and settlement backlog; smoke.yml fails if the feed is stale.
