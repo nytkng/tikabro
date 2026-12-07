@@ -51,6 +51,17 @@ export async function GET(req:Request){
   const rest=rows.filter(p=>!fm.has(p.match_id)&&/^\d{6,9}$/.test(p.match_id)).slice(0,4);
   const res=[...ready.map(p=>({p,r:fm.get(p.match_id)!as {rh:number;ra:number}|"skip"})),...await Promise.all(rest.map(async p=>({p,r:await result(p)})))];
   skipped=rows.length-res.length;
+  // 3) استرجاع: توقعات تعلّمت ملغاة (التسوية كانت محبوسة) بصح الماتش عندو نتيجة نهائية في matches → نحسبوها
+  let recovered=0;
+  const slots=34-ready.length-2;
+  if(slots>0){
+    const since=new Date(Date.now()-40*864e5).toISOString();
+    const vr=await db<P[]>(`predictions?settled_at=is.null&void=eq.true&kickoff=gte.${encodeURIComponent(since)}&select=match_id,league,kickoff,p_home,p_draw,p_away&order=kickoff.desc&limit=300`);
+    const vids=(vr||[]).map(r=>r.match_id).filter(x=>/^\d{3,12}$/.test(x));
+    const vf=vids.length?await db<{eid:string;score_h:number|null;score_a:number|null}[]>(`matches?eid=in.(${vids.join(",")})&state=eq.post&select=eid,score_h,score_a`):null;
+    const vm=new Map((vf||[]).filter(x=>x.score_h!==null&&x.score_a!==null).map(x=>[x.eid,{rh:x.score_h!,ra:x.score_a!}]));
+    for(const p of (vr||[]).filter(p=>vm.has(p.match_id)).slice(0,slots)){res.push({p,r:vm.get(p.match_id)!});recovered++;}
+  }
   for(const {p,r} of res){
     if(r==="skip"){skipped++;continue}
     const outcome=r.rh>r.ra?"home":r.rh<r.ra?"away":"draw";
@@ -60,11 +71,11 @@ export async function GET(req:Request){
     const brier=(ph-(outcome==="home"?1:0))**2+(pd-(outcome==="draw"?1:0))**2+(pa-(outcome==="away"?1:0))**2;
     const w=await dbRaw(`predictions?match_id=eq.${encodeURIComponent(p.match_id)}&settled_at=is.null`,{
       method:"PATCH",headers:{Prefer:"return=minimal"},
-      body:JSON.stringify({result_home:r.rh,result_away:r.ra,outcome,hit:pickOut===outcome,brier,settled_at:new Date().toISOString()}),
+      body:JSON.stringify({result_home:r.rh,result_away:r.ra,outcome,hit:pickOut===outcome,brier,void:false,settled_at:new Date().toISOString()}),
     });
     if(w.ok)done++;else failed++;
   }
   // ننقل النتيجة لتوقعات اللاعبين (الدالة موجودة في قاعدة البيانات)
   const s=await dbRaw("rpc/settle_picks",{method:"POST",body:"{}"});
-  return NextResponse.json({ok:true,voided_ok:voided.ok,checked:rows.length,settled:done,skipped,failed,picks:s.ok?s.json:null,picks_error:s.ok?undefined:s.json?.message});
+  return NextResponse.json({ok:true,voided_ok:voided.ok,checked:rows.length,settled:done,recovered,skipped,failed,picks:s.ok?s.json:null,picks_error:s.ok?undefined:s.json?.message});
 }
