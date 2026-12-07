@@ -4,7 +4,7 @@ import {memo} from "@/lib/memo";
 import {db,dbAll} from "@/lib/db";
 import {t,type Lang} from "@/lib/i18n";
 
-type PR={settled_at:string;hit:boolean|null;void:boolean|null};
+type PR={kickoff:string;hit:boolean|null;void:boolean|null};
 type PK={player_id:string};
 
 const dayKey=(d:Date)=>d.toLocaleDateString("en-CA",{timeZone:"Africa/Algiers"});
@@ -14,7 +14,7 @@ export default async function KpiTracker({lang,todayCount,liveCount}:{lang:Lang;
   const since30=new Date(Date.now()-30*864e5).toISOString();
   const since7=new Date(Date.now()-7*864e5).toISOString();
   const [preds,picks]=await memo("kpi",5*60e3,()=>Promise.all([
-    dbAll<PR>(`predictions?settled_at=gte.${since30}&select=settled_at,hit,void&order=match_id.asc`,6000),
+    dbAll<PR>(`predictions?kickoff=gte.${since30}&settled_at=not.is.null&select=kickoff,hit,void&order=match_id.asc`,6000),
     db<PK[]>(`picks?settled_at=gte.${since7}&select=player_id&limit=5000`),
   ]));
 
@@ -22,7 +22,7 @@ export default async function KpiTracker({lang,todayCount,liveCount}:{lang:Lang;
   const byDay=new Map<string,{n:number;h:number}>();
   for(const p of preds??[]){
     if(p.void||p.hit===null)continue;
-    const k=dayKey(new Date(p.settled_at));
+    const k=dayKey(new Date(p.kickoff));
     const g=byDay.get(k)??{n:0,h:0};g.n++;if(p.hit)g.h++;byDay.set(k,g);
   }
   let N=0,H=0;for(const g of byDay.values()){N+=g.n;H+=g.h;}
