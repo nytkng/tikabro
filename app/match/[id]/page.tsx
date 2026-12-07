@@ -25,6 +25,7 @@ import {sha256} from "@/lib/auth";
 import {headers} from "next/headers";
 import ProbRing from "@/components/ui/ProbRing";
 import Seal from "@/components/ui/Seal";
+import {leagueTrust} from "@/lib/trust";
 import Countdown from "@/components/ui/Countdown";
 import StickyScore from "./StickyScore";
 import JsonLd from "@/components/JsonLd";
@@ -64,6 +65,7 @@ export default async function MatchPage({params,searchParams}:{params:Promise<{i
   const sealRow=m.sample?null:(await db<{p_home:number;p_draw:number|null;p_away:number;model_version:string;created_at:string}[]>(`predictions?match_id=eq.${eid}&select=p_home,p_draw,p_away,model_version,created_at&limit=1`))?.[0]??null;
   const sc=(x:number)=>Math.round(x<=1?x*100:x);
   const pp=sealRow&&m.sport==="football"?{h:sc(sealRow.p_home),d:sc(sealRow.p_draw??0),a:100-sc(sealRow.p_home)-sc(sealRow.p_draw??0)}:p;
+  const trust=pp?await leagueTrust(m.slug,(pp.d??0)>0).catch(()=>null):null;
   const pk2=pp?pickOf(pp):null;
   const sealed=!!sealRow;
   const sealText=sealRow?`${eid}|${sealRow.p_home}|${sealRow.p_draw??""}|${sealRow.p_away}|${sealRow.model_version}|${sealRow.created_at}`:"";
@@ -137,6 +139,9 @@ export default async function MatchPage({params,searchParams}:{params:Promise<{i
        <div className="font-display text-2xl sm:text-3xl text-white mt-1 leading-tight"><bdi>{aiLabel}</bdi></div></div>
       <Seal size={64} className={"seal shrink-0 "+(sealed?"":"opacity-40")}>{sealed?<>{t(lang,"sealed")}<br/><span className="text-[9px] font-sans">{t(lang,"m.before")}</span></>:t(lang,"m.not_yet")}</Seal>
      </div>
+     {trust&&trust.kind!=="ok"&&<p className={"mt-4 rounded-2xl px-4 py-2.5 text-[13px] leading-6 border "+(trust.kind==="low"?"border-amber/40 bg-amber/10 text-amber":"border-line bg-s3 text-mute")}>
+      {trust.kind==="low"?({ar:`ثقة ضعيفة: في هذا الدوري، الذكاء الاصطناعي ما فاتش التخمين العشوائي على ${trust.n} ماتش. خوذ هذا التوقع بحذر.`,fr:`Confiance faible : dans cette ligue, l'IA ne bat pas le hasard sur ${trust.n} matchs. Prudence.`,en:`Low confidence: in this league the AI has not beaten random guessing over ${trust.n} matches. Treat with care.`} as Record<string,string>)[lang]
+       :({ar:trust.n?`دوري جديد عند HADAF: ${trust.n} ماتش برك تقيّمو. الدقة مازال ما تقاستش مليح.`:"دوري جديد عند HADAF: مازال ما تقيّم حتى ماتش فيه. الدقة مازال ما تقاستش.",fr:trust.n?`Ligue récente pour HADAF : ${trust.n} matchs évalués. Précision pas encore mesurée.`:"Ligue récente pour HADAF : aucun match évalué. Précision pas encore mesurée.",en:trust.n?`New league for HADAF: only ${trust.n} matches graded. Accuracy not measured yet.`:"New league for HADAF: no match graded yet. Accuracy not measured yet."} as Record<string,string>)[lang]}</p>}
      <ProbTiles p={pp} pick={pk2} lang={lang} labels={{h:m.home,d:DR,a:m.away}}/>
      {hist&&<Sparkline vals={hist} lang={lang}/>}
      {sealed&&<details className="mt-4 text-xs text-mute"><summary className="cursor-pointer min-h-[44px] flex items-center">{t(lang,"m.proof")}</summary>
