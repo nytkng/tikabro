@@ -47,7 +47,7 @@ Each item has a definition of done. Ship one per PR.
 
 ## 5. After the first backlog (2026-12-07)
 All 10 items have a first version. Next candidates:
-- Arabic text on share images (load an Arabic font into ImageResponse and test the shaping), so Arabic nicknames and team names render.
-- Over 1.5/3.5 and team-to-score markets from the existing Dixon-Coles model.
+- DONE #53: Arabic text on share images (lib/arShape.ts presentation forms + scripts/build_ar_font.py; satori has no bidi).
+- DONE #54: Over 1.5/3.5 and team-to-score markets (sql/033, lib/markets.ts, GoalMarkets panel).
 - Per-league recalibration (shrink probabilities in 'low' leagues), backtested before going live.
 - Push for slip legs: alert when a saved slip's leg kicks off and when it settles.

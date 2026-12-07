@@ -26,11 +26,12 @@ export default async function Slip(){
   list.sort((x,y)=>x.ko.localeCompare(y.ko));
   // أسواق مختومة (الجوج يسجلو / فوق 2.5) من prediction_markets
   const top=list.slice(0,600);const eids=top.map(m=>m.id.split(":")[1]).filter(x=>/^\d{3,12}$/.test(x||""));
-  const mk=new Map<string,{b:number;o:number}>();
+  const mk=new Map<string,number[]>();
   for(let i=0;i<eids.length;i+=300){const part=eids.slice(i,i+300);
-    const r=await memo(`mk:${part[0]}:${part.length}`,120e3,()=>db<{match_id:string;p_btts:number;p_over25:number}[]>(`prediction_markets?match_id=in.(${part.join(",")})&select=match_id,p_btts,p_over25`)).catch(()=>null);
-    for(const x of r||[])mk.set(x.match_id,{b:x.p_btts,o:x.p_over25});}
-  for(const m of top){if(m.sp!=="football")continue;const x=mk.get(m.id.split(":")[1]);if(x)m.mk=[x.b,x.o]}
+    const r=await memo(`mk:${part[0]}:${part.length}`,120e3,()=>{type R={match_id:string;p_btts:number;p_over25:number;lam_h?:number|null;lam_a?:number|null}[];const q=`prediction_markets?match_id=in.(${part.join(",")})&select=match_id,p_btts,p_over25`;
+      return db<R>(q+",lam_h,lam_a").catch(()=>db<R>(q))}).catch(()=>null);
+    for(const x of r||[])mk.set(x.match_id,x.lam_h&&x.lam_a?[x.p_btts,x.p_over25,x.lam_h,x.lam_a]:[x.p_btts,x.p_over25]);}
+  for(const m of top){if(m.sp!=="football")continue;const x=mk.get(m.id.split(":")[1]);if(x)m.mk=x}
   return <div className="max-w-[900px] mx-auto">
     <h1 className="font-display text-[34px] sm:text-[44px] leading-none text-white mb-3">{TITLE[lang]||TITLE.ar}</h1>
     <SlipBuilder matches={top} lang={lang}/>

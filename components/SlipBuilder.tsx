@@ -3,20 +3,22 @@
 import {useEffect,useMemo,useState} from "react";
 import type {Lang} from "@/lib/i18n";
 import {loadSlips,saveSlips} from "@/lib/slips";
+import {goalProb,goalPicks} from "@/lib/markets";
 
-export type SlipMatch={id:string;sp:string;h:string;a:string;lg:string;ko:string;p:[number,number,number];mk?:[number,number]};
-type Pick="1"|"X"|"2"|"1X"|"X2"|"12"|"GG"|"NG"|"O2.5"|"U2.5";
+export type SlipMatch={id:string;sp:string;h:string;a:string;lg:string;ko:string;p:[number,number,number];mk?:number[]};
+type Pick="1"|"X"|"2"|"1X"|"X2"|"12"|"GG"|"NG"|"O1.5"|"U1.5"|"O2.5"|"U2.5"|"O3.5"|"U3.5"|"H+"|"A+";
 type Leg={id:string;pick:Pick;odds:string};
 const KEY="hadaf_slip_v1";
 
 const L={
- ar:{search:"ابحث على فريق ولا دوري…",add:"زيد للقسيمة",legs:"القسيمة",empty:"ما زلت ما زدت حتى ماتش. ابحث وزيد.",odds:"الأودز",prob:"فرصة HADAF",ev:"القيمة",total:"الفرصة الحقيقية للقسيمة",book:"فرصة حسب الأودز",value:"القيمة المتوقعة",perStake:"لكل 1 تراهن بيه",weak:"أضعف الماتشات (نحّيهم)",long:(n:number)=>`القسيمة فيها ${n} ماتش. كل ماتش تزيدو ينقّص الفرصة. فوق 6 ماتشات، الخسارة تقريبا مضمونة حتى كي يكونو الاختيارات مليحة.`,save:"احفظ في قسائمي",img:"صورة القسيمة",saved:"تحفظت ✓",mine:"قسائمي",clear:"فرّغ القسيمة",copy:"انسخ الملخص",copied:"تنسخ",good:"أودز فيها قيمة",bad:"أودز ناقصة",note:"GG = الجوج يسجلو، NG = واحد ما يسجلش، O2.5/U2.5 = فوق/تحت 2.5 أهداف. الاحتمالات من نموذج HADAF المختوم. الأودز تكتبها إنت من الموقع اللي تراهن فيه. هذا حساب، ماشي نصيحة رهان.",x:"تعادل",rm:"نحّي"},
- fr:{search:"Chercher une équipe ou une ligue…",add:"Ajouter",legs:"Ticket",empty:"Aucun match. Cherche et ajoute.",odds:"Cote",prob:"Chance HADAF",ev:"Valeur",total:"Vraie chance du ticket",book:"Chance selon les cotes",value:"Valeur attendue",perStake:"par 1 misé",weak:"Matchs les plus faibles (à retirer)",long:(n:number)=>`${n} matchs : chaque match ajouté réduit la chance. Au-delà de 6, la perte est quasi certaine même avec de bons choix.`,save:"Enregistrer",img:"Image du ticket",saved:"Enregistré ✓",mine:"Mes tickets",clear:"Vider",copy:"Copier le résumé",copied:"Copié",good:"cote avec valeur",bad:"cote trop basse",note:"GG = les deux marquent, NG = non, O2.5/U2.5 = plus/moins de 2,5 buts. Probabilités du modèle HADAF scellé. Tu saisis les cotes de ton bookmaker. C'est un calcul, pas un conseil de pari.",x:"Nul",rm:"Retirer"},
- en:{search:"Search a team or league…",add:"Add",legs:"Slip",empty:"No match yet. Search and add.",odds:"Odds",prob:"HADAF chance",ev:"Value",total:"True slip chance",book:"Chance implied by odds",value:"Expected value",perStake:"per 1 staked",weak:"Weakest legs (drop them)",long:(n:number)=>`${n} legs: every leg cuts the chance. Past 6 legs a loss is almost certain even with good picks.`,save:"Save to my slips",img:"Slip image",saved:"Saved ✓",mine:"My slips",clear:"Clear",copy:"Copy summary",copied:"Copied",good:"value odds",bad:"odds too short",note:"GG = both teams score, NG = not, O2.5/U2.5 = over/under 2.5 goals. Probabilities from HADAF's sealed model. You enter your bookmaker's odds. This is maths, not betting advice.",x:"Draw",rm:"Remove"},
+ ar:{search:"ابحث على فريق ولا دوري…",add:"زيد للقسيمة",legs:"القسيمة",empty:"ما زلت ما زدت حتى ماتش. ابحث وزيد.",odds:"الأودز",prob:"فرصة HADAF",ev:"القيمة",total:"الفرصة الحقيقية للقسيمة",book:"فرصة حسب الأودز",value:"القيمة المتوقعة",perStake:"لكل 1 تراهن بيه",weak:"أضعف الماتشات (نحّيهم)",long:(n:number)=>`القسيمة فيها ${n} ماتش. كل ماتش تزيدو ينقّص الفرصة. فوق 6 ماتشات، الخسارة تقريبا مضمونة حتى كي يكونو الاختيارات مليحة.`,save:"احفظ في قسائمي",img:"صورة القسيمة",saved:"تحفظت ✓",mine:"قسائمي",clear:"فرّغ القسيمة",copy:"انسخ الملخص",copied:"تنسخ",good:"أودز فيها قيمة",bad:"أودز ناقصة",note:"GG = الجوج يسجلو، NG = واحد ما يسجلش، O1.5/O2.5/O3.5 = فوق 1.5/2.5/3.5 أهداف (U = تحت)، H+ = المضيف يسجل، A+ = الضيف يسجل. الاحتمالات من نموذج HADAF المختوم. الأودز تكتبها إنت من الموقع اللي تراهن فيه. هذا حساب، ماشي نصيحة رهان.",x:"تعادل",rm:"نحّي"},
+ fr:{search:"Chercher une équipe ou une ligue…",add:"Ajouter",legs:"Ticket",empty:"Aucun match. Cherche et ajoute.",odds:"Cote",prob:"Chance HADAF",ev:"Valeur",total:"Vraie chance du ticket",book:"Chance selon les cotes",value:"Valeur attendue",perStake:"par 1 misé",weak:"Matchs les plus faibles (à retirer)",long:(n:number)=>`${n} matchs : chaque match ajouté réduit la chance. Au-delà de 6, la perte est quasi certaine même avec de bons choix.`,save:"Enregistrer",img:"Image du ticket",saved:"Enregistré ✓",mine:"Mes tickets",clear:"Vider",copy:"Copier le résumé",copied:"Copié",good:"cote avec valeur",bad:"cote trop basse",note:"GG = les deux marquent, NG = non, O1.5/O2.5/O3.5 = plus de 1,5/2,5/3,5 buts (U = moins), H+ = l'équipe à domicile marque, A+ = l'extérieur marque. Probabilités du modèle HADAF scellé. Tu saisis les cotes de ton bookmaker. C'est un calcul, pas un conseil de pari.",x:"Nul",rm:"Retirer"},
+ en:{search:"Search a team or league…",add:"Add",legs:"Slip",empty:"No match yet. Search and add.",odds:"Odds",prob:"HADAF chance",ev:"Value",total:"True slip chance",book:"Chance implied by odds",value:"Expected value",perStake:"per 1 staked",weak:"Weakest legs (drop them)",long:(n:number)=>`${n} legs: every leg cuts the chance. Past 6 legs a loss is almost certain even with good picks.`,save:"Save to my slips",img:"Slip image",saved:"Saved ✓",mine:"My slips",clear:"Clear",copy:"Copy summary",copied:"Copied",good:"value odds",bad:"odds too short",note:"GG = both teams score, NG = not, O1.5/O2.5/O3.5 = over 1.5/2.5/3.5 goals (U = under), H+ = home team scores, A+ = away team scores. Probabilities from HADAF's sealed model. You enter your bookmaker's odds. This is maths, not betting advice.",x:"Draw",rm:"Remove"},
 };
 // p بالمية (0-100)؛ mk احتمالات 0-1 (الجوج يسجلو، فوق 2.5)
-const pr=(m:SlipMatch,k:Pick)=>{const[h,d,a]=m.p;const[b,o]=m.mk||[0,0];
-  return ({"1":h/100,"X":d/100,"2":a/100,"1X":(h+d)/100,"X2":(a+d)/100,"12":(h+a)/100,"GG":b,"NG":1-b,"O2.5":o,"U2.5":1-o} as Record<Pick,number>)[k]};
+const pr=(m:SlipMatch,k:Pick)=>{const[h,d,a]=m.p;
+  const v=({"1":h/100,"X":d/100,"2":a/100,"1X":(h+d)/100,"X2":(a+d)/100,"12":(h+a)/100} as Record<string,number>)[k];
+  return v??goalProb(m.mk,k)??0};
 const fmtPct=(x:number)=>x>=0.1?(x*100).toFixed(0)+"%":x>=0.001?(x*100).toFixed(2)+"%":(x*100).toFixed(4)+"%";
 
 export default function SlipBuilder({matches,lang}:{matches:SlipMatch[];lang:Lang}){
@@ -53,7 +55,7 @@ export default function SlipBuilder({matches,lang}:{matches:SlipMatch[];lang:Lan
 
     <section aria-label={tx.legs} className="flex flex-col gap-2.5">
       {rows.length===0&&<p className="panel p-5 text-sm text-mute">{tx.empty}</p>}
-      {rows.map(({l,m,p,o,ev})=>{const opts:Pick[]=[...(m.p[1]>0?["1","X","2","1X","X2","12"] as Pick[]:["1","2"] as Pick[]),...(m.mk?["GG","NG","O2.5","U2.5"] as Pick[]:[])];const isWeak=weak.some(w=>w.l.id===l.id);return(
+      {rows.map(({l,m,p,o,ev})=>{const opts:Pick[]=[...(m.p[1]>0?["1","X","2","1X","X2","12"] as Pick[]:["1","2"] as Pick[]),...(goalPicks(m.mk) as Pick[])];const isWeak=weak.some(w=>w.l.id===l.id);return(
         <div key={l.id} className={"panel p-4 flex flex-col gap-3 "+(isWeak?"border-[#FFB020]/50":"")}>
           <div className="flex items-start gap-3"><span className="flex-1 min-w-0"><b className="block text-[15px] text-white"><bdi>{m.h}</bdi> – <bdi>{m.a}</bdi></b><span className="block text-[11px] text-mute"><bdi>{m.lg}</bdi> · {time(m.ko)}</span></span>
             <button type="button" onClick={()=>setLegs(v=>v.filter(x=>x.id!==l.id))} className="text-xs text-mute hover:text-loss min-h-11 px-2">{tx.rm}</button></div>

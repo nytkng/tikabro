@@ -35,6 +35,7 @@ Read this file first, then `docs/MASTER_PLAN_V2.md`. Last updated 2026-12-01 (co
 - Never add workflows that get database access without explicit permission.
 
 ## Update 2026-12-07
+Later: #53 Arabic on share images (shaped Cairo via lib/arShape.ts + lib/ogFont.ts; regenerate with scripts/build_ar_font.py then scripts/og_fonts_b64.mjs). #54 goal markets: sql/033 (owner must run) adds sealed lam_h/lam_a, O1.5/O3.5, team-to-score + freeze trigger; match page GoalMarkets panel; slip picks O1.5/U1.5/O3.5/U3.5/H+/A+. Code falls back to BTTS/O2.5 until 033 runs. Do not commit AGENTS.md / next-env.d.ts that `next dev` rewrites.
 #49 streamer duel (QR via qrcode-generator, verdict, /api/card/duel), #50 per-league trust notice (lib/trust.ts), #51 /api/card/slip. All 10 MASTER_PROMPT items have a first version; see its section 5 for what comes next.
 
 ## Update 2026-12-06

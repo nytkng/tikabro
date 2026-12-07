@@ -14,5 +14,5 @@ export async function dbGoals(eid:string,slug:string|undefined):Promise<{h:TeamG
   const hr=h?.[0],ar=a?.[0];if(!hr||!ar||hr.gp<5||ar.gp<5)return null;
   return {h:{gp:hr.gp,gf:hr.gf,ga:hr.ga},a:{gp:ar.gp,gf:ar.gf,ga:ar.ga},avg:typeof avg==="number"&&avg>0?avg:1.35};
 }
-export type MarketStat={market:"btts"|"over25";n:number;hit_rate:number|null;brier:number|null};
+export type MarketStat={market:"btts"|"over15"|"over25"|"over35"|"home_scores"|"away_scores";n:number;hit_rate:number|null;brier:number|null};
 export const marketsSummary=()=>rpc<MarketStat[]>("ai_markets_summary",{}).catch(()=>null);
