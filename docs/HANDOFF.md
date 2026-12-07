@@ -34,6 +34,9 @@ Read this file first, then `docs/MASTER_PLAN_V2.md`. Last updated 2026-12-01 (co
 - `middleware.ts`: nonce CSP with strict-dynamic. GitHub Actions: security (Gitleaks, Semgrep CE, npm audit), weekly ZAP baseline, smoke test of 10 pages + CSP nonce, Dependabot. `.gitleaksignore` covers the public VAPID key.
 - Never add workflows that get database access without explicit permission.
 
+## Update 2026-12-07
+#49 streamer duel (QR via qrcode-generator, verdict, /api/card/duel), #50 per-league trust notice (lib/trust.ts), #51 /api/card/slip. All 10 MASTER_PROMPT items have a first version; see its section 5 for what comes next.
+
 ## Update 2026-12-06
 Merged #26-#41: AI tables and league names, sql/027 all ESPN soccer leagues (220), sql/028-029 TheSportsDB per-league + country discovery, #33-#34 home CPU (per-sport dayFast, lib/memo.ts, 36-row budget; measured 76 -> 40 ms), sql/030 seal guard trigger + seal_audit (2688 sealed, 0 after kick-off), #36 safe pick + unblocked settlement, #37 /verify audit, sql/031 team logos + keep-logo trigger, #39 league links for all sports + styled 404 + sql/032 30-day backfill and computed records, #40-#41 /slip smart slip with GG/NG/O2.5/U2.5.
 All sql/027-032 have been run by the owner.
