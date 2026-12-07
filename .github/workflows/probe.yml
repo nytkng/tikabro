@@ -13,7 +13,8 @@ jobs:
       - name: Fetch
         env: {P: "${{ inputs.path }}", G: "${{ inputs.grep }}"}
         run: |
-          case "$P" in /*) ;; *) echo "path must start with /"; exit 1;; esac
-          curl -s -o body.txt -w 'HTTP %{http_code} in %{time_total}s size %{size_download}\n' "https://tikabro.thenytkng.workers.dev$P"
+          # /path → الموقع؛ espn:/path → ESPN API (بيانات عامة)، باش نفحصو المصادر قبل ما نبنيو عليها
+          case "$P" in /*) U="https://tikabro.thenytkng.workers.dev$P";; espn:/*) U="https://site.api.espn.com${P#espn:}";; *) echo "bad path"; exit 1;; esac
+          curl -s -o body.txt -w 'HTTP %{http_code} in %{time_total}s size %{size_download}\n' "$U"
           grep -c "Application error" body.txt || true
           if [ -n "$G" ]; then grep -oE ".{0,80}$G.{0,80}" body.txt | head -20 || echo "no match"; else head -c 20000 body.txt; fi
