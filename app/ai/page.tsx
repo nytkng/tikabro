@@ -11,13 +11,14 @@ import {LeagueBubbles} from "@/components/viz/Viz";
 import {getLang} from "@/lib/lang";
 import {t,type Lang} from "@/lib/i18n";
 import MarketsRecord from "@/components/MarketsRecord";
+import ArenaRecord from "@/components/ArenaRecord";
 import DayHeat,{type Day} from "@/components/charts/DayHeat";
 export async function generateMetadata(){return {title:t(await getLang(),"ai.title")}}
 type S={grp:string;k:string;n:number;hits:number;brier:number|null;logloss:number|null;crowd_cnt:number;crowd_brier:number|null;model_brier_c:number|null};
 type W={match_id:string;league:string|null;home:string;away:string;pick:string;outcome:string;prob:number;home_logo:string|null;away_logo:string|null;score_h:number|null;score_a:number|null};
 type R={match_id:string;league:string|null;model_version:string|null;home:string;away:string;outcome:string|null;hit:boolean|null;p_home:number;p_draw:number|null;p_away:number;crowd_home:number|null;crowd_draw:number|null;crowd_away:number|null;crowd_n:number|null};
 const NAMES:Record<string,string>={"eng.1":"الدوري الإنجليزي","esp.1":"الدوري الإسباني","ger.1":"الدوري الألماني","ita.1":"الدوري الإيطالي","fra.1":"الدوري الفرنسي","uefa.champions":"أبطال أوروبا","caf.champions":"أبطال أفريقيا","nba":"NBA"};
-const VER=(l:Lang):Record<string,string>=>({"v1-dc":t(l,"ai.v1"),"v0-rec-sql":t(l,"ai.v0"),"v2-elo-crowd":t(l,"ai.v2")});
+const VER=(l:Lang):Record<string,string>=>({"v1-dc":t(l,"ai.v1"),"v0-rec-sql":t(l,"ai.v0"),"v2-elo-crowd":t(l,"ai.v2"),"v3":t(l,"ai.v3"),"v3-cal":t(l,"ai.v3cal"),"v3-mkt":t(l,"ai.v3mkt"),"v3-cal-mkt":t(l,"ai.v3calmkt"),"v2-learning.1":t(l,"ai.v2old")});
 const OUT=(l:Lang,k:string)=>k==="home"?t(l,"ai.out.home"):k==="draw"?t(l,"ai.out.draw"):k==="away"?t(l,"ai.out.away"):k;
 const pct=(a:number,b:number)=>b?Math.round(100*a/b):0;
 const f3=(x:number|null|undefined)=>x==null?"—":x.toFixed(3);
@@ -117,6 +118,7 @@ export default async function AI(){
     <Calibration bins={bins} lang={lang}/>
     <p className="text-xs text-mute mt-3">{T("ai.calib_small")}</p>
    </section>}
+   <ArenaRecord lang={lang}/>
    <MarketsRecord lang={lang}/>
 
    {cN>0&&cB!=null&&mB!=null&&<section className={card}>

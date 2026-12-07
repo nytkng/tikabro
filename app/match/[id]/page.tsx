@@ -27,6 +27,7 @@ import ProbRing from "@/components/ui/ProbRing";
 import Seal from "@/components/ui/Seal";
 import {leagueTrust} from "@/lib/trust";
 import GoalMarkets from "@/components/GoalMarkets";
+import MarketVsAI from "@/components/MarketVsAI";
 import Countdown from "@/components/ui/Countdown";
 import StickyScore from "./StickyScore";
 import JsonLd from "@/components/JsonLd";
@@ -72,6 +73,9 @@ export default async function MatchPage({params,searchParams}:{params:Promise<{i
   const mk=mkRow?(mkRow.lam_h&&mkRow.lam_a?[mkRow.p_btts,mkRow.p_over25,mkRow.lam_h,mkRow.lam_a]:[mkRow.p_btts,mkRow.p_over25]):null;
   const trust=pp?await leagueTrust(m.slug,(pp.d??0)>0).catch(()=>null):null;
   const pk2=pp?pickOf(pp):null;
+  type MkSeal={m_home:number|null;m_draw:number|null;m_away:number|null;mkt_home:number|null;mkt_draw:number|null;mkt_away:number|null};
+  const mks=sealRow?(await db<MkSeal[]>(`predictions?match_id=eq.${eid}&select=m_home,m_draw,m_away,mkt_home,mkt_draw,mkt_away&limit=1`).catch(()=>null))?.[0]??null:null;
+  const vsMkt=mks&&mks.mkt_home!=null&&mks.mkt_away!=null?{ai:[mks.m_home??sealRow!.p_home,mks.m_draw??sealRow!.p_draw??0,mks.m_away??sealRow!.p_away] as [number,number,number],mkt:[mks.mkt_home,mks.mkt_draw,mks.mkt_away] as [number,number|null,number]}:null;
   const sealed=!!sealRow;
   const sealText=sealRow?`${eid}|${sealRow.p_home}|${sealRow.p_draw??""}|${sealRow.p_away}|${sealRow.model_version}|${sealRow.created_at}`:"";
   const sealHash=sealRow?await sha256(sealText):"";
@@ -155,6 +159,7 @@ export default async function MatchPage({params,searchParams}:{params:Promise<{i
        <code dir="ltr" className="block mt-2 break-all rounded-lg bg-bg border border-line p-2 text-[#C9CCE0]">{sealHash}</code></details>}
      </section>
    :<section className="panel p-5 text-mute text-sm leading-7">{t(lang,"m.no_pred")}</section>}
+   {vsMkt&&<MarketVsAI lang={lang} home={m.home} away={m.away} ai={vsMkt.ai} mkt={vsMkt.mkt}/>}
    {mk&&<GoalMarkets mk={mk} home={m.home} away={m.away} lang={lang} score={m.state==="post"&&m.score?[m.score[0],m.score[1]]:null}/>}
    <section className="panel p-5 sm:p-6"><H2 c="bg-violet">{t(lang,"m.your_pick")}</H2>
     {m.sample?<p className="text-sm text-mute">{t(lang,"m.sample")}</p>
