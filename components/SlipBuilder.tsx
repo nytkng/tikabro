@@ -4,6 +4,7 @@ import {useEffect,useMemo,useState} from "react";
 import type {Lang} from "@/lib/i18n";
 import {loadSlips,saveSlips} from "@/lib/slips";
 import {goalProb,goalPicks} from "@/lib/markets";
+import SlipBell from "@/components/SlipBell";
 
 export type SlipMatch={id:string;sp:string;h:string;a:string;lg:string;ko:string;p:[number,number,number];mk?:number[]};
 type Pick="1"|"X"|"2"|"1X"|"X2"|"12"|"GG"|"NG"|"O1.5"|"U1.5"|"O2.5"|"U2.5"|"O3.5"|"U3.5"|"H+"|"A+";
@@ -23,7 +24,7 @@ const fmtPct=(x:number)=>x>=0.1?(x*100).toFixed(0)+"%":x>=0.001?(x*100).toFixed(
 
 export default function SlipBuilder({matches,lang}:{matches:SlipMatch[];lang:Lang}){
   const tx=L[lang as keyof typeof L]||L.ar;
-  const [q,setQ]=useState(""),[legs,setLegs]=useState<Leg[]>([]),[ok,setOk]=useState("");
+  const [q,setQ]=useState(""),[legs,setLegs]=useState<Leg[]>([]),[ok,setOk]=useState(""),[last,setLast]=useState<{id:string;eids:string[]}|null>(null);
   const byId=useMemo(()=>new Map(matches.map(m=>[m.id,m])),[matches]);
   useEffect(()=>{try{const v=JSON.parse(localStorage.getItem(KEY)||"[]") as Leg[];setLegs(v.filter(l=>byId.has(l.id)))}catch{}},[byId]);
   useEffect(()=>{try{localStorage.setItem(KEY,JSON.stringify(legs))}catch{}},[legs]);
@@ -37,13 +38,13 @@ export default function SlipBuilder({matches,lang}:{matches:SlipMatch[];lang:Lan
   const add=(m:SlipMatch)=>{const[h,,a]=m.p;setLegs(v=>[...v,{id:m.id,pick:m.p[1]>0?(h>=a?"1X":"X2"):(h>=a?"1":"2"),odds:""}]);setQ("")};
   const time=(iso:string)=>new Date(iso).toLocaleString(lang==="ar"?"ar-DZ":lang,{weekday:"short",hour:"2-digit",minute:"2-digit",timeZone:"Africa/Algiers"});
   function save(){const legsFull=rows.map(r=>({id:r.m.id,pick:r.l.pick,odds:r.l.odds,h:r.m.h,a:r.m.a,lg:r.m.lg,ko:r.m.ko,p:r.m.p,mk:r.m.mk}));
-    saveSlips([...loadSlips(),{id:Date.now().toString(36),at:new Date().toISOString(),legs:legsFull}]);setLegs([]);setOk(tx.saved);setTimeout(()=>setOk(""),1800)}
+    const sid=Date.now().toString(36);saveSlips([...loadSlips(),{id:sid,at:new Date().toISOString(),legs:legsFull}]);setLast({id:sid,eids:legsFull.map(l=>l.id.split(":")[1]||"").filter(Boolean)});setLegs([]);setOk(tx.saved);setTimeout(()=>setOk(""),1800)}
   async function copy(){const t=rows.map(r=>`${r.m.h} - ${r.m.a}: ${r.l.pick} (${fmtPct(r.p)}${r.o?` @${r.o}`:""})`).join("\n")+`\n${tx.total}: ${fmtPct(tp)}${to?`\n${tx.odds}: ${to.toFixed(2)} · ${tx.value}: ${(ev!*100).toFixed(0)}%`:""}\nhttps://tikabro.thenytkng.workers.dev/slip`;
     try{await navigator.clipboard.writeText(t);setOk(tx.copied);setTimeout(()=>setOk(""),1500)}catch{}}
 
   return <div className="flex flex-col gap-5">
     <p className="text-xs text-mute leading-6">{tx.note}</p>
-    <div className="flex items-center gap-3">{ok&&<span role="status" className="text-sm text-[#C6F432]">{ok}</span>}<a href="/slips" className="chip ms-auto">{tx.mine} →</a></div>
+    <div className="flex items-center gap-3">{ok&&<span role="status" className="text-sm text-[#C6F432]">{ok}</span>}{last&&<SlipBell slipId={last.id} eids={last.eids} lang={lang}/>}<a href="/slips" className="chip ms-auto">{tx.mine} →</a></div>
     <div className="relative">
       <input type="search" value={q} onChange={e=>setQ(e.target.value)} placeholder={tx.search} aria-label={tx.search}
         className="w-full h-12 rounded-full bg-card border border-line px-5 text-[16px] text-white placeholder:text-mute focus:border-[#C6F432] outline-none"/>

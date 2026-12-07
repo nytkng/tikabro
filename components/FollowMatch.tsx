@@ -1,22 +1,19 @@
 "use client";
 // زر 🔔: تابع المباراة وتجيك إشعارات الأهداف والنهاية. مجاني، بلا حساب.
 import {useEffect,useState} from "react";
-import {VAPID_PUBLIC} from "@/lib/push";
+import {pushSub,pushSupported} from "@/lib/pushClient";
 import {t,type Lang} from "@/lib/i18n";
 const KEY="hadaf_follow";
-const u8=(s:string)=>{const p="=".repeat((4-s.length%4)%4),b=atob((s+p).replace(/-/g,"+").replace(/_/g,"/"));return Uint8Array.from(b,c=>c.charCodeAt(0))};
 const get=():string[]=>{try{return JSON.parse(localStorage.getItem(KEY)||"[]")}catch{return[]}};
 export default function FollowMatch({id,mkey,lang}:{id:string;mkey:string;lang:Lang}){
   const [ok,setOk]=useState(false),[on,setOn]=useState(false),[busy,setBusy]=useState(false),[msg,setMsg]=useState("");
-  useEffect(()=>{setOk("serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window);setOn(get().includes(id))},[id]);
+  useEffect(()=>{setOk(pushSupported());setOn(get().includes(id))},[id]);
   if(!ok)return null;
   async function go(){
     setBusy(true);setMsg("");
     try{
-      if(Notification.permission!=="granted"&&(await Notification.requestPermission())!=="granted"){setMsg(t(lang,"fl.denied"));return}
-      const reg=await navigator.serviceWorker.register("/sw.js");await navigator.serviceWorker.ready;
-      const sub=(await reg.pushManager.getSubscription())||(await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(VAPID_PUBLIC)}));
-      const r=await fetch("/api/push/sub",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({sub:sub.toJSON(),match:id,key:mkey,off:on})});
+      const sub=await pushSub();if(sub==="denied"){setMsg(t(lang,"fl.denied"));return}if(!sub){setMsg(t(lang,"fl.err"));return}
+      const r=await fetch("/api/push/sub",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({sub,match:id,key:mkey,off:on})});
       if(!r.ok){setMsg(t(lang,"fl.err"));return}
       const L=get().filter(x=>x!==id);if(!on)L.push(id);try{localStorage.setItem(KEY,JSON.stringify(L.slice(-50)))}catch{}
       setOn(!on);

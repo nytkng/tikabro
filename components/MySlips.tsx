@@ -4,6 +4,7 @@ import {useEffect,useMemo,useState} from "react";
 import type {Lang} from "@/lib/i18n";
 import {aiPick,legResult,loadSlips,market,saveSlips,type SavedSlip} from "@/lib/slips";
 import {goalProb} from "@/lib/markets";
+import SlipBell from "@/components/SlipBell";
 
 type St={state:string;sh:number|null;sa:number|null};
 const L={
@@ -51,6 +52,7 @@ export default function MySlips({lang}:{lang:Lang}){
         <header className="flex items-center gap-2"><b className="text-white text-sm">{new Date(s.at).toLocaleString(lang==="ar"?"ar-DZ":lang,{dateStyle:"medium",timeStyle:"short",timeZone:"Africa/Algiers"})}</b>
           <span className={"text-xs font-bold rounded-full px-2.5 py-0.5 "+(lost?"bg-loss/20 text-loss":won?"bg-[#C6F432] text-[#0B0C09]":"bg-s3 text-mute")}>{lost?tx.lost:won?tx.won:tx.open}</span>
           <span className="text-[11px] text-mute ms-auto">{tx.chance} <bdi dir="ltr">{(chance*100).toFixed(chance<0.01?3:1)}%</bdi></span>
+          {!lost&&!won&&<SlipBell slipId={s.id} eids={legs.filter(x=>!x.done).map(x=>eidOf(x.l.id)).filter(Boolean)} lang={lang}/>}
           <button type="button" onClick={()=>del(s.id)} className="text-xs text-mute hover:text-loss min-h-11 px-2">{tx.del}</button></header>
         <ul className="flex flex-col divide-y divide-line">{legs.map(x=><li key={x.l.id} className="py-2 flex items-center gap-3 text-sm">
           <span aria-hidden className={"size-6 rounded-full grid place-items-center text-xs font-black shrink-0 "+(x.me===true?"bg-[#C6F432] text-[#0B0C09]":x.me===false?"bg-loss text-white":"bg-s3 text-mute")}>{x.me===true?"✓":x.me===false?"✕":"·"}</span>
