@@ -163,3 +163,64 @@ html.lite .bnav{background:#17181A}
 /* مسافة دنيا بين أعمدة كل الجداول (أولوية صفر، أي كلاس يغلبها) */
 :where(table) :where(th,td)+:where(th,td){padding-inline-start:10px}
 .safe-chip{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 8px;border-radius:999px;font-size:11px;border:1px solid rgba(198,244,50,.45);color:#C6F432;background:rgba(198,244,50,.06)}
+
+/* ===== Premium layer v1: عمق، ضوء، حركة هادئة. بلا نيون ولا سايبربانك. كل الحركة تتطفى مع prefers-reduced-motion ووضع lite ===== */
+/* ضوء الجو: بقعتين ناعمتين يتحركو بشوية بزاف + حبيبات خفيفة (ورق فاخر، ماشي شاشة) */
+body::before{content:"";position:fixed;inset:-20vmax;z-index:-1;pointer-events:none;
+ background:radial-gradient(38vmax 30vmax at 78% 12%,rgba(198,244,50,.075),transparent 70%),radial-gradient(34vmax 28vmax at 12% 78%,rgba(255,176,32,.05),transparent 70%);
+ animation:hd-drift 48s ease-in-out infinite alternate}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.05;mix-blend-mode:overlay;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+@keyframes hd-drift{0%{transform:translate3d(0,0,0)}100%{transform:translate3d(-4vmax,3vmax,0)}}
+
+/* الكروت: سطح بطبقات، حافة ضوء فوق، ظل عميق، وبقعة ضوء تتبع الصبع (--mx/--my من Glow.tsx) */
+.panel{border:1px solid transparent;
+ background:radial-gradient(420px circle at var(--mx,-999px) var(--my,-999px),rgba(198,244,50,.07),transparent 42%) padding-box,
+  linear-gradient(180deg,#1C1D20,#151618) padding-box,
+  linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.035) 40%,rgba(255,255,255,.02)) border-box;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 1px 2px rgba(0,0,0,.5),0 22px 44px -28px rgba(0,0,0,.95)}
+a.panel,button.panel,.tick-card{transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s,background .2s}
+@media (hover:hover){a.panel:hover,.tick-card:hover{transform:translateY(-2px);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 2px 4px rgba(0,0,0,.5),0 30px 50px -26px rgba(0,0,0,1)}}
+a.panel:active{transform:scale(.985)}
+.stage:not(.hero-lime){background:radial-gradient(420px circle at var(--mx,-999px) var(--my,-999px),rgba(198,244,50,.08),transparent 45%),radial-gradient(120% 80% at 50% -20%,rgba(198,244,50,.12),transparent 60%),linear-gradient(180deg,#1E1F22,#121310)}
+
+/* أزرار النشط: لمعة داخلية خفيفة كي تبان كأنها مادة، ماشي لون مسطح */
+.chip.on,.day-tab.on,.sport-pill.on,.cta,.seg input:checked+label{background-image:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,0) 55%);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -1px 0 rgba(0,0,0,.12),0 8px 22px -10px rgba(198,244,50,.45)}
+.hero-lime .cta{background-image:none;box-shadow:0 10px 24px -12px rgba(0,0,0,.6)}
+.cta,.chip,.sport-pill,.day-tab{transition:transform .15s,filter .15s,background-color .2s}
+.cta:active,.chip:active,.sport-pill:active,.day-tab:active{transform:scale(.96)}
+
+/* البطل الليموني: عمق (ظل ملون تحت) وضوء يمر عليه بالشوية كل شوية */
+.hero-lime{box-shadow:0 1px 0 rgba(255,255,255,.5) inset,0 -24px 40px -30px rgba(0,0,0,.35) inset,0 30px 60px -30px rgba(198,244,50,.45),0 0 0 1px rgba(255,255,255,.2) inset}
+.hero-lime::before{display:block;content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+ background:linear-gradient(115deg,transparent 38%,rgba(255,255,255,.38) 50%,transparent 62%);background-size:250% 100%;background-position:150% 0;animation:hd-sweep 9s ease-in-out 1.5s infinite;mask-image:none}
+@keyframes hd-sweep{0%,70%{background-position:150% 0}100%{background-position:-60% 0}}
+.hero-lime .crest{box-shadow:0 0 0 3px #0B0C09,0 14px 24px -10px rgba(0,0,0,.55)}
+.scoreboard{box-shadow:inset 0 1px 0 rgba(255,255,255,.06),inset 0 -10px 24px rgba(0,0,0,.5),0 16px 30px -16px rgba(0,0,0,.8)}
+
+/* أشرطة الاحتمالات: تتعمّر من الصفر كي تبان */
+.rounded-full.overflow-hidden>i[style*="width"]{transform-origin:left;animation:hd-fill .9s cubic-bezier(.2,.8,.2,1) both}
+[dir=rtl] .rounded-full.overflow-hidden>i[style*="width"]{transform-origin:right}
+.rounded-full.overflow-hidden>i[style*="width"]:nth-child(2){animation-delay:.08s}.rounded-full.overflow-hidden>i[style*="width"]:nth-child(3){animation-delay:.16s}
+@keyframes hd-fill{from{transform:scaleX(0)}}
+
+/* النقطة المباشرة: موجة تخرج منها */
+.live-dot{position:relative}
+.live-dot::after{content:"";position:absolute;inset:0;border-radius:inherit;background:inherit;animation:hd-ripple 1.8s ease-out infinite}
+@keyframes hd-ripple{from{transform:scale(1);opacity:.7}to{transform:scale(3.2);opacity:0}}
+
+/* الدخول: الأقسام تطلع بالترتيب، والأرقام الكبار تتوضّح */
+main>*{animation:hd-rise .55s cubic-bezier(.2,.8,.2,1) both}
+main>*:nth-child(2){animation-delay:.04s}main>*:nth-child(3){animation-delay:.08s}main>*:nth-child(4){animation-delay:.12s}main>*:nth-child(5){animation-delay:.16s}main>*:nth-child(n+6){animation-delay:.2s}
+@keyframes hd-rise{from{opacity:0;transform:translateY(10px)}}
+.panel .font-display.tabular-nums,.stage .font-display.tabular-nums{animation:hd-focus .7s ease-out .15s both}
+@keyframes hd-focus{from{opacity:0;filter:blur(6px);transform:translateY(4px)}}
+
+/* الختم الذهبي: بريق يدور ببطء */
+.seal-mark{position:relative;overflow:hidden}
+.seal-mark::after{content:"";position:absolute;inset:-40%;background:conic-gradient(from 0deg,transparent 0 80%,rgba(255,224,150,.55) 88%,transparent 96%);animation:hd-spin 6s linear infinite;border-radius:50%;mix-blend-mode:screen}
+@keyframes hd-spin{to{transform:rotate(360deg)}}
+
+@media (prefers-reduced-motion:reduce){body::before,.hero-lime::before,.live-dot::after,.seal-mark::after,main>*,.panel .font-display,.stage .font-display,.rounded-full.overflow-hidden>i{animation:none!important}}
+html.lite body::before,html.lite body::after,html.lite .hero-lime::before,html.lite .seal-mark::after{display:none}
+html.lite .panel{background:#17181A;border-color:#FFFFFF14}
