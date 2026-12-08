@@ -15,7 +15,8 @@ export default async function KpiTracker({lang,todayCount,liveCount}:{lang:Lang;
   const since7=new Date(Date.now()-7*864e5).toISOString();
   const [preds,picks]=await memo("kpi",5*60e3,()=>Promise.all([
     dbAll<PR>(`predictions?kickoff=gte.${since30}&settled_at=not.is.null&select=kickoff,hit,void&order=match_id.asc`,6000),
-    db<PK[]>(`picks?settled_at=gte.${since7}&select=player_id&limit=5000`),
+    // "نشيط" = دار توقع على ماتش من 7 أيام لليوم (حتى الماتشات اللي مازال ما كملوش). إذا ما كانش عمود kickoff نرجعو للمحسومين.
+    db<PK[]>(`picks?kickoff=gte.${since7}&select=player_id&limit=5000`).then(r=>r??db<PK[]>(`picks?settled_at=gte.${since7}&select=player_id&limit=5000`)),
   ]));
 
   // تجميع يومي للـ AI
