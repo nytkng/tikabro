@@ -6,7 +6,7 @@ import {cookies} from "next/headers";
 import {dbRaw} from "@/lib/db";
 import {limit,TOO_MANY} from "@/lib/ratelimit";
 import {COOKIE,verifyCookie} from "@/lib/auth";
-const ID=/^(rugby-league|australian-football|field-hockey|lacrosse|soccer|basketball|hockey|football|baseball|rugby|volleyball)-([a-z0-9._-]+):(\d{3,12})$/i;
+const ID=/^(rugby-league|australian-football|field-hockey|lacrosse|soccer|basketball|hockey|football|baseball|rugby|volleyball|handball)-([a-z0-9._-]+):(\d{3,12})$/i;
 const bad=(msg:string,status=400)=>NextResponse.json({error:true,msg},{status});
 export async function POST(req:Request){const L=langOf(req);
   const pid=await verifyCookie((await cookies()).get(COOKIE)?.value);
@@ -16,7 +16,7 @@ export async function POST(req:Request){const L=langOf(req);
   const m=ID.exec(String(b?.matchId||"")),pick=String(b?.pick||"");
   if(!m||!["home","draw","away"].includes(pick))return bad(t(L,"api.bad_req"));
   const [,sport,league,eid]=m;
-  if(!["soccer","rugby","rugby-league","australian-football"].includes(sport)&&pick==="draw")return bad(t(L,"api.no_draw"));
+  if(!["soccer","rugby","rugby-league","australian-football","handball"].includes(sport)&&pick==="draw")return bad(t(L,"api.no_draw"));
   // وقت البداية والحالة نأخذهم نحن من المصدر، ما نثقوش في المتصفح
   let kickoff:string|undefined,state:string|undefined;
   const loc=await dbRaw(`matches?eid=eq.${eid}&select=kickoff,state&limit=1`);

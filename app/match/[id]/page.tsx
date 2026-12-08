@@ -28,6 +28,7 @@ import Seal from "@/components/ui/Seal";
 import {leagueTrust} from "@/lib/trust";
 import GoalMarkets from "@/components/GoalMarkets";
 import MarketVsAI from "@/components/MarketVsAI";
+import {calTable,calibrate} from "@/lib/arena";
 import Countdown from "@/components/ui/Countdown";
 import StickyScore from "./StickyScore";
 import JsonLd from "@/components/JsonLd";
@@ -75,7 +76,7 @@ export default async function MatchPage({params,searchParams}:{params:Promise<{i
   const pk2=pp?pickOf(pp):null;
   type MkSeal={m_home:number|null;m_draw:number|null;m_away:number|null;mkt_home:number|null;mkt_draw:number|null;mkt_away:number|null};
   const mks=sealRow?(await db<MkSeal[]>(`predictions?match_id=eq.${eid}&select=m_home,m_draw,m_away,mkt_home,mkt_draw,mkt_away&limit=1`).catch(()=>null))?.[0]??null:null;
-  const vsMkt=mks&&mks.mkt_home!=null&&mks.mkt_away!=null?{ai:[mks.m_home??sealRow!.p_home,mks.m_draw??sealRow!.p_draw??0,mks.m_away??sealRow!.p_away] as [number,number,number],mkt:[mks.mkt_home,mks.mkt_draw,mks.mkt_away] as [number,number|null,number]}:null;
+  const vsMkt=mks&&mks.mkt_home!=null&&mks.mkt_away!=null?{ai:(mks.m_home!=null&&mks.m_away!=null?calibrate(await calTable(),m.slug,[mks.m_home,mks.m_draw??0,mks.m_away]):[sealRow!.p_home,sealRow!.p_draw??0,sealRow!.p_away]) as [number,number,number],mkt:[mks.mkt_home,mks.mkt_draw,mks.mkt_away] as [number,number|null,number]}:null;
   const sealed=!!sealRow;
   const sealText=sealRow?`${eid}|${sealRow.p_home}|${sealRow.p_draw??""}|${sealRow.p_away}|${sealRow.model_version}|${sealRow.created_at}`:"";
   const sealHash=sealRow?await sha256(sealText):"";
@@ -146,7 +147,7 @@ export default async function MatchPage({params,searchParams}:{params:Promise<{i
       <ProbRing h={pp.h} d={pp.d} a={pp.a} size={104} label={aiLabel} pct={aiPct} lang={lang}/>
       <div className="flex-1 min-w-0"><div className="text-xs text-mute">{t(lang,sealed?"m.ai_sealed":"m.ai_now")}</div>
        <div className="font-display text-2xl sm:text-3xl text-white mt-1 leading-tight"><bdi>{aiLabel}</bdi></div></div>
-      <Seal size={64} className={"seal shrink-0 "+(sealed?"":"opacity-40")}>{sealed?<>{t(lang,"sealed")}<br/><span className="text-[9px] font-sans">{t(lang,"m.before")}</span></>:t(lang,"m.not_yet")}</Seal>
+      <Seal size={64} className={"seal shrink-0 "+(sealed?"":"opacity-40")}>{sealed?<>{t(lang,"sealed")}<br/><span className="text-[9px] font-sans">{t(lang,"m.before")}</span></>:<span className="text-[10px] leading-tight">{t(lang,"m.not_yet")}</span>}</Seal>
      </div>
      {trust&&trust.kind!=="ok"&&<p className={"mt-4 rounded-2xl px-4 py-2.5 text-[13px] leading-6 border "+(trust.kind==="low"?"border-amber/40 bg-amber/10 text-amber":"border-line bg-s3 text-mute")}>
       {trust.kind==="low"?({ar:`ثقة ضعيفة: في هذا الدوري، الذكاء الاصطناعي ما فاتش التخمين العشوائي على ${trust.n} ماتش. خوذ هذا التوقع بحذر.`,fr:`Confiance faible : dans cette ligue, l'IA ne bat pas le hasard sur ${trust.n} matchs. Prudence.`,en:`Low confidence: in this league the AI has not beaten random guessing over ${trust.n} matches. Treat with care.`} as Record<string,string>)[lang]
@@ -159,8 +160,6 @@ export default async function MatchPage({params,searchParams}:{params:Promise<{i
        <code dir="ltr" className="block mt-2 break-all rounded-lg bg-bg border border-line p-2 text-[#C9CCE0]">{sealHash}</code></details>}
      </section>
    :<section className="panel p-5 text-mute text-sm leading-7">{t(lang,"m.no_pred")}</section>}
-   {vsMkt&&<MarketVsAI lang={lang} home={m.home} away={m.away} ai={vsMkt.ai} mkt={vsMkt.mkt}/>}
-   {mk&&<GoalMarkets mk={mk} home={m.home} away={m.away} lang={lang} score={m.state==="post"&&m.score?[m.score[0],m.score[1]]:null}/>}
    <section className="panel p-5 sm:p-6"><H2 c="bg-violet">{t(lang,"m.your_pick")}</H2>
     {m.sample?<p className="text-sm text-mute">{t(lang,"m.sample")}</p>
     :!open?<p className="text-sm text-mute leading-7">{mine?<>{t(lang,"m.your_sealed")} <b className="text-white"><bdi>{mine==="home"?W(m.home):mine==="away"?W(m.away):DR}</bdi></b>. </>:""}{t(lang,"m.closed")}</p>
@@ -168,6 +167,8 @@ export default async function MatchPage({params,searchParams}:{params:Promise<{i
       {mine&&<div className="mt-4"><ShareCard lang={lang} nick={me.nick} home={m.home} away={m.away} mine={mine==="home"?W(m.home):mine==="away"?W(m.away):DR} ai={aiK==="home"?W(m.home):aiK==="away"?W(m.away):aiK==="draw"?DR:null} aiPct={pp?(aiK==="home"?pp.h:aiK==="away"?pp.a:pp.d):null} kickoff={m.kickoff} url={url}/></div>}</>
     :<><p className="text-sm text-mute mb-4">{t(lang,"m.login_to")}</p><a href="/login" className="btn cta inline-flex items-center px-6 rounded-xl font-semibold">{t(lang,"m.login_cta")}</a></>}
    </section>
+   {vsMkt&&<MarketVsAI lang={lang} home={m.home} away={m.away} ai={vsMkt.ai} mkt={vsMkt.mkt}/>}
+   {mk&&<GoalMarkets mk={mk} home={m.home} away={m.away} lang={lang} score={m.state==="post"&&m.score?[m.score[0],m.score[1]]:null}/>}
    {!m.sample&&<CrowdVsAI lang={lang} home={m.home} away={m.away} hasDraw={hasDraw} counts={counts} ai={aiK} mine={mine} revealed={!!mine||!open} outcome={outcome}/>}
    {!m.sample&&outcome&&<PostMortem lang={lang} m={m} outcome={outcome}/>}
    {!m.sample&&<div id="why" className="scroll-mt-20"><WhyCard lang={lang} m={m} sportPath={key.split("-")[0]} eid={eid}/></div>}
