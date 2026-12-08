@@ -1,0 +1,56 @@
+# كشّاف التخزين (مرحلة 1: يقيس برك، ما يمسح والو).
+# كل ليلة يقرا حجم قاعدة Supabase (الحد المجاني 500 ميغا)، يكتب جدول في ملخص الـ run،
+# وإذا فات 70% يفتح issue وحدة باش نحضّرو النقل لـ Hugging Face / R2 (docs/MASTER_PROMPT_V5.md §3).
+name: storage
+on:
+  schedule: [{cron: "17 2 * * *"}]
+  workflow_dispatch:
+permissions: {contents: read, issues: write}
+concurrency: {group: storage, cancel-in-progress: false}
+jobs:
+  scout:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Measure
+        env:
+          KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          URL: https://tyhlxkcyyysyabkyyxtb.supabase.co
+          LIMIT_MB: "500"
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          [ -n "${KEY:-}" ] || { echo "::error::secret SUPABASE_SERVICE_KEY is missing"; exit 1; }
+          H=(-H "apikey: $KEY" -H "Content-Type: application/json")
+          case "$KEY" in sb_*) ;; *) H+=(-H "Authorization: Bearer $KEY");; esac
+          code=$(curl -s -o s.json -w '%{http_code}' --max-time 30 -X POST "${H[@]}" "$URL/rest/v1/rpc/hadaf_storage" -d '{}')
+          if [ "$code" != "200" ]; then
+            echo "::warning::rpc hadaf_storage returned HTTP $code — run sql/035_storage.sql in Supabase. Falling back to row counts."
+            { echo "## Storage scout (fallback: row counts)"; echo "| table | rows |"; echo "|---|---:|"; } >> "$GITHUB_STEP_SUMMARY"
+            for t in matches predictions picks push_queue push_follows model_arena; do
+              n=$(curl -s -I --max-time 20 "${H[@]}" -H "Prefer: count=exact" -H "Range: 0-0" "$URL/rest/v1/$t?select=*" | tr -d '\r' | awk -F/ 'tolower($0) ~ /^content-range/ {print $2}')
+              echo "| $t | ${n:-?} |" >> "$GITHUB_STEP_SUMMARY"
+            done
+            exit 0
+          fi
+          python3 - <<'PY'
+          import json,os
+          rows=json.load(open("s.json"))
+          lim=int(os.environ["LIMIT_MB"])*1024*1024
+          db=rows[0]["db_bytes"] if rows else 0
+          pct=100*db/lim
+          mb=lambda b:f"{b/1048576:.1f} MB"
+          out=[f"## Storage scout — {mb(db)} of {os.environ['LIMIT_MB']} MB ({pct:.1f}%)","","| table | size | rows (est.) |","|---|---:|---:|"]
+          out+= [f"| {r['tbl']} | {mb(r['bytes'])} | {r['est_rows']:,} |" for r in rows[:15]]
+          open(os.environ["GITHUB_STEP_SUMMARY"],"a").write("\n".join(out)+"\n")
+          print("\n".join(out))
+          open("pct","w").write(f"{pct:.1f}")
+          PY
+          pct=$(cat pct)
+          if awk "BEGIN{exit !($pct >= 70)}"; then
+            title="Storage at ${pct}% of the free 500 MB"
+            if ! gh issue list -R "$REPO" --state open --search "Storage at in:title" --json number --jq '.[0].number' | grep -q .; then
+              gh issue create -R "$REPO" --title "$title" --body "The nightly storage scout measured ${pct}% of Supabase's free 500 MB. Next: archive rows older than 90 days to Hugging Face + a GitHub Release (two verified copies) before any delete. See docs/MASTER_PROMPT_V5.md §3 and the run summary: ${GITHUB_SERVER_URL}/${REPO}/actions/runs/${GITHUB_RUN_ID}"
+            fi
+          fi
