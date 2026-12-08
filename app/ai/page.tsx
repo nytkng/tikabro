@@ -12,6 +12,7 @@ import {getLang} from "@/lib/lang";
 import {t,type Lang} from "@/lib/i18n";
 import MarketsRecord from "@/components/MarketsRecord";
 import ArenaRecord from "@/components/ArenaRecord";
+import ErrorLedger from "@/components/ErrorLedger";
 import DayHeat,{type Day} from "@/components/charts/DayHeat";
 export async function generateMetadata(){return {title:t(await getLang(),"ai.title")}}
 type S={grp:string;k:string;n:number;hits:number;brier:number|null;logloss:number|null;crowd_cnt:number;crowd_brier:number|null;model_brier_c:number|null};
@@ -119,6 +120,7 @@ export default async function AI(){
     <p className="text-xs text-mute mt-3">{T("ai.calib_small")}</p>
    </section>}
    <ArenaRecord lang={lang}/>
+   <ErrorLedger lang={lang}/>
    <MarketsRecord lang={lang}/>
 
    {cN>0&&cB!=null&&mB!=null&&<section className={card}>
