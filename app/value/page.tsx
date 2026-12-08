@@ -5,6 +5,7 @@ import {getLang} from "@/lib/lang";
 import {db,dbAll} from "@/lib/db";
 import {memo} from "@/lib/memo";
 import {leagueName} from "@/lib/leagueName";
+import {calTable,calibrate} from "@/lib/arena";
 type R={match_id:string;league:string|null;kickoff:string;home:string;away:string;m_home:number|null;m_draw:number|null;m_away:number|null;mkt_home:number;mkt_draw:number|null;mkt_away:number;outcome?:string|null};
 const GAP=0.08;
 const TX={
@@ -20,6 +21,10 @@ const TX={
   up:"Upcoming",none:"No value right now. Forecasts are sealed 10 to 45 minutes before kick-off: come back later.",rec:"Record (30 days)",n:"values",hit:"won",roi:"Profit at market price",
   ai:"AI",mk:"Bookmakers",warn:"Not betting advice. Profit uses the market price without margin (bookmakers pay less). Few matches so far: the number moves a lot.",
   o:{home:"Home win",draw:"Draw",away:"Away win"},few:"Not enough record yet (30 values needed).",won:"won",lost:"lost"}};
+function cal(t:Map<string,number>,r:R):R{
+  if(r.m_home==null||r.m_away==null)return r;
+  const [h,d,a]=calibrate(t,r.league,[r.m_home,r.m_draw??0,r.m_away]);return {...r,m_home:h,m_draw:r.m_draw==null?null:d,m_away:a};
+}
 function best(r:R){const ks=["home","draw","away"] as const;let k:typeof ks[number]|null=null,g=0;
   for(const x of ks){const m=x==="home"?r.m_home:x==="draw"?r.m_draw:r.m_away,mk=x==="home"?r.mkt_home:x==="draw"?r.mkt_draw:r.mkt_away;
     if(m==null||mk==null||mk<=0)continue;const d=m-mk;if(d>g){g=d;k=x}}
@@ -33,10 +38,11 @@ export default async function Value(){
     memo("value-up",60e3,()=>db<R[]>(`predictions?kickoff=gte.${encodeURIComponent(now)}&mkt_home=not.is.null&select=${SEL}&order=kickoff.asc&limit=300`).catch(()=>null)),
     memo("value-hist",10*60e3,()=>dbAll<R>(`predictions?kickoff=gte.${encodeURIComponent(since)}&kickoff=lt.${encodeURIComponent(now)}&mkt_home=not.is.null&settled_at=not.is.null&void=eq.false&select=${SEL},outcome&order=match_id.asc`,5000).catch(()=>null)),
   ]);
-  const ups=(up||[]).map(r=>({r,v:best(r)})).filter(x=>x.v).sort((a,b)=>b.v!.g-a.v!.g);
+  const ct=await calTable();
+  const ups=(up||[]).map(r=>cal(ct,r)).map(r=>({r,v:best(r)})).filter(x=>x.v).sort((a,b)=>b.v!.g-a.v!.g);
   const keys=ups.length?await db<{eid:string;id:string}[]>(`matches?eid=in.(${ups.map(x=>x.r.match_id).filter(x=>/^\d+$/.test(x)).join(",")||"0"})&select=eid,id`).catch(()=>null):null;
   const kmap=new Map((keys||[]).map(k=>[k.eid,k.id]));
-  const done=(hist||[]).map(r=>({r,v:best(r)})).filter(x=>x.v&&x.r.outcome);
+  const done=(hist||[]).map(r=>cal(ct,r)).map(r=>({r,v:best(r)})).filter(x=>x.v&&x.r.outcome);
   const won=done.filter(x=>x.r.outcome===x.v!.k);
   const profit=done.reduce((s,x)=>s+(x.r.outcome===x.v!.k?1/x.v!.mk-1:-1),0);
   const roi=done.length?Math.round(profit/done.length*1000)/10:0;
