@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0B0C09">
+<title>هدف · ماتشات اليوم والتوقعات المختومة</title>
+<meta name="description" content="توقعات الـ AI المختومة قبل البداية، والنتائج مباشرة. للتوقع فقط، بلا مراهنة.">
+<link rel="icon" href="/icons/icon-192.png">
+<style>
+/* صفحة /go: ملف ثابت (Cloudflare يخدمو مجانا وبلا حد). البيانات من Supabase مباشرة بالمفتاح العمومي. */
+:root{--bg:#0B0C09;--s1:#151618;--s2:#1C1D20;--ink:#F5F6F2;--mute:#A3A6A0;--lime:#C6F432;--gold:#FFB020;--live:#FF4D4D;--edge:rgba(255,255,255,.09)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "IBM Plex Sans Arabic","Cairo",system-ui,sans-serif;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+body::before{content:"";position:fixed;inset:-20vmax;z-index:-1;pointer-events:none;background:radial-gradient(38vmax 30vmax at 78% 10%,rgba(198,244,50,.08),transparent 70%),radial-gradient(34vmax 28vmax at 12% 80%,rgba(255,176,32,.05),transparent 70%);animation:drift 48s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate3d(-4vmax,3vmax,0)}}
+.wrap{max-width:560px;margin:0 auto;padding:16px 14px calc(96px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.logo{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:var(--gold);box-shadow:inset 0 0 0 2px var(--gold),inset 0 0 0 4px var(--bg),inset 0 0 0 5px rgba(255,176,32,.55);transform:rotate(-6deg)}
+h1{font:800 26px/1 "Cairo",sans-serif;margin:0}
+.sub{color:var(--mute);font-size:13px;margin:0 0 14px}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -14px 14px;padding:0 14px}
+.chip{flex-shrink:0;height:38px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.02);color:var(--ink);font:inherit;font-size:13px;cursor:pointer}
+.chip.on{background:var(--lime) linear-gradient(180deg,rgba(255,255,255,.28),transparent 55%);color:var(--bg);border-color:var(--lime);font-weight:700;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 8px 22px -10px rgba(198,244,50,.45)}
+.card{display:block;text-decoration:none;color:inherit;border-radius:22px;padding:14px;margin-bottom:10px;border:1px solid transparent;
+ background:linear-gradient(180deg,var(--s2),var(--s1)) padding-box,linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.03) 40%) border-box;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 22px 44px -28px rgba(0,0,0,.95);animation:rise .5s cubic-bezier(.2,.8,.2,1) both;transition:transform .2s}
+.card:active{transform:scale(.985)}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}}
+.top{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mute)}
+.top img{width:16px;height:16px;object-fit:contain}
+.top .lg{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.badge{font-size:11px;font-weight:700;border-radius:999px;padding:2px 9px}
+.b-live{background:rgba(255,77,77,.14);color:var(--live)}
+.b-seal{background:rgba(255,176,32,.12);color:var(--gold);box-shadow:inset 0 0 0 1px rgba(255,176,32,.4)}
+.b-pre{background:rgba(255,255,255,.06);color:var(--mute)}
+.row{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;margin:12px 0 10px}
+.tm{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;font-weight:600;font-size:14px;min-width:0}
+.tm img{width:38px;height:38px;object-fit:contain;filter:drop-shadow(0 6px 10px rgba(0,0,0,.5))}
+.tm span{overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.mid{min-width:86px;text-align:center;background:#070806;border-radius:14px;padding:8px 10px;box-shadow:inset 0 1px 0 rgba(255,255,255,.06),inset 0 -10px 24px rgba(0,0,0,.5)}
+.mid b{display:block;font:800 26px/1 "Barlow Condensed","Cairo",sans-serif;letter-spacing:.5px}
+.mid small{color:var(--mute);font-size:11px}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--live);margin-inline-end:5px;box-shadow:0 0 0 0 rgba(255,77,77,.6);animation:pulse 1.6s infinite}
+@keyframes pulse{to{box-shadow:0 0 0 8px rgba(255,77,77,0)}}
+.bar{display:flex;height:8px;border-radius:999px;overflow:hidden;gap:3px}
+.bar i{display:block;transform-origin:right;animation:fill .9s cubic-bezier(.2,.8,.2,1) both}
+@keyframes fill{from{transform:scaleX(0)}}
+.ph{background:var(--lime)}.pd{background:#4A4D45}.pa{background:var(--live)}
+.lab{display:flex;justify-content:space-between;font-size:11px;color:var(--mute);margin-top:6px}
+.pick{font-size:13px;margin-top:8px}.pick b{color:var(--lime)}
+.note{font-size:11px;color:var(--mute)}
+.empty,.err{border-radius:22px;padding:20px;text-align:center;color:var(--mute);background:var(--s1);border:1px solid var(--edge)}
+.cta{position:fixed;inset-inline:14px;bottom:calc(14px + env(safe-area-inset-bottom));max-width:532px;margin:0 auto;height:54px;border-radius:999px;display:flex;align-items:center;justify-content:center;gap:8px;
+ background:var(--lime) linear-gradient(180deg,rgba(255,255,255,.3),transparent 55%);color:var(--bg);font-weight:800;text-decoration:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 16px 34px -12px rgba(198,244,50,.55)}
+footer{color:var(--mute);font-size:11px;text-align:center;margin-top:18px;line-height:1.8}
+.sk{height:150px;border-radius:22px;margin-bottom:10px;background:linear-gradient(90deg,var(--s1),var(--s2),var(--s1));background-size:200% 100%;animation:sh 1.2s linear infinite}
+@keyframes sh{to{background-position:-200% 0}}
+@media (prefers-reduced-motion:reduce){*,*::before{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <header><span class="logo">ه</span><h1>هدف</h1></header>
+ <p class="sub">توقعات الـ AI تتختم قبل البداية وما تتبدلش. النتائج تتجدد وحدها كل دقيقة.</p>
+ <nav class="chips" id="chips"></nav>
+ <main id="list"><div class="sk"></div><div class="sk"></div><div class="sk"></div></main>
+ <footer>للتوقع فقط، بلا مراهنة. ماشي نصيحة مالية.<br><span id="upd"></span></footer>
+</div>
+<a class="cta" href="/">دخل لهدف وختم توقعك ←</a>
+<script>
+// إعدادات عمومية (المفتاح publishable مصمّم باش يكون عمومي؛ القراءة محصورة في hadaf_today برك)
+const SUPA="https://tyhlxkcyyysyabkyyxtb.supabase.co",KEY="sb_publishable_Xw5FDIZ_M4iWlNu6yYbW4w_BNq_zD_0";
+const SPORTS={"":"الكل",soccer:"⚽ كرة القدم",basketball:"🏀 السلة",hockey:"🏒 الهوكي",football:"🏈 الأمريكية",baseball:"⚾ البيسبول",handball:"🤾 اليد",volleyball:"🏐 الطائرة",rugby:"🏉 الرغبي"};
+const THREE=new Set(["soccer","rugby","rugby-league"]);
+let sport=new URLSearchParams(location.search).get("s")||"",only="",data=[];
+const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const img=u=>u&&/^https:\/\//.test(u)?`<img src="${esc(u)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:"";
+const rec=s=>{if(!s||!/^\d+(-\d+){1,2}$/.test(s))return null;const a=s.split("-").map(Number);return a.length===3?{w:a[0],d:a[1],l:a[2]}:{w:a[0],d:0,l:a[1]}};
+const str=r=>(r.w+0.4*r.d+2)/(r.w+r.d+r.l+4);
+// نفس نموذج الموقع (lib/model.ts) للتوقع الأولي قبل الختم
+function prelim(m){const h=rec(m.hr),a=rec(m.ar);if(!h||!a)return null;
+ if(THREE.has(m.s)){const hh0=str(h)+0.05,aa=str(a),df=hh0-aa,dr=Math.max(0.16,0.30-Math.abs(df)*0.35),rest=1-dr,hh=Math.min(Math.max(rest*(0.5+df*0.6),0.12),rest-0.12);return [hh,dr,rest-hh]}
+ const z=2.6*(str(h)-str(a))+0.28,p=Math.min(0.92,Math.max(0.08,1/(1+Math.exp(-z))));return [p,0,1-p]}
+const pc=x=>Math.round((x>1?x:x*100));
+const tm=iso=>new Date(iso).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit",timeZone:"Africa/Algiers"});
+function left(iso){const s=Math.floor((Date.parse(iso)-Date.now())/1000);if(s<=0)return "";const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?`بعد ${h}س ${m}د`:`بعد ${m} دقيقة`}
+function card(m,i){
+ const live=m.st==="in",post=m.st==="post",sealed=!!m.p,p=sealed?m.p.map(x=>x==null?0:+x):prelim(m);
+ const three=THREE.has(m.s);const href=`/match/${encodeURIComponent(`${m.s}-${m.sl||"all"}:${m.e}`)}`;
+ const badge=live?`<span class="badge b-live"><span class="dot"></span>مباشر</span>`:sealed?`<span class="badge b-seal">🔒 مختوم</span>`:post?`<span class="badge b-pre">كمل</span>`:`<span class="badge b-pre">يتختم قبل البداية</span>`;
+ const mid=live||post?`<b dir="ltr">${m.sa??"–"} : ${m.sh??"–"}</b><small>${live?esc(m.c||""):"النهاية"}</small>`:`<b>${tm(m.k)}</b><small>${left(m.k)}</small>`;
+ let pr="";if(p){const [h,d,a]=p.map(pc);const k=h>=a&&h>=d?m.h:a>=d?m.a:"تعادل";
+  pr=`<div class="bar" aria-hidden="true"><i class="ph" style="width:${h}%"></i>${three&&d?`<i class="pd" style="width:${d}%"></i>`:""}<i class="pa" style="width:${a}%"></i></div>
+  <div class="lab"><span><bdi dir="ltr">${h}%</bdi></span>${three&&d?`<span>تعادل <bdi dir="ltr">${d}%</bdi></span>`:""}<span><bdi dir="ltr">${a}%</bdi></span></div>
+  <div class="pick">${sealed?"الـ AI ختم":"التوقع الأولي"}: <b>${esc(k)}</b>${sealed?"":` <span class="note">(يتبدل حتى الختم)</span>`}</div>`}
+ return `<a class="card" href="${href}" style="animation-delay:${Math.min(i,8)*40}ms"><div class="top">${img(m.ll)}<span class="lg">${esc(m.l||"")}</span>${badge}</div>
+ <div class="row"><div class="tm">${img(m.hl)}<span>${esc(m.h)}</span></div><div class="mid">${mid}</div><div class="tm">${img(m.al)}<span>${esc(m.a)}</span></div></div>${pr}</a>`}
+function chips(){const have=new Set(data.map(m=>m.s));
+ const sp=Object.entries(SPORTS).filter(([k])=>!k||have.has(k)||k===sport);
+ $("#chips").innerHTML=sp.map(([k,v])=>`<button class="chip${k===sport?" on":""}" data-s="${k}">${v}</button>`).join("")+
+  `<button class="chip${only==="live"?" on":""}" data-o="live">🔴 مباشر</button><button class="chip${only==="seal"?" on":""}" data-o="seal">🔒 مختوم</button>`}
+function render(){chips();let l=data.filter(m=>!sport||m.s===sport);if(only==="live")l=l.filter(m=>m.st==="in");if(only==="seal")l=l.filter(m=>m.p);
+ $("#list").innerHTML=l.length?l.map(card).join(""):`<div class="empty">ماكانش ماتشات هنا دركا. جرّب رياضة أخرى ولا ارجع من بعد.</div>`}
+$("#chips").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.s!==undefined)sport=b.dataset.s;if(b.dataset.o)only=only===b.dataset.o?"":b.dataset.o;render()});
+async function load(){
+ if(!KEY||KEY.startsWith("__")){$("#list").innerHTML=`<div class="err">الصفحة السريعة مازال ما تشعلتش. <a href="/" style="color:var(--lime)">دخل للموقع الكامل</a></div>`;return}
+ try{const r=await fetch(`${SUPA}/rest/v1/rpc/hadaf_today`,{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:"{}"});
+  if(!r.ok)throw new Error(r.status);data=await r.json();render();$("#upd").textContent="آخر تحديث "+tm(new Date().toISOString());
+ }catch(e){if(!data.length)$("#list").innerHTML=`<div class="err">ما قدرناش نجيبو الماتشات دركا. <a href="/" style="color:var(--lime)">دخل للموقع الكامل</a></div>`}}
+load();setInterval(()=>{if(!document.hidden)load()},60000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});
+</script>
+</body>
+</html>
