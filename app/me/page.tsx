@@ -6,6 +6,7 @@ import Seal from "@/components/ui/Seal";
 import Calibration,{type Bin} from "@/components/charts/Calibration";
 import {getLang} from "@/lib/lang";
 import {t,locOf,dirOf} from "@/lib/i18n";
+import Cockpit from "@/components/Cockpit";
 
 type S={n:number;hits:number;ai_hits:number;open:number;points:number;ai_points:number;days:number};
 type C={match_id:string;league:string;kickoff:string;pick:"home"|"draw"|"away";hit:boolean|null;points:number|null;settled:boolean};
@@ -103,6 +104,8 @@ export default async function Me(){
         <span className="text-xs rounded-full bg-white/5 px-3 py-1.5 text-[#C9CCE0] ms-1">{stars===0?T("u.new"):T("u.stars",{n:stars})}</span>
       </div>
     </section>
+
+    <Cockpit calls={all} lang={lang}/>
 
     <section className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">{tiles.map(([k,v,c])=>
       <div key={k} className="panel p-4"><div className="text-xs text-mute">{k}</div><b className={"block font-display text-3xl mt-1 text-start tabular-nums "+c}><bdi dir="ltr">{v}</bdi></b></div>)}
