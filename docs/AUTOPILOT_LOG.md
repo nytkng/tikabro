@@ -34,4 +34,4 @@ One line per session: date (Algiers) · PR · what shipped · next.
 - 2026-12-09 · #109 · live ticket: sealed ticket card shows LIVE minute + score during the match (60 s cache) · next: per-tile share cards, matchday lobby
 - 2026-12-09 · #110 · daily open-data harvest (openfootball, Cricsheet, Retrosheet, Lahman → Release data-YYYY-MM); 'what do you want to see?' wishes (sql/039, /api/wish, WishBox on /home) feeding the nightly report; skills hadaf-evolve (0-100 score, pacing) + hadaf-data-harvest · score n/a (first run)
 - 2026-12-09 · #111 · harvest: Lahman from the 2025 SABR copy on Hugging Face (old GitHub databank link dead) · first run collected 4/5 sources, 147 MB
-- 2026-12-09 · #NN · sql/039 applied by the agent (owner allowed SQL via the Supabase connector); short/ for hadafbro.pages.dev (static redirect); hadaf-core: SQL + names rules
+- 2026-12-09 · #112 · sql/039 applied by the agent (owner allowed SQL via the Supabase connector); short/ for hadafbro.pages.dev (static redirect); hadaf-core: SQL + names rules
