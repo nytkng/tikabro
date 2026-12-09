@@ -17,7 +17,7 @@ HADAF covers football and every major sport (basketball, hockey, American footba
 - Agent Skill: https://tikabro.thenytkng.workers.dev/agent/SKILL.md
 - Embeddable widget for any site (free, 2 lines): https://tikabro.thenytkng.workers.dev/widget/
 - Official Telegram channel (daily picks and honest nightly record): https://t.me/hadafbro
-- Match prediction pages (static, one per match, sealed or preliminary, with result): https://tikabro.thenytkng.workers.dev/en/m/ · https://tikabro.thenytkng.workers.dev/fr/m/ · https://tikabro.thenytkng.workers.dev/ar/m/
+- Match prediction pages (static, one per match, sealed or preliminary, with result) in 7 languages: https://tikabro.thenytkng.workers.dev/en/m/ · /fr/m/ · /ar/m/ · /es/m/ · /pt/m/ · /tr/m/ · /id/m/
 - Source code: https://github.com/nytkng/tikabro (AGPL-3.0)
 
 ## How to cite

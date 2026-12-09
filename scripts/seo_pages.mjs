@@ -8,7 +8,8 @@ import {join} from "node:path";
 
 const SITE="https://tikabro.thenytkng.workers.dev";
 const SUPA="https://tyhlxkcyyysyabkyyxtb.supabase.co",KEY="sb_publishable_Xw5FDIZ_M4iWlNu6yYbW4w_BNq_zD_0";
-const OUT="public",LANGS=["en","fr","ar"],THREE={soccer:1,rugby:1,"rugby-league":1};
+export const LANGS=["en","fr","ar","es","pt","tr","id"];
+const OUT="public",THREE={soccer:1,rugby:1,"rugby-league":1};
 const TZ="Africa/Algiers";
 
 // ── أدوات ───────────────────────────────────────────────────────────────
@@ -27,7 +28,9 @@ const dayDZ=iso=>new Date(iso).toLocaleDateString("en-CA",{timeZone:TZ});
 const okImg=u=>typeof u==="string"&&/^https:\/\/(a\.espncdn\.com|r2\.thesportsdb\.com|www\.thesportsdb\.com)\//.test(u);
 
 // ── النصوص ──────────────────────────────────────────────────────────────
-const LOC={en:"en-GB",fr:"fr-FR",ar:"ar-DZ-u-nu-latn"};
+const LOC={en:"en-GB",fr:"fr-FR",ar:"ar-DZ-u-nu-latn",es:"es-ES",pt:"pt-BR",tr:"tr-TR",id:"id-ID"};
+// حد ملفات Workers المجاني 20,000 (مع الملفات الأخرى): نخليو هامش ونقصّو الماتشات (الكبار أولا، كيما يرتبهم hadaf_seo)
+const MAX_FILES=17000;
 const T={
  en:{dir:"ltr",title:(h,a,l,d)=>`${h} vs ${a} prediction · ${d} · ${l}`,h1:(h,a)=>`${h} vs ${a}: AI prediction`,
   desc:(h,a,l,d,pk,p,s)=>s?`${h} vs ${a} (${l}, ${d}): HADAF's AI sealed ${pk} at ${p}% before kick-off. It can't be changed and the result is checked publicly. Prediction only, no betting.`:`${h} vs ${a} (${l}, ${d}): preliminary AI estimate ${pk} ${p}%. The final prediction is sealed before kick-off and checked against the result. Prediction only, no betting.`,
@@ -64,14 +67,62 @@ const T={
   faq1:(h,a)=>`شكون يربح ${h} ضد ${a}؟`,faq1a:(pk,p,s)=>`ذكاء هدف الاصطناعي ${s?"ختم":"يقدّر دركا"} ${pk} بـ ${p}%. ${s?"هاد التوقع تختم قبل البداية وما يقدرش يتبدل.":"التوقع النهائي يتختم شوية قبل البداية."}`,
   faq2:"واش هادي نصيحة مراهنة؟",faq2a:"لا. هدف لعبة توقعات مجانية بسجل عمومي تقدر تتحقق منو. بلا مراهنة، بلا كوطات، بلا دراهم.",
   legal:"للتوقع فقط، بلا مراهنة. ماشي نصيحة مالية.",idx:"توقعات الذكاء الاصطناعي المختومة قبل البداية",idxT:"توقعات الماتشات بالذكاء الاصطناعي اليوم وهاد الأسبوع · هدف",
-  idxD:"توقعات مجانية بالذكاء الاصطناعي لكرة القدم وغيرها، مختومة قبل البداية ومقارنة بالنتيجة. بلا مراهنة.",lang:"العربية"}
+  idxD:"توقعات مجانية بالذكاء الاصطناعي لكرة القدم وغيرها، مختومة قبل البداية ومقارنة بالنتيجة. بلا مراهنة.",lang:"العربية"},
+ es:{dir:"ltr",title:(h,a,l,d)=>`Pronóstico ${h} vs ${a} · ${d} · ${l}`,h1:(h,a)=>`${h} vs ${a}: pronóstico de la IA`,
+  desc:(h,a,l,d,pk,p,s)=>s?`${h} vs ${a} (${l}, ${d}): la IA de HADAF selló ${pk} con ${p}% antes del partido. No se puede cambiar y el resultado se verifica en público. Solo pronósticos, sin apuestas.`:`${h} vs ${a} (${l}, ${d}): estimación preliminar de la IA, ${pk} ${p}%. El pronóstico final se sella antes del partido y se compara con el resultado. Sin apuestas.`,
+  slug:(h,a,d)=>`pronostico-${h}-vs-${a}-${d}`,draw:"Empate",ko:"Inicio",tz:"hora de Argelia",sealed:"Sellado antes del partido",sealedAt:"sellado a las",
+  prelim:"Estimación preliminar (según la forma actual). El pronóstico final de la IA se sella antes del partido y después no puede cambiar.",
+  pick:"Elección de la IA",win:"victoria",o25:"Más de 2,5 goles",btts:"Ambos equipos marcan",form:"Forma (G-E-P)",crowd:"Público",votes:"votos",
+  result:"Resultado final",hit:"✓ La IA acertó",miss:"✗ La IA falló",live:"En directo",brier:"Puntuación Brier (menos es mejor)",
+  league:l=>`Balance de la IA en ${l} (últimos 10 días)`,rec:(w,n)=>`${w} aciertos de ${n} pronósticos sellados`,noRec:"Todavía no hay suficientes partidos terminados.",
+  more:"Más pronósticos de",cta:"Sella tu pronóstico y reta a la IA →",verify:"Verifica cada sello",all:"Todos los pronósticos",
+  faq1:(h,a)=>`¿Quién ganará ${h} vs ${a}?`,faq1a:(pk,p,s)=>s?`La IA de HADAF selló ${pk} con ${p}%. Este pronóstico se selló antes del partido y no se puede editar.`:`La IA de HADAF estima por ahora ${pk} con ${p}%. El pronóstico final se sella poco antes del partido.`,
+  faq2:"¿Es un consejo de apuestas?",faq2a:"No. HADAF es un juego de pronósticos gratuito con un historial público y verificable. Sin apuestas, sin cuotas, sin dinero.",
+  legal:"Solo pronósticos, sin apuestas. No es asesoramiento financiero.",idx:"Pronósticos de la IA sellados antes del partido",idxT:"Pronósticos de la IA para hoy y esta semana · HADAF",
+  idxD:"Pronósticos gratuitos de la IA para fútbol y más, sellados antes del partido y comparados con el resultado. Sin apuestas.",lang:"Español"},
+ pt:{dir:"ltr",title:(h,a,l,d)=>`Palpite ${h} x ${a} · ${d} · ${l}`,h1:(h,a)=>`${h} x ${a}: palpite da IA`,
+  desc:(h,a,l,d,pk,p,s)=>s?`${h} x ${a} (${l}, ${d}): a IA do HADAF selou ${pk} com ${p}% antes do jogo. Não pode ser alterado e o resultado é conferido publicamente. Só palpites, sem apostas.`:`${h} x ${a} (${l}, ${d}): estimativa preliminar da IA, ${pk} ${p}%. O palpite final é selado antes do jogo e comparado com o resultado. Sem apostas.`,
+  slug:(h,a,d)=>`palpite-${h}-x-${a}-${d}`,draw:"Empate",ko:"Início",tz:"horário da Argélia",sealed:"Selado antes do jogo",sealedAt:"selado às",
+  prelim:"Estimativa preliminar (pela fase atual). O palpite final da IA é selado antes do jogo e depois não muda mais.",
+  pick:"Escolha da IA",win:"vitória",o25:"Mais de 2,5 gols",btts:"Ambas marcam",form:"Forma (V-E-D)",crowd:"Torcida",votes:"votos",
+  result:"Placar final",hit:"✓ A IA acertou",miss:"✗ A IA errou",live:"Ao vivo",brier:"Pontuação Brier (menor é melhor)",
+  league:l=>`Desempenho da IA em ${l} (últimos 10 dias)`,rec:(w,n)=>`${w} acertos em ${n} palpites selados`,noRec:"Ainda não há jogos encerrados suficientes.",
+  more:"Mais palpites de",cta:"Sele seu palpite e desafie a IA →",verify:"Confira cada selo",all:"Todos os palpites",
+  faq1:(h,a)=>`Quem vai ganhar ${h} x ${a}?`,faq1a:(pk,p,s)=>s?`A IA do HADAF selou ${pk} com ${p}%. Este palpite foi selado antes do jogo e não pode ser editado.`:`A IA do HADAF estima por enquanto ${pk} com ${p}%. O palpite final é selado pouco antes do jogo.`,
+  faq2:"Isto é dica de aposta?",faq2a:"Não. O HADAF é um jogo de palpites gratuito, com histórico público e verificável. Sem apostas, sem odds, sem dinheiro.",
+  legal:"Só palpites, sem apostas. Não é aconselhamento financeiro.",idx:"Palpites da IA selados antes do jogo",idxT:"Palpites da IA para hoje e esta semana · HADAF",
+  idxD:"Palpites gratuitos da IA para futebol e mais, selados antes do jogo e comparados com o resultado. Sem apostas.",lang:"Português"},
+ tr:{dir:"ltr",title:(h,a,l,d)=>`${h} - ${a} maç tahmini · ${d} · ${l}`,h1:(h,a)=>`${h} - ${a}: yapay zeka tahmini`,
+  desc:(h,a,l,d,pk,p,s)=>s?`${h} - ${a} (${l}, ${d}): HADAF yapay zekası maçtan önce ${pk} için %${p} tahminini mühürledi. Değiştirilemez, sonuç herkese açık kontrol edilir. Sadece tahmin, bahis yok.`:`${h} - ${a} (${l}, ${d}): yapay zekanın ön tahmini ${pk} %${p}. Nihai tahmin maçtan önce mühürlenir ve sonuçla karşılaştırılır. Bahis yok.`,
+  slug:(h,a,d)=>`${h}-${a}-tahmin-${d}`,draw:"Beraberlik",ko:"Başlama",tz:"Cezayir saati",sealed:"Maçtan önce mühürlendi",sealedAt:"mühür saati",
+  prelim:"Ön tahmin (güncel forma göre). Yapay zekanın nihai tahmini maçtan önce mühürlenir ve sonra değişmez.",
+  pick:"Yapay zekanın seçimi",win:"galibiyet",o25:"2,5 üst",btts:"Karşılıklı gol",form:"Form (G-B-M)",crowd:"Taraftar",votes:"oy",
+  result:"Maç sonucu",hit:"✓ Yapay zeka bildi",miss:"✗ Yapay zeka yanıldı",live:"Canlı",brier:"Brier skoru (düşük olan iyi)",
+  league:l=>`${l} için yapay zeka karnesi (son 10 gün)`,rec:(w,n)=>`${n} mühürlü tahminden ${w} doğru`,noRec:"Henüz yeterli sayıda biten maç yok.",
+  more:"Diğer tahminler:",cta:"Tahminini mühürle, yapay zekaya meydan oku →",verify:"Her mührü doğrula",all:"Tüm maç tahminleri",
+  faq1:(h,a)=>`${h} - ${a} maçını kim kazanır?`,faq1a:(pk,p,s)=>s?`HADAF yapay zekası ${pk} için %${p} tahminini mühürledi. Bu tahmin maçtan önce mühürlendi ve düzenlenemez.`:`HADAF yapay zekası şimdilik ${pk} için %${p} öngörüyor. Nihai tahmin maçtan kısa süre önce mühürlenir.`,
+  faq2:"Bu bir bahis tavsiyesi mi?",faq2a:"Hayır. HADAF, herkese açık ve doğrulanabilir geçmişi olan ücretsiz bir tahmin oyunudur. Bahis yok, oran yok, para yok.",
+  legal:"Sadece tahmin, bahis yok. Yatırım tavsiyesi değildir.",idx:"Maçtan önce mühürlenen yapay zeka tahminleri",idxT:"Bugün ve bu haftanın yapay zeka maç tahminleri · HADAF",
+  idxD:"Futbol ve diğer sporlar için ücretsiz yapay zeka tahminleri; maçtan önce mühürlenir, sonuçla karşılaştırılır. Bahis yok.",lang:"Türkçe"},
+ id:{dir:"ltr",title:(h,a,l,d)=>`Prediksi ${h} vs ${a} · ${d} · ${l}`,h1:(h,a)=>`${h} vs ${a}: prediksi AI`,
+  desc:(h,a,l,d,pk,p,s)=>s?`${h} vs ${a} (${l}, ${d}): AI HADAF mengunci ${pk} ${p}% sebelum kick-off. Tidak bisa diubah dan hasilnya diperiksa secara terbuka. Hanya prediksi, tanpa taruhan.`:`${h} vs ${a} (${l}, ${d}): perkiraan awal AI ${pk} ${p}%. Prediksi akhir dikunci sebelum kick-off lalu dibandingkan dengan hasilnya. Tanpa taruhan.`,
+  slug:(h,a,d)=>`prediksi-${h}-vs-${a}-${d}`,draw:"Seri",ko:"Kick-off",tz:"waktu Aljazair",sealed:"Dikunci sebelum kick-off",sealedAt:"dikunci pukul",
+  prelim:"Perkiraan awal (berdasarkan performa terkini). Prediksi akhir AI dikunci sebelum kick-off dan tidak bisa diubah setelahnya.",
+  pick:"Pilihan AI",win:"menang",o25:"Lebih dari 2,5 gol",btts:"Kedua tim mencetak gol",form:"Performa (M-S-K)",crowd:"Penonton",votes:"suara",
+  result:"Skor akhir",hit:"✓ AI benar",miss:"✗ AI salah",live:"Langsung",brier:"Skor Brier (lebih rendah lebih baik)",
+  league:l=>`Rekor AI di ${l} (10 hari terakhir)`,rec:(w,n)=>`${w} benar dari ${n} prediksi yang dikunci`,noRec:"Belum cukup pertandingan yang selesai.",
+  more:"Prediksi lain",cta:"Kunci prediksimu dan tantang AI →",verify:"Periksa setiap kunci",all:"Semua prediksi pertandingan",
+  faq1:(h,a)=>`Siapa yang akan menang, ${h} atau ${a}?`,faq1a:(pk,p,s)=>s?`AI HADAF mengunci ${pk} dengan ${p}%. Prediksi ini dikunci sebelum kick-off dan tidak bisa diedit.`:`AI HADAF saat ini memperkirakan ${pk} dengan ${p}%. Prediksi akhir dikunci sesaat sebelum kick-off.`,
+  faq2:"Apakah ini tips taruhan?",faq2a:"Bukan. HADAF adalah permainan prediksi gratis dengan rekam jejak publik yang bisa diperiksa. Tanpa taruhan, tanpa odds, tanpa uang.",
+  legal:"Hanya prediksi, tanpa taruhan. Bukan nasihat keuangan.",idx:"Prediksi AI yang dikunci sebelum kick-off",idxT:"Prediksi pertandingan AI hari ini dan minggu ini · HADAF",
+  idxD:"Prediksi AI gratis untuk sepak bola dan lainnya, dikunci sebelum kick-off dan dibandingkan dengan hasilnya. Tanpa taruhan.",lang:"Indonesia"}
 };
 
 const CSS=`:root{--bg:#0B0C09;--s1:#151618;--s2:#1C1D20;--ink:#F5F6F2;--mute:#A3A6A0;--lime:#C6F432;--gold:#FFB020;--live:#FF4D4D;--edge:rgba(255,255,255,.1)}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "IBM Plex Sans Arabic","Cairo",system-ui,-apple-system,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
 a{color:var(--lime)}.w{max-width:760px;margin:0 auto;padding:16px 16px 48px}
 .top{display:flex;align-items:center;gap:10px;padding:8px 0 14px}.top a.b{color:var(--ink);text-decoration:none;font:800 22px/1 "Cairo",sans-serif}
-.top .sp{flex:1}.top nav a{font-size:13px;margin-inline-start:10px;color:var(--mute)}
+.top{flex-wrap:wrap}.top .sp{flex:1}.top nav{flex-basis:100%;display:flex;flex-wrap:wrap;gap:4px 12px}.top nav a{font-size:13px;color:var(--mute)}
 .crumb{font-size:13px;color:var(--mute)}h1{font:800 26px/1.25 "Cairo",sans-serif;margin:6px 0 12px}
 .c{border-radius:22px;padding:16px;margin:0 0 14px;background:linear-gradient(180deg,var(--s2),var(--s1));border:1px solid var(--edge)}
 .vs{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;text-align:center}
@@ -105,6 +156,10 @@ export function build(rows,{out=OUT,now=Date.now()}={}){
   for(const L of LANGS)rmSync(join(out,L,"m"),{recursive:true,force:true});
   const ms=rows.filter(m=>m&&m.e&&m.h&&m.a&&m.k).map(m=>{const three=!!THREE[m.s],sealed=!!m.p,p=sealed?m.p.map(x=>+x||0):prelim(m);return {...m,three,sealed,pp:p}})
     .filter(m=>m.pp); // ماكانش صفحة بلا رقم: ماشي محتوى فارغ
+  const cap=Math.floor((MAX_FILES-LANGS.length)/LANGS.length);
+  if(ms.length>cap){const big=new Set(["uefa.champions","uefa.europa","uefa.europa.conf","eng.1","esp.1","ita.1","ger.1","fra.1","alg.1","caf.champions","caf.confed","caf.nations","fifa.world","nba","nfl","ufc"]);
+    const keep=new Set([...ms].sort((a,b)=>(big.has(b.sl)-big.has(a.sl))||(b.sealed-a.sealed)||b.k.localeCompare(a.k)).slice(0,cap));
+    for(let i=ms.length-1;i>=0;i--)if(!keep.has(ms[i]))ms.splice(i,1)}
   // حصيلة الدوري الصادقة (آخر 10 أيام) من نفس البيانات
   const lg={};for(const m of ms)if(m.sealed&&m.o){const k=m.sl||m.l;lg[k]??={w:0,n:0};lg[k].n++;if(m.hit===true||(m.hit==null&&m.o===["home","draw","away"][am(m.pp,m.three)]))lg[k].w++}
   const used=new Set(),urls=[];
