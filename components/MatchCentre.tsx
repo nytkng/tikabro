@@ -84,7 +84,9 @@ async function load(id:string){
   const p:P[]=all.filter(x=>x.starter).sort((a,b)=>num(a.formationPlace)-num(b.formationPlace)).map(x=>({n:x.athlete?.displayName||"",j:x.jersey||"",pos:x.position?.abbreviation||""}));
   lineups.push({f:r.formation,p});
   const c=r.coach?.[0]||r.coaches?.[0]||r.manager;const coach=c?(c.displayName||[c.firstName,c.lastName].filter(Boolean).join(" ")||undefined):undefined;
-  pitch.push({name:nm,f:r.formation,p:all.filter(x=>x.starter).map(pp),bench:all.filter(x=>!x.starter).map(pp).sort((a,b)=>Number(b.on)-Number(a.on)),coach})}
+  // ألوان القميص من ESPN (color/alternateColor بلا #)
+  const tc=(sd==="home"?hc:ac)?.team||{};const hx=(v:any)=>typeof v==="string"&&/^[0-9a-f]{6}$/i.test(v)?"#"+v:undefined;
+  pitch.push({name:nm,f:r.formation,p:all.filter(x=>x.starter).map(pp),bench:all.filter(x=>!x.starter).map(pp).sort((a,b)=>Number(b.on)-Number(a.on)),coach,c:hx(tc.color),c2:hx(tc.alternateColor)})}
 
  // آخر النتائج
  const formOf=(sd:Side):G[]=>{const t=((j.lastFiveGames||j.boxscore?.form||[]) as any[]).find(x=>String(x.team?.id)===sd.id);
