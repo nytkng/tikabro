@@ -16,7 +16,8 @@ jobs:
           set -u
           B=https://tikabro.thenytkng.workers.dev
           K=sb_publishable_Xw5FDIZ_M4iWlNu6yYbW4w_BNq_zD_0
-          M=$(curl -s -X POST -H "apikey: $K" -H "Content-Type: application/json" -d '{}' https://tyhlxkcyyysyabkyyxtb.supabase.co/rest/v1/rpc/hadaf_today | python3 -c "import json,sys,urllib.parse as u;d=json.load(sys.stdin);m=d[0] if d else None;print('/match/'+u.quote(m['s']+'-'+(m.get('sl') or 'all')+':'+m['e'],safe='') if m else '')")
+          curl -s -o today.json -X POST -H "apikey: $K" -H "Content-Type: application/json" -d '{}' https://tyhlxkcyyysyabkyyxtb.supabase.co/rest/v1/rpc/hadaf_today || echo '[]' > today.json
+          M=$(python3 -c "import json,urllib.parse as u;d=json.load(open('today.json'));m=d[0] if isinstance(d,list) and d else None;print('/match/'+u.quote(m['s']+'-'+(m.get('sl') or 'all')+':'+m['e'],safe='') if m else '')")
           fail=0
           for p in /home /ai /value /leaders /insights /rankings $M; do
             for i in 1 2 3 4 5; do

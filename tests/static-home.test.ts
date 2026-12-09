@@ -29,9 +29,10 @@ test("gate: زائر جديد يبقى في الصفحة الثابتة", ()=>{
   assert.equal(runGate("",`?s=basketball`),null); // فلتر الرياضة يتعامل معاه في الصفحة الثابتة
   assert.equal(runGate("hadaf_in=0",""),null);assert.equal(runGate("xhadaf_in=1",""),null);
 });
-test("gate: المسجّل ولا فلتر نهار/دوري/مباشر → /home بنفس الفلاتر", ()=>{
-  assert.equal(runGate("hadaf_lang=ar; hadaf_in=1",""),"/home");
-  assert.equal(runGate("hadaf_in=1","?s=hockey"),"/home?s=hockey");
+test("gate: فلتر نهار/دوري/مباشر → /home بنفس الفلاتر؛ المسجّل يبقى على / الثابتة (Error 1102)", ()=>{
+  assert.equal(runGate("hadaf_lang=ar; hadaf_in=1",""),null);
+  assert.equal(runGate("hadaf_in=1","?s=hockey"),null);
+  assert.equal(runGate("hadaf_in=1","?l=eng.1"),"/home?l=eng.1");
   assert.equal(runGate("","?d=2026-12-10"),"/home?d=2026-12-10");
   assert.equal(runGate("","?s=football&l=alg.1"),"/home?s=football&l=alg.1");
   assert.equal(runGate("","?live=1"),"/home?live=1");
