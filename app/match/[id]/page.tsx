@@ -92,6 +92,7 @@ export default async function MatchPage({params,searchParams}:{params:Promise<{i
   const kd=new Date(m.kickoff).toLocaleDateString(locOf(lang),{weekday:"long",day:"numeric",month:"long",timeZone:"Africa/Algiers"});
   const win=(i:0|1)=>post&&m.score?(i===0?m.score[0]>m.score[1]:m.score[1]>m.score[0]):false;
   const aiLabel=pk2==="h"?W(m.home):pk2==="a"?W(m.away):DR;
+  // الخط لازم يوصل لنفس الرقم اللي في البطاقات (المختوم ولا الحالي)، ماشي لآخر لقطة مخزنة برك
   const aiPct=pp&&pk2?pp[pk2]:0;
   const sp=TEAM_SPORTS.filter(s=>key.split(":")[0].startsWith(s+"-")).sort((a,b)=>b.length-a.length)[0]||key.split("-")[0];const ids=m.sample?null:await teamIds(eid0).catch(()=>null);
   const [hist,viz]=await Promise.all([pk2&&!m.sample?probHistory(`${sp}:${eid0}`,pk2):null,ids&&(tab==="stats"||tab==="h2h")?teamViz(sp,ids,m,lang):null]);
@@ -153,7 +154,7 @@ export default async function MatchPage({params,searchParams}:{params:Promise<{i
       {trust.kind==="low"?({ar:`ثقة ضعيفة: في هذا الدوري، الذكاء الاصطناعي ما فاتش التخمين العشوائي على ${trust.n} ماتش. خوذ هذا التوقع بحذر.`,fr:`Confiance faible : dans cette ligue, l'IA ne bat pas le hasard sur ${trust.n} matchs. Prudence.`,en:`Low confidence: in this league the AI has not beaten random guessing over ${trust.n} matches. Treat with care.`} as Record<string,string>)[lang]
        :({ar:trust.n?`دوري جديد عند HADAF: ${trust.n} ماتش برك تقيّمو. الدقة مازال ما تقاستش مليح.`:"دوري جديد عند HADAF: مازال ما تقيّم حتى ماتش فيه. الدقة مازال ما تقاستش.",fr:trust.n?`Ligue récente pour HADAF : ${trust.n} matchs évalués. Précision pas encore mesurée.`:"Ligue récente pour HADAF : aucun match évalué. Précision pas encore mesurée.",en:trust.n?`New league for HADAF: only ${trust.n} matches graded. Accuracy not measured yet.`:"New league for HADAF: no match graded yet. Accuracy not measured yet."} as Record<string,string>)[lang]}</p>}
      <ProbTiles p={pp} pick={pk2} lang={lang} labels={{h:m.home,d:DR,a:m.away}}/>
-     {hist&&<Sparkline vals={hist} lang={lang}/>}
+     {hist&&<Sparkline vals={aiPct&&hist[hist.length-1]!==aiPct?[...hist,aiPct]:hist} lang={lang}/>}
      {sealed&&<details className="mt-4 text-xs text-mute"><summary className="cursor-pointer min-h-[44px] flex items-center">{t(lang,"m.proof")}</summary>
        <p className="mt-1 leading-6">{t(lang,"m.sealed_at")} <bdi dir="ltr">{new Date(sealRow!.created_at).toLocaleString(locOf(lang),{timeZone:"Africa/Algiers"})}</bdi>{t(lang,"m.proof_txt")}</p>
        <code dir="ltr" className="block mt-2 break-all rounded-lg bg-bg border border-line p-2 text-[#C9CCE0]">{sealText}</code>
