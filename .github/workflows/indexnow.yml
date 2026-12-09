@@ -15,7 +15,9 @@ jobs:
         run: |
           set -euo pipefail
           curl -sf --max-time 60 "https://$HOST/sitemap.xml" -o s.xml
-          grep -oE '<loc>[^<]+</loc>' s.xml | sed -E 's#</?loc>##g' | grep "^https://$HOST/" | head -10000 > urls.txt
+          # صفحات الماتشات الثابتة (scripts/seo_pages.mjs) أولا: الجديدة تتبعث قبل الحد 10,000
+          curl -sf --max-time 60 "https://$HOST/sitemap-m.xml" -o m.xml || : > m.xml
+          { grep -oE '<loc>[^<]+</loc>' m.xml || true; grep -oE '<loc>[^<]+</loc>' s.xml; } | sed -E 's#</?loc>##g' | grep "^https://$HOST/" | awk '!seen[$0]++' | head -10000 > urls.txt
           echo "https://$HOST/go/" >> urls.txt
           n=$(wc -l < urls.txt); echo "urls: $n"
           python3 -c "import json,os;u=[l.strip() for l in open('urls.txt') if l.strip()];json.dump({'host':os.environ['HOST'],'key':os.environ['KEY'],'keyLocation':f\"https://{os.environ['HOST']}/{os.environ['KEY']}.txt\",'urlList':u},open('body.json','w'))"
