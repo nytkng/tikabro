@@ -56,6 +56,16 @@ function left(iso){var s=Math.floor((Date.parse(iso)-Date.now())/1000);if(s<=0)r
 function argmax(v,three){var h=+v[0]||0,d=three?+v[1]||0:-1,a=+v[2]||0;return h>=a&&h>=d?0:a>=d?2:1}
 function dis(m){return !!(m.p&&m.cr&&m.cn>=3&&argmax(m.p,!!THREE[m.s])!==argmax(m.cr,!!THREE[m.s]))}
 function side(m,i){return i===0?m.h:i===2?m.a:T.draw}
+// الحكم (V9، نسخة مختصرة من scripts/verdict.mjs: نفس العتبات 0.60/0.20 و 0.45/0.08، اختبار يتأكد)
+var VD={ar:{s:"✅ مرشح قوي: ",l:"↗️ يميل لـ ",t:"⚖️ متقارب، ما كاش مرشح واضح",dc:function(t,p){return "الأقرب: "+t+" ولا تعادل "+p}},
+ fr:{s:"✅ Grand favori : ",l:"↗️ Penche pour ",t:"⚖️ Match serré, pas de favori clair",dc:function(t,p){return "Le plus probable : "+t+" ou nul "+p}},
+ en:{s:"✅ Strong favourite: ",l:"↗️ Leans to ",t:"⚖️ Too close to call",dc:function(t,p){return "Most likely: "+t+" or draw "+p}}};
+function vd(p,three,m){var v=[+p[0]||0,three?+p[1]||0:0,+p[2]||0],srt=v.slice().sort(function(a,b){return b-a}),top=srt[0],gap=top-srt[1];
+ var tier=top>=0.60&&gap>=0.20?"strong":top>=0.45&&gap>=0.08?"lean":"tossup",fav=v[0]>=v[2]?0:2,pick=three&&v[1]>Math.max(v[0],v[2])?1:fav,X=VD[L]||VD.en;
+ var nm=function(i){return i===0?m.h:m.a},num=function(x){return "⁦"+pc(x)+"%⁩"};
+ if(tier==="tossup"||pick===1)return {t:"tossup",head:X.t,sub:three?X.dc(nm(fav),num(v[fav]+v[1])):nm(fav)+" "+num(v[fav])};
+ if(tier==="lean")return {t:"lean",head:X.l+nm(pick),sub:three?X.dc(nm(pick),num(v[pick]+v[1])):"AI "+num(v[pick])};
+ return {t:"strong",head:X.s+nm(pick),sub:"AI "+num(v[pick])}}
 function card(m,i){
  var live=m.st==="in",post=m.st==="post",sealed=!!m.p,p=sealed?m.p.map(function(x){return x==null?0:+x}):prelim(m);
  var three=!!THREE[m.s],href="/match/"+encodeURIComponent(m.s+"-"+(m.sl||"all")+":"+m.e);
@@ -64,7 +74,7 @@ function card(m,i){
  var pr="";if(p){var h=pc(p[0]),d=pc(p[1]),a=pc(p[2]),k=h>=a&&h>=d?m.h:a>=d?m.a:T.draw,o=L==="ar"?"right":"left";
   pr='<div class="bar" aria-hidden="true"><i class="ph" style="width:'+h+'%;transform-origin:'+o+'"></i>'+(three&&d?'<i class="pd" style="width:'+d+'%"></i>':"")+'<i class="pa" style="width:'+a+'%"></i></div>'+
   '<div class="lab"><span><bdi dir="ltr">'+h+'%</bdi></span>'+(three&&d?'<span>'+T.draw+' <bdi dir="ltr">'+d+'%</bdi></span>':"")+'<span><bdi dir="ltr">'+a+'%</bdi></span></div>'+
-  '<div class="pick">'+(sealed?T.aiSealed:T.prelim)+': <b>'+esc(k)+'</b>'+(sealed?"":' <span class="note">'+T.changes+'</span>')+'</div>'}
+  (function(){var V=vd(p,three,m);return '<div class="pick vd-'+V.t+'"><b>'+esc(V.head)+'</b>'+(sealed?"":' <span class="note">⏳ '+T.changes+'</span>')+'<div class="note">'+esc(V.sub)+'</div></div>'})()}
  var key=m.s+":"+m.e;byE[key]=m;return '<a class="card" data-e="'+esc(key)+'" href="'+href+'" style="animation-delay:'+Math.min(i,8)*40+'ms"><div class="top">'+img(m.ll)+'<span class="lg">'+esc(m.l||"")+'</span>'+(dis(m)?'<span class="badge b-dis">⚡ '+T.dis+'</span>':"")+badge+'</div>'+
  '<div class="row"><div class="tm">'+img(m.hl)+'<span>'+esc(m.h)+'</span></div><div class="mid">'+mid+'</div><div class="tm">'+img(m.al)+'<span>'+esc(m.a)+'</span></div></div>'+pr+'</a>'}
 function chips(){var n={};data.forEach(function(m){n[m.s]=(n[m.s]||0)+1});

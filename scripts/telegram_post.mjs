@@ -4,6 +4,7 @@
 // للتوقع فقط، بلا مراهنة (قانون 18-05): لا كوطات، لا روابط رهان.
 // تشغيل: TELEGRAM_BOT_TOKEN=… TG_CHAT=@hadafbro node scripts/telegram_post.mjs morning|evening [--dry]
 import {slugify,am,prelim} from "./seo_pages.mjs";
+import {verdict} from "./verdict.mjs";
 
 const SITE="https://tikabro.thenytkng.workers.dev";
 const SUPA="https://tyhlxkcyyysyabkyyxtb.supabase.co",KEY="sb_publishable_Xw5FDIZ_M4iWlNu6yYbW4w_BNq_zD_0";
@@ -27,8 +28,9 @@ export function morning(rows,now=Date.now(),n=10){
     .sort((a,b)=>rank(a)-rank(b)||a.k.localeCompare(b.k)).slice(0,n);
   if(!ms.length)return null;
   const lines=ms.map(m=>{const i=am(m.pp,!!THREE[m.s]);
-    return `${ICON[m.s]||"🎯"} <b>${esc(m.h)} × ${esc(m.a)}</b> · ${hm(m.k)}\n`+
-      `   الـ AI: <b>${esc(side(m,i))}</b> ${pc(m.pp[i])}% ${m.sealed?"🔒":"⏳"} · <a href="${pageUrl(m)}">التفاصيل</a>`});
+    const V=verdict(m.pp,!!THREE[m.s],m.h,m.a,"ar");
+    return `${ICON[m.s]||"🎯"} <b>${esc(m.h)} × ${esc(m.a)}</b> · ${hm(m.k)} ${m.sealed?"🔒":"⏳"}\n`+
+      `   <b>${esc(V.head)}</b>\n   ${esc(V.sub)} · <a href="${pageUrl(m)}">التفاصيل</a>`});
   return `🌅 <b>توقعات الـ AI لليوم · ${esc(dateAr(now))}</b>\n\n${lines.join("\n\n")}\n\n`+
     `🔒 = مختوم قبل البداية وما يتبدلش · ⏳ = تقدير أولي، يتختم قبل البداية\n\n`+
     `🎯 ختم توقعك وتحدّى الـ AI: https://hadafbro.pages.dev\n📋 كل الماتشات: ${SITE}/ar/m/\n\n<i>للتوقع فقط، بلا مراهنة.</i>`;
@@ -58,7 +60,7 @@ export function bskyMorning(rows,now=Date.now(),max=295){
     .map(m=>({...m,sealed:!!m.p,pp:m.p||prelim(m)})).filter(m=>m.pp)
     .sort((a,b)=>rank(a)-rank(b)||a.k.localeCompare(b.k)).slice(0,10);
   if(!ms.length)return null;
-  const lines=ms.map(m=>{const i=am(m.pp,!!THREE[m.s]);return `${ICON[m.s]||"🎯"} ${m.h} × ${m.a} · ${hm(m.k)} → ${side(m,i)} ${pc(m.pp[i])}% ${m.sealed?"🔒":"⏳"}`});
+  const lines=ms.map(m=>{const V=verdict(m.pp,!!THREE[m.s],m.h,m.a,"ar");return `${ICON[m.s]||"🎯"} ${m.h} × ${m.a} · ${hm(m.k)} ${m.sealed?"🔒":"⏳"}\n${V.head} · ${V.sub}`});
   return {text:fit(`🌅 توقعات الـ AI اليوم · ${dateAr(now)}`,lines,"🔒 مختوم · ⏳ أولي · بلا مراهنة",max),
     card:{uri:`${SITE}/ar/m/`,title:"توقعات الماتشات بالذكاء الاصطناعي · هدف",description:"كل توقع يتختم قبل البداية وما يتبدلش. السجل مفتوح. بلا مراهنة."}};
 }
