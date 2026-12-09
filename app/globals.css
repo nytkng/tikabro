@@ -224,3 +224,8 @@ main>*:nth-child(2){animation-delay:.04s}main>*:nth-child(3){animation-delay:.08
 @media (prefers-reduced-motion:reduce){body::before,.hero-lime::before,.live-dot::after,.seal-mark::after,main>*,.panel .font-display,.stage .font-display,.rounded-full.overflow-hidden>i{animation:none!important}}
 html.lite body::before,html.lite body::after,html.lite .hero-lime::before,html.lite .seal-mark::after{display:none}
 html.lite .panel{background:#17181A;border-color:#FFFFFF14}
+
+/* بلاطات Bento على /me (V7 #4): لون كامل، حبر غامق، لمعة فوق وظل تحت */
+.bento{box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -14px 28px -18px rgba(0,0,0,.35),0 18px 36px -24px rgba(0,0,0,.9);animation:hd-rise .5s cubic-bezier(.2,.8,.2,1) both}
+.bento:nth-child(2){animation-delay:.05s}.bento:nth-child(3){animation-delay:.1s}.bento:nth-child(4){animation-delay:.15s}.bento:nth-child(5){animation-delay:.2s}
+html.lite .bento{animation:none}
