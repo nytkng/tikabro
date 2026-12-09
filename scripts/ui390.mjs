@@ -20,6 +20,13 @@ for(const [name,path] of PAGES){
     const c2=await b.newContext({viewport:{width:390,height:844},locale:"ar-DZ",javaScriptEnabled:false});const p2=await c2.newPage();
     await p2.goto(BASE+path,{waitUntil:"load",timeout:60000});const s1=(await p2.evaluate(()=>document.body.innerText)).split("\n").map(x=>x.trim()).filter(Boolean);await c2.close();
     const s2=(await p.evaluate(()=>document.body.innerText)).split("\n").map(x=>x.trim()).filter(Boolean);
+    // نقارنو هيكل الوسوم (بلا الهيدر والفوتر المشتركين): وين يختلف HTML السيرفر على اللي رسمو React
+    const c3=await b.newContext({viewport:{width:390,height:844},locale:"ar-DZ",javaScriptEnabled:false});const p3=await c3.newPage();
+    await p3.goto(BASE+path,{waitUntil:"load",timeout:60000});
+    const sig=()=>[...document.querySelectorAll("main *")].map(e=>e.tagName.toLowerCase()+(e.getAttribute("class")?"."+e.getAttribute("class").split(" ")[0]:""));
+    const t1=await p3.evaluate(sig);await c3.close();const t2=await p.evaluate(sig);
+    let k=0;while(k<t1.length&&k<t2.length&&t1[k]===t2[k])k++;
+    console.log("  tags server/client:",t1.length,t2.length,"first diff at",k,JSON.stringify({server:t1.slice(Math.max(0,k-3),k+6),client:t2.slice(Math.max(0,k-3),k+6)}));
     const A=new Set(s1),B=new Set(s2);
     console.log("  only-server:",JSON.stringify(s1.filter(x=>!B.has(x)).slice(0,10)));
     console.log("  only-client:",JSON.stringify(s2.filter(x=>!A.has(x)).slice(0,10)));
