@@ -11,7 +11,12 @@ Run this loop once per session. Load `hadaf-core` first.
 
 1. **Read state (10 min max)**: latest `main`; `docs/AUTOPILOT_LOG.md` last entry; open PRs (`gh api repos/nytkng/tikabro/pulls`); the newest `Autopilot report` and `Storage at` issues; last runs of `smoke`, `storage`, `autopilot`, `tests`.
 2. **Triage**: red check on main or health issue → fix first. Owner-blocked items (SQL, secrets, merges) → don't redo; mention once.
-3. **Pick one**: next item in `MASTER_PROMPT_V6.md` §4 not done; else the top idea from `hadaf-idea-engine`. One PR, finishable in this session.
+3. **Pick one** (one PR, finishable in this session), by track of the day (Algiers weekday):
+   - Mon/Thu **build**: next item in `MASTER_PROMPT_V6.md` §4, else the top idea from `hadaf-idea-engine`.
+   - Tue/Fri **growth**: one item from `hadaf-growth` (new indexable page type, dataset sync, embed, proof card, README).
+   - Wed/Sat **money**: next step of `hadaf-money` build order (never live payments without the owner's keys).
+   - Sun **quality**: `hadaf-security` checklist on the newest code, tests for untested code, performance at 390 px.
+   A red check or broken page always beats the track.
 4. **Build and prove** with the matching tier-1 skill (`hadaf-model-lab`, `hadaf-design-mood`, `hadaf-data-sources`, `hadaf-free-infra`).
 5. **Ship** with `hadaf-ship`.
 6. **Invent**: write at least one new idea spec in `docs/ideas/` (even if not built).

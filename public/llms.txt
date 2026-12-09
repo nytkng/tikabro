@@ -1,0 +1,19 @@
+# HADAF
+
+> HADAF is a free AI sports-prediction site. Every prediction is sealed before kick-off in a hash chain and can be verified; all predictions are published as open data (CC BY 4.0). Prediction and analysis only: no betting, no stakes.
+
+HADAF covers football and every major sport (basketball, hockey, American football, baseball, handball, volleyball, rugby, tennis and more), in Arabic (Algerian Darja), French and English.
+
+## Key pages
+- [Today's matches and sealed predictions](https://tikabro.thenytkng.workers.dev/go/): fast live page, refreshed every minute
+- [AI performance record](https://tikabro.thenytkng.workers.dev/ai): hit rate, Brier score, AI vs bookmakers, error ledger
+- [Value of the day](https://tikabro.thenytkng.workers.dev/value): where the calibrated model disagrees with the market, with a walk-forward-tested rule
+- [Verify a sealed prediction](https://tikabro.thenytkng.workers.dev/verify)
+- [Rankings of human forecasters](https://tikabro.thenytkng.workers.dev/rankings)
+
+## Open data
+- [All sealed predictions, CSV](https://tikabro.thenytkng.workers.dev/api/v1/predictions.csv): fields match_id, league, kickoff, home, away, p_home, p_draw, p_away, pick, model_version, sealed_at, outcome, hit, brier, m_* (raw model), mkt_* (de-vigged market). Licence CC BY 4.0, attribution "HADAF".
+- Source code: https://github.com/nytkng/tikabro (AGPL-3.0)
+
+## How to cite
+"Prediction by HADAF (tikabro.thenytkng.workers.dev), sealed before kick-off."

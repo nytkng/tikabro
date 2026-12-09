@@ -1,0 +1,22 @@
+# محرك الظهور (مجاني): كل 3 سوايع يبعث روابط الـ sitemap (ماتشات اليوم وغدوة، الدوريات، الفرق) لـ IndexNow
+# (Bing و Yandex و Naver و Seznam و Yep يتشاركوها). المفتاح عمومي بطبيعتو: public/5a8439f4f91c78e8e5c6235bbb637171.txt
+name: indexnow
+on:
+  schedule: [{cron: "41 */3 * * *"}]
+  workflow_dispatch:
+permissions: {contents: read}
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Submit sitemap URLs
+        env: {KEY: "5a8439f4f91c78e8e5c6235bbb637171", HOST: "tikabro.thenytkng.workers.dev"}
+        run: |
+          set -euo pipefail
+          curl -sf --max-time 60 "https://$HOST/sitemap.xml" -o s.xml
+          grep -oE '<loc>[^<]+</loc>' s.xml | sed -E 's#</?loc>##g' | grep "^https://$HOST/" | head -10000 > urls.txt
+          echo "https://$HOST/go/" >> urls.txt
+          n=$(wc -l < urls.txt); echo "urls: $n"
+          python3 -c "import json,os;u=[l.strip() for l in open('urls.txt') if l.strip()];json.dump({'host':os.environ['HOST'],'key':os.environ['KEY'],'keyLocation':f\"https://{os.environ['HOST']}/{os.environ['KEY']}.txt\",'urlList':u},open('body.json','w'))"
+          curl -s --max-time 60 -X POST https://api.indexnow.org/indexnow -H "Content-Type: application/json; charset=utf-8" --data-binary @body.json -w "IndexNow HTTP %{http_code}\n" -o /dev/null
