@@ -12,7 +12,7 @@ for(const [name,path] of PAGES){
   const t0=Date.now();let code=0,w=0;
   try{const r=await p.goto(BASE+path,{waitUntil:"networkidle",timeout:60000});code=r?r.status():0;await p.waitForTimeout(800);
     w=await p.evaluate(()=>document.documentElement.scrollWidth);
-    if(w>390)console.log("  wide:",JSON.stringify(await p.evaluate(()=>[...document.querySelectorAll("body *")].map(e=>{const r=e.getBoundingClientRect();return {e,r}}).filter(({r})=>r.width>0&&(r.right>392||r.left<-2)).slice(0,8).map(({e,r})=>`${e.tagName.toLowerCase()}.${String(e.className).slice(0,30)} [${Math.round(r.left)},${Math.round(r.right)}] ${(e.textContent||"").trim().slice(0,40)}`))));
+    if(w>390)console.log("  wide:",JSON.stringify(await p.evaluate(()=>[...document.querySelectorAll("body *")].map(e=>{const r=e.getBoundingClientRect();return {e,r}}).filter(({e,r})=>{if(!(r.width>0&&(r.right>392||r.left<-2)))return false;for(let x=e.parentElement;x&&x!==document.body;x=x.parentElement){const o=getComputedStyle(x).overflowX;if(o!=="visible")return false}return true}).slice(0,8).map(({e,r})=>`${e.tagName.toLowerCase()}.${String(e.className).slice(0,30)} [${Math.round(r.left)},${Math.round(r.right)}] ${(e.textContent||"").trim().slice(0,40)}`))));
     await p.screenshot({path:`ui390/${name}.png`,fullPage:true});
   }catch(e){errs.push("load: "+String(e.message).slice(0,120))}
   const ok=code===200&&w<=390&&!errs.length;if(!ok)bad++;
