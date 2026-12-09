@@ -92,11 +92,16 @@ export default async function Me(){
     leagues:[...lmap].map(([league,g])=>({league,...g}))});
   const col=me.hue??260;
   const sign=(v:number|null)=>v===null?"—":(v>0?"+":"")+v.toFixed(1);
-  const tiles:[string,string|number,string][]=[
-    [T("u.settled"),s.n,"text-white"],
-    [T("u.rate"),rate===null?"—":rate+"%","text-teal"],
-    [T("u.points"),s.points,"text-amber"],
-    [T("me.peer_avg"),sign(peerAll),peerAll!==null&&peerAll<0?"text-pink":"text-teal"],
+  // بلاطات Bento (V7 #4): كل بلاطة لون واحد، رقم كبير، وسطر واحد يشرح. المستوى = كل 10 توقعات محسومة؛ السلسلة = صح متتابعين من آخر واحد.
+  const lvl=Math.floor(s.n/10)+1,lvlP=(s.n%10)*10;
+  const streak=(()=>{let k=0;for(const c of [...settled].sort((a,b)=>a.kickoff<b.kickoff?1:-1)){if(c.hit)k++;else break}return k})();
+  const L3=(ar:string,fr:string,en:string)=>lang==="fr"?fr:lang==="en"?en:ar;
+  const tiles:{k:string;v:string|number;sub:string;bg:string;bar?:number}[]=[
+    {k:L3("المستوى","Niveau","Level"),v:lvl,sub:L3(`${10-s.n%10} توقعات للمستوى ${lvl+1}`,`${10-s.n%10} pronos pour le niveau ${lvl+1}`,`${10-s.n%10} picks to level ${lvl+1}`),bg:"#C6F432",bar:lvlP},
+    {k:T("u.rate"),v:rate===null?"—":rate+"%",sub:L3(`على ${s.n} محسومة`,`sur ${s.n} réglés`,`on ${s.n} settled`),bg:"#B9F0FF"},
+    {k:L3("السلسلة","Série","Streak"),v:streak,sub:streak?L3("صح متتابعين، حافظ عليها!","d'affilée, garde-la !","in a row, keep it going!"):L3("ابدا سلسلة اليوم","Lance une série aujourd'hui","Start a streak today"),bg:"#FFB3A3"},
+    {k:T("u.points"),v:s.points,sub:L3("نقاط هذا الموسم","points cette saison","season points"),bg:"#FFB020"},
+    {k:T("me.peer_avg"),v:sign(peerAll),sub:L3("مقارنة بالجمهور","face au public","vs the crowd"),bg:"#D9C8FF"},
   ];
   const lab=(c:C)=>c.pick==="home"?T("u.home_win"):c.pick==="away"?T("u.away_win"):T("ai.out.draw");
   const recent=[...all].sort((a,b)=>a.kickoff<b.kickoff?1:-1).slice(0,25);
@@ -125,8 +130,13 @@ export default async function Me(){
     <Brief lang={lang} form={form} weak={weak} top={top} gold={gold}/>
     <Cockpit calls={all} lang={lang}/>
 
-    <section className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">{tiles.map(([k,v,c])=>
-      <div key={k} className="panel p-4"><div className="text-xs text-mute">{k}</div><b className={"block font-display text-3xl mt-1 text-start tabular-nums "+c}><bdi dir="ltr">{v}</bdi></b></div>)}
+    <section className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">{tiles.map((x,i)=>
+      <div key={x.k} className={"bento rounded-[22px] p-4 text-[#0B0C09] flex flex-col"+(i===0?" col-span-2 sm:col-span-1":"")} style={{background:`linear-gradient(160deg,${x.bg},color-mix(in srgb,${x.bg} 78%,#0B0C09))`}}>
+        <div className="text-[11px] font-bold uppercase tracking-wider opacity-70">{x.k}</div>
+        <b className="block font-display text-4xl leading-none mt-2 tabular-nums"><bdi dir="ltr">{x.v}</bdi></b>
+        <div className="text-[11px] mt-2 opacity-75 leading-4">{x.sub}</div>
+        {x.bar!==undefined&&<div className="mt-3 h-2 rounded-full bg-[#0B0C09]/15 overflow-hidden"><i className="block h-full rounded-full bg-[#0B0C09]" style={{width:`${x.bar}%`}}/></div>}
+      </div>)}
     </section>
 
     <section className={card}>
