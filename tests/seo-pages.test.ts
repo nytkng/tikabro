@@ -62,3 +62,14 @@ test("file budget: never more pages than the free Workers limit allows", ()=>{
   assert.ok(r.files<=17000,String(r.files));
   assert.ok(readdirSync(join(out,"en/m")).some(f=>f.startsWith("h0-vs-a0")),"big league kept");
 });
+
+test("quick vote: box + script on match pages, escaped data, none on index", ()=>{
+  const out=mkdtempSync(join(tmpdir(),"seo-"));build(rows,{out,now:NOW});
+  const pg=readFileSync(join(out,"en/m/arsenal-vs-real-madrid-prediction-2026-12-09.html"),"utf8");
+  assert.match(pg,/id="qv" data-m="1"/);
+  assert.match(pg,/<script src="\/s\/vote\.js" defer><\/script>/);
+  assert.match(pg,/connect-src https:\/\/tyhlxkcyyysyabkyyxtb\.supabase\.co/);
+  const bad=readdirSync(join(out,"en/m")).find(x=>x.includes("atletico"))!;
+  assert.doesNotMatch(readFileSync(join(out,"en/m",bad),"utf8"),/data-h="<script>/);
+  assert.doesNotMatch(readFileSync(join(out,"en/m/index.html"),"utf8"),/vote\.js/);
+});
