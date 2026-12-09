@@ -1,0 +1,180 @@
+// ماكينة الظهور 1: صفحة ثابتة لكل ماتش بـ 3 لغات، تتولّد قبل كل build (npm prebuild).
+// المصدر: rpc/hadaf_seo بالمفتاح العمومي (بيانات مفتوحة). الملفات تروح لـ public/{en,fr,ar}/m/ وما تدخلش لـ git.
+// ملفات ثابتة = Cloudflare يقدمها مجانا وبلا حد وبلا Worker، حتى لو Google يقرا آلاف الصفحات في النهار.
+// إذا البيانات ما جاتش (Supabase طايح، الدالة مازال ما تطبقتش): نكتبو والو ونخرجو بـ 0، الـ build ما يطيحش.
+// تجربة محلية: SEO_FIXTURE=/path/data.json node scripts/seo_pages.mjs
+import {mkdirSync,writeFileSync,rmSync,readFileSync,existsSync} from "node:fs";
+import {join} from "node:path";
+
+const SITE="https://tikabro.thenytkng.workers.dev";
+const SUPA="https://tyhlxkcyyysyabkyyxtb.supabase.co",KEY="sb_publishable_Xw5FDIZ_M4iWlNu6yYbW4w_BNq_zD_0";
+const OUT="public",LANGS=["en","fr","ar"],THREE={soccer:1,rugby:1,"rugby-league":1};
+const TZ="Africa/Algiers";
+
+// ── أدوات ───────────────────────────────────────────────────────────────
+export const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+export function slugify(s){return String(s||"").normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase()
+  .replace(/ß/g,"ss").replace(/ø/g,"o").replace(/æ/g,"ae").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,60)}
+const pc=x=>Math.round((+x||0)*100);
+export function am(p,three){const h=+p[0]||0,d=three?+p[1]||0:-1,a=+p[2]||0;return h>=a&&h>=d?0:a>=d?2:1}
+function rec(s){if(!s||!/^\d+(-\d+){1,2}$/.test(s))return null;const a=s.split("-").map(Number);return a.length===3?{w:a[0],d:a[1],l:a[2]}:{w:a[0],d:0,l:a[1]}}
+const str=r=>(r.w+0.4*r.d+2)/(r.w+r.d+r.l+4);
+// نفس التوقع الأولي تاع "/" و lib/model.ts (قبل الختم، يتبدل)
+export function prelim(m){const h=rec(m.hr),a=rec(m.ar);if(!h||!a)return null;
+  if(THREE[m.s]){const df=str(h)+0.05-str(a),dr=Math.max(0.16,0.30-Math.abs(df)*0.35),rest=1-dr,hh=Math.min(Math.max(rest*(0.5+df*0.6),0.12),rest-0.12);return [hh,dr,rest-hh]}
+  const z=2.6*(str(h)-str(a))+0.28,p=Math.min(0.92,Math.max(0.08,1/(1+Math.exp(-z))));return [p,0,1-p]}
+const dayDZ=iso=>new Date(iso).toLocaleDateString("en-CA",{timeZone:TZ});
+const okImg=u=>typeof u==="string"&&/^https:\/\/(a\.espncdn\.com|r2\.thesportsdb\.com|www\.thesportsdb\.com)\//.test(u);
+
+// ── النصوص ──────────────────────────────────────────────────────────────
+const LOC={en:"en-GB",fr:"fr-FR",ar:"ar-DZ-u-nu-latn"};
+const T={
+ en:{dir:"ltr",title:(h,a,l,d)=>`${h} vs ${a} prediction · ${d} · ${l}`,h1:(h,a)=>`${h} vs ${a}: AI prediction`,
+  desc:(h,a,l,d,pk,p,s)=>s?`${h} vs ${a} (${l}, ${d}): HADAF's AI sealed ${pk} at ${p}% before kick-off. It can't be changed and the result is checked publicly. Prediction only, no betting.`:`${h} vs ${a} (${l}, ${d}): preliminary AI estimate ${pk} ${p}%. The final prediction is sealed before kick-off and checked against the result. Prediction only, no betting.`,
+  slug:(h,a,d)=>`${h}-vs-${a}-prediction-${d}`,draw:"Draw",ko:"Kick-off",tz:"Algeria time",sealed:"Sealed before kick-off",sealedAt:"sealed at",
+  prelim:"Preliminary estimate (from current form). The final AI prediction is sealed before kick-off and can never be changed after that.",
+  pick:"AI pick",win:"win",o25:"Over 2.5 goals",btts:"Both teams to score",form:"Form (W-D-L)",crowd:"Crowd",votes:"votes",
+  result:"Final score",hit:"✓ The AI was right",miss:"✗ The AI was wrong",live:"Live now",brier:"Brier score (lower is better)",
+  league:l=>`How the AI did in ${l} (last 10 days)`,rec:(w,n)=>`${w} correct out of ${n} sealed predictions`,noRec:"Not enough settled matches yet.",
+  more:"More predictions on",cta:"Seal your own pick and challenge the AI →",verify:"Verify every seal",all:"All match predictions",
+  faq1:(h,a)=>`Who will win ${h} vs ${a}?`,faq1a:(pk,p,s)=>`HADAF's AI ${s?"sealed":"currently estimates"} ${pk} at ${p}%. ${s?"This prediction was sealed before kick-off and cannot be edited.":"The final prediction is sealed shortly before kick-off."}`,
+  faq2:"Is this a betting tip?",faq2a:"No. HADAF is a free prediction game with a public, verifiable record. No betting, no odds links, no stakes.",
+  legal:"Prediction only, no betting. Not financial advice.",idx:"AI match predictions, sealed before kick-off",idxT:"AI match predictions today and this week · HADAF",
+  idxD:"Free AI predictions for football and more, sealed before kick-off and checked against the result. No betting.",lang:"English"},
+ fr:{dir:"ltr",title:(h,a,l,d)=>`Pronostic ${h} – ${a} · ${d} · ${l}`,h1:(h,a)=>`Pronostic ${h} – ${a} par l'IA`,
+  desc:(h,a,l,d,pk,p,s)=>s?`${h} – ${a} (${l}, ${d}) : l'IA de HADAF a scellé ${pk} à ${p}% avant le coup d'envoi. Impossible à modifier, résultat vérifiable. Pronostic seulement, sans pari.`:`${h} – ${a} (${l}, ${d}) : estimation préliminaire de l'IA ${pk} ${p}%. Le pronostic final est scellé avant le match puis comparé au résultat. Sans pari.`,
+  slug:(h,a,d)=>`pronostic-${h}-${a}-${d}`,draw:"Nul",ko:"Coup d'envoi",tz:"heure d'Algérie",sealed:"Scellé avant le match",sealedAt:"scellé à",
+  prelim:"Estimation préliminaire (forme actuelle). Le pronostic final de l'IA est scellé avant le coup d'envoi et ne change plus ensuite.",
+  pick:"Choix de l'IA",win:"victoire",o25:"Plus de 2,5 buts",btts:"Les deux équipes marquent",form:"Forme (V-N-D)",crowd:"Public",votes:"votes",
+  result:"Score final",hit:"✓ L'IA avait raison",miss:"✗ L'IA s'est trompée",live:"En direct",brier:"Score de Brier (plus bas = mieux)",
+  league:l=>`Bilan de l'IA en ${l} (10 derniers jours)`,rec:(w,n)=>`${w} justes sur ${n} pronostics scellés`,noRec:"Pas encore assez de matchs terminés.",
+  more:"Autres pronostics",cta:"Scelle ton pronostic et défie l'IA →",verify:"Vérifier chaque scellé",all:"Tous les pronostics",
+  faq1:(h,a)=>`Qui va gagner ${h} – ${a} ?`,faq1a:(pk,p,s)=>`L'IA de HADAF ${s?"a scellé":"estime pour l'instant"} ${pk} à ${p}%. ${s?"Ce pronostic a été scellé avant le coup d'envoi et ne peut pas être modifié.":"Le pronostic final est scellé peu avant le coup d'envoi."}`,
+  faq2:"Est-ce un conseil de pari ?",faq2a:"Non. HADAF est un jeu de pronostics gratuit avec un historique public et vérifiable. Pas de pari, pas de cotes, pas de mise.",
+  legal:"Pronostic seulement, sans pari. Pas un conseil financier.",idx:"Pronostics IA scellés avant le coup d'envoi",idxT:"Pronostics IA du jour et de la semaine · HADAF",
+  idxD:"Pronostics IA gratuits, scellés avant le match et comparés au résultat. Sans pari.",lang:"Français"},
+ ar:{dir:"rtl",title:(h,a,l,d)=>`توقع مباراة ${h} ضد ${a} · ${d} · ${l}`,h1:(h,a)=>`توقع الذكاء الاصطناعي: ${h} ضد ${a}`,
+  desc:(h,a,l,d,pk,p,s)=>s?`${h} ضد ${a} (${l}، ${d}): ذكاء هدف الاصطناعي ختم ${pk} بـ ${p}% قبل البداية. ما يتبدلش، والنتيجة تتراجع علنا. للتوقع فقط، بلا مراهنة.`:`${h} ضد ${a} (${l}، ${d}): تقدير أولي ${pk} ${p}%. التوقع النهائي يتختم قبل البداية ويتقارن بالنتيجة. للتوقع فقط، بلا مراهنة.`,
+  slug:(h,a,d)=>`tawaqqu-${h}-vs-${a}-${d}`,draw:"تعادل",ko:"البداية",tz:"بتوقيت الجزائر",sealed:"مختوم قبل البداية",sealedAt:"تختم على",
+  prelim:"تقدير أولي (من الفورمة الحالية). التوقع النهائي يتختم قبل البداية ومن بعد ما يتبدل أبدا.",
+  pick:"اختيار الـ AI",win:"فوز",o25:"أكثر من 2.5 أهداف",btts:"الفريقين يسجلو",form:"الفورمة (ف-ت-خ)",crowd:"الجمهور",votes:"صوت",
+  result:"النتيجة النهائية",hit:"✓ الـ AI صاب",miss:"✗ الـ AI غلط",live:"مباشر دركا",brier:"مؤشر Brier (الأقل أحسن)",
+  league:l=>`حصيلة الـ AI في ${l} (آخر 10 أيام)`,rec:(w,n)=>`صاب ${w} من ${n} توقع مختوم`,noRec:"مازال ماكانش ماتشات كافية كملت.",
+  more:"توقعات أخرى",cta:"ختم توقعك وتحدّى الـ AI ←",verify:"تحقّق من كل ختم",all:"كل توقعات الماتشات",
+  faq1:(h,a)=>`شكون يربح ${h} ضد ${a}؟`,faq1a:(pk,p,s)=>`ذكاء هدف الاصطناعي ${s?"ختم":"يقدّر دركا"} ${pk} بـ ${p}%. ${s?"هاد التوقع تختم قبل البداية وما يقدرش يتبدل.":"التوقع النهائي يتختم شوية قبل البداية."}`,
+  faq2:"واش هادي نصيحة مراهنة؟",faq2a:"لا. هدف لعبة توقعات مجانية بسجل عمومي تقدر تتحقق منو. بلا مراهنة، بلا كوطات، بلا دراهم.",
+  legal:"للتوقع فقط، بلا مراهنة. ماشي نصيحة مالية.",idx:"توقعات الذكاء الاصطناعي المختومة قبل البداية",idxT:"توقعات الماتشات بالذكاء الاصطناعي اليوم وهاد الأسبوع · هدف",
+  idxD:"توقعات مجانية بالذكاء الاصطناعي لكرة القدم وغيرها، مختومة قبل البداية ومقارنة بالنتيجة. بلا مراهنة.",lang:"العربية"}
+};
+
+const CSS=`:root{--bg:#0B0C09;--s1:#151618;--s2:#1C1D20;--ink:#F5F6F2;--mute:#A3A6A0;--lime:#C6F432;--gold:#FFB020;--live:#FF4D4D;--edge:rgba(255,255,255,.1)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "IBM Plex Sans Arabic","Cairo",system-ui,-apple-system,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+a{color:var(--lime)}.w{max-width:760px;margin:0 auto;padding:16px 16px 48px}
+.top{display:flex;align-items:center;gap:10px;padding:8px 0 14px}.top a.b{color:var(--ink);text-decoration:none;font:800 22px/1 "Cairo",sans-serif}
+.top .sp{flex:1}.top nav a{font-size:13px;margin-inline-start:10px;color:var(--mute)}
+.crumb{font-size:13px;color:var(--mute)}h1{font:800 26px/1.25 "Cairo",sans-serif;margin:6px 0 12px}
+.c{border-radius:22px;padding:16px;margin:0 0 14px;background:linear-gradient(180deg,var(--s2),var(--s1));border:1px solid var(--edge)}
+.vs{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;text-align:center}
+.vs img{width:64px;height:64px;object-fit:contain;display:block;margin:0 auto 6px}.vs b{font-size:17px}
+.mid b{display:block;font:800 30px/1 "Barlow Condensed","Cairo",sans-serif}.mid small{color:var(--mute);font-size:12px}
+.badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;background:rgba(255,176,32,.14);color:var(--gold)}
+.badge.pre{background:rgba(255,255,255,.07);color:var(--mute)}.badge.live{background:rgba(255,77,77,.16);color:#FFB3B3}
+.bar{display:flex;height:12px;border-radius:999px;overflow:hidden;gap:2px;margin:12px 0 6px}.bar i{display:block}
+.y{background:var(--lime)}.n{background:#5E625A}.lab{display:flex;justify-content:space-between;font-size:13px;color:var(--mute)}
+.pk{font-size:20px;margin:8px 0 0}.pk b{color:var(--lime)}.note{font-size:13px;color:var(--mute)}
+table{width:100%;border-collapse:collapse;font-size:14px}td{padding:6px 0;border-bottom:1px solid var(--edge)}td:last-child{text-align:end}
+.ok{color:#7BE495}.no{color:#FF8A8A}.cta{display:block;text-align:center;padding:14px;border-radius:16px;background:var(--lime);color:#0B0C09;font-weight:800;text-decoration:none;margin:16px 0}
+ul.l{list-style:none;padding:0;margin:0}ul.l li{padding:8px 0;border-bottom:1px solid var(--edge)}ul.l a{color:var(--ink);text-decoration:none}ul.l small{color:var(--mute)}
+h2{font:800 18px/1.3 "Cairo",sans-serif;margin:18px 0 8px}footer{font-size:12px;color:var(--mute);margin-top:24px}`;
+
+function shell(L,{title,desc,canon,alts,body,ld}){const t=T[L];
+  const hl=alts?LANGS.map(x=>`<link rel="alternate" hreflang="${x}" href="${esc(alts[x])}">`).join("")+`<link rel="alternate" hreflang="x-default" href="${esc(alts.en)}">`:"";
+  return `<!doctype html><html lang="${L}" dir="${t.dir}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' https://a.espncdn.com https://r2.thesportsdb.com https://www.thesportsdb.com; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><link rel="canonical" href="${esc(canon)}">${hl}
+<meta property="og:type" content="website"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${esc(canon)}">
+<meta property="og:image" content="${SITE}/opengraph-image"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#0B0C09"><link rel="icon" href="/icons/icon-192.png">
+${ld?`<script type="application/ld+json">${JSON.stringify(ld).replace(/</g,"\\u003c")}</script>`:""}<style>${CSS}</style></head><body><div class="w">
+<header class="top"><a class="b" href="/">هدف · HADAF</a><span class="sp"></span><nav>${LANGS.filter(x=>x!==L).map(x=>`<a href="${esc(alts?alts[x]:`/${x}/m/`)}" hreflang="${x}">${T[x].lang}</a>`).join("")}</nav></header>
+${body}<footer>${esc(t.legal)} · <a href="/verify">${esc(t.verify)}</a> · <a href="/data">Open data (CC BY 4.0)</a></footer></div></body></html>`}
+
+const side=(m,i,L)=>i===0?m.h:i===2?m.a:T[L].draw;
+function fmt(iso,L,opt){return new Date(iso).toLocaleString(LOC[L],{timeZone:TZ,hourCycle:"h23",...opt})}
+
+export function build(rows,{out=OUT,now=Date.now()}={}){
+  for(const L of LANGS)rmSync(join(out,L,"m"),{recursive:true,force:true});
+  const ms=rows.filter(m=>m&&m.e&&m.h&&m.a&&m.k).map(m=>{const three=!!THREE[m.s],sealed=!!m.p,p=sealed?m.p.map(x=>+x||0):prelim(m);return {...m,three,sealed,pp:p}})
+    .filter(m=>m.pp); // ماكانش صفحة بلا رقم: ماشي محتوى فارغ
+  // حصيلة الدوري الصادقة (آخر 10 أيام) من نفس البيانات
+  const lg={};for(const m of ms)if(m.sealed&&m.o){const k=m.sl||m.l;lg[k]??={w:0,n:0};lg[k].n++;if(m.hit===true||(m.hit==null&&m.o===["home","draw","away"][am(m.pp,m.three)]))lg[k].w++}
+  const used=new Set(),urls=[];
+  for(const m of ms){const d=dayDZ(m.k),hs=slugify(m.h)||"home",as=slugify(m.a)||"away";m.d=d;m.u={};
+    for(const L of LANGS){let s=T[L].slug(hs,as,d);if(used.has(L+s))s+="-"+slugify(m.e);used.add(L+s);m.u[L]=`/${L}/m/${s}`}}
+  const byLeague={};for(const m of ms)(byLeague[m.sl||m.l]??=[]).push(m);
+  let files=0;
+  for(const m of ms){const alts=Object.fromEntries(LANGS.map(L=>[L,SITE+m.u[L]]));
+    for(const L of LANGS){const t=T[L],i=am(m.pp,m.three),pk=i===1?t.draw:side(m,i,L),p=pc(m.pp[i]);
+      const dl=fmt(m.k,L,{day:"numeric",month:"long",year:"numeric"}),tl=fmt(m.k,L,{hour:"2-digit",minute:"2-digit"});
+      const live=m.st==="in",post=m.st==="post"||(m.o&&m.sh!=null);
+      const bars=[[m.pp[0],0],...(m.three?[[m.pp[1],1]]:[]),[m.pp[2],2]];
+      const kr=rec(m.hr),ka=rec(m.ar);
+      const lr=lg[m.sl||m.l];
+      const others=(byLeague[m.sl||m.l]||[]).filter(x=>x!==m).sort((a,b)=>Math.abs(Date.parse(a.k)-Date.parse(m.k))-Math.abs(Date.parse(b.k)-Date.parse(m.k))).slice(0,8);
+      const res=post&&m.sealed&&m.o?`<p class="${(m.hit===true||m.o===["home","draw","away"][i])?"ok":"no"}"><b>${(m.hit===true||m.o===["home","draw","away"][i])?t.hit:t.miss}</b>${m.br!=null?` · ${t.brier}: <bdi dir="ltr">${(+m.br).toFixed(3)}</bdi>`:""}</p>`:"";
+      const score=post||live?`<b dir="ltr">${esc(m.sh??"–")} - ${esc(m.sa??"–")}</b><small>${live?t.live:t.result}</small>`:`<b dir="ltr">${esc(tl)}</b><small>${esc(t.tz)}</small>`;
+      const img=(u)=>okImg(u)?`<img src="${esc(u)}" alt="" loading="lazy" referrerpolicy="no-referrer" width="64" height="64">`:"";
+      const body=`<div class="crumb"><a href="/${L}/m/">${esc(t.all)}</a> › ${esc(m.l||"")}</div>
+<h1>${esc(t.h1(m.h,m.a))}</h1>
+<section class="c"><p style="margin:0 0 10px">${live?`<span class="badge live">● ${esc(t.live)}</span>`:m.sealed?`<span class="badge">🔒 ${esc(t.sealed)}</span> <span class="note">${esc(t.sealedAt)} <bdi dir="ltr">${esc(m.at?fmt(m.at,L,{hour:"2-digit",minute:"2-digit"}):"")}</bdi> · ${esc(m.v||"")}</span>`:`<span class="badge pre">⏳</span>`} <span class="note">${esc(m.l||"")} · ${esc(dl)}</span></p>
+<div class="vs"><div>${img(m.hl)}<b>${esc(m.h)}</b></div><div class="mid">${score}</div><div>${img(m.al)}<b>${esc(m.a)}</b></div></div>
+<div class="bar">${bars.map(([v,k])=>`<i class="${k===i?"y":"n"}" style="width:${pc(v)}%"></i>`).join("")}</div>
+<div class="lab">${bars.map(([v,k])=>`<span>${esc(k===1?t.draw:k===0?m.h:m.a)} <bdi dir="ltr">${pc(v)}%</bdi></span>`).join("")}</div>
+<p class="pk">${esc(t.pick)}: <b>${esc(pk)}${i===1?"":" ("+esc(t.win)+")"}</b> <bdi dir="ltr">${p}%</bdi></p>
+${m.sealed?"":`<p class="note">${esc(t.prelim)}</p>`}${res}</section>
+<section class="c"><table>
+<tr><td>${esc(t.ko)}</td><td>${esc(dl)} · <bdi dir="ltr">${esc(tl)}</bdi> (${esc(t.tz)})</td></tr>
+${kr&&ka?`<tr><td>${esc(t.form)}</td><td><bdi>${esc(m.h)}</bdi>: <bdi dir="ltr">${esc(m.hr)}</bdi><br><bdi>${esc(m.a)}</bdi>: <bdi dir="ltr">${esc(m.ar)}</bdi></td></tr>`:""}
+${m.o25!=null?`<tr><td>${esc(t.o25)}</td><td><bdi dir="ltr">${pc(m.o25)}%</bdi></td></tr>`:""}
+${m.bt!=null?`<tr><td>${esc(t.btts)}</td><td><bdi dir="ltr">${pc(m.bt)}%</bdi></td></tr>`:""}
+${m.cr&&m.cn>=3?`<tr><td>${esc(t.crowd)} (<bdi dir="ltr">${+m.cn}</bdi> ${esc(t.votes)})</td><td>${esc(side(m,am(m.cr,m.three),L))} <bdi dir="ltr">${pc(m.cr[am(m.cr,m.three)])}%</bdi></td></tr>`:""}
+</table></section>
+<a class="cta" href="/match/${encodeURIComponent(`${m.s}-${m.sl||"all"}:${m.e}`)}">${esc(t.cta)}</a>
+<h2>${esc(t.league(m.l||""))}</h2><p>${lr&&lr.n>=5?esc(t.rec(lr.w,lr.n))+` (<bdi dir="ltr">${Math.round(lr.w*100/lr.n)}%</bdi>)`:esc(t.noRec)}</p>
+<h2>${esc(t.faq1(m.h,m.a))}</h2><p>${esc(t.faq1a(pk,p,m.sealed))}</p>
+<h2>${esc(t.faq2)}</h2><p>${esc(t.faq2a)}</p>
+${others.length?`<h2>${esc(t.more)} ${esc(m.l||"")}</h2><ul class="l">${others.map(x=>`<li><a href="${esc(x.u[L])}">${esc(x.h)} – ${esc(x.a)}</a> <small><bdi dir="ltr">${esc(x.d)}</bdi></small></li>`).join("")}</ul>`:""}`;
+      const ld=[{"@context":"https://schema.org","@type":"SportsEvent",name:`${m.h} vs ${m.a}`,startDate:m.k,sport:m.s,
+        eventStatus:"https://schema.org/EventScheduled",location:{"@type":"Place",name:m.l||m.s},
+        homeTeam:{"@type":"SportsTeam",name:m.h},awayTeam:{"@type":"SportsTeam",name:m.a},url:alts[L]},
+        {"@context":"https://schema.org","@type":"FAQPage",mainEntity:[{"@type":"Question",name:t.faq1(m.h,m.a),acceptedAnswer:{"@type":"Answer",text:t.faq1a(pk,p,m.sealed)}},
+          {"@type":"Question",name:t.faq2,acceptedAnswer:{"@type":"Answer",text:t.faq2a}}]}];
+      const f=join(out,m.u[L].slice(1)+".html");mkdirSync(join(f,".."),{recursive:true});
+      writeFileSync(f,shell(L,{title:t.title(m.h,m.a,m.l||"",dl),desc:t.desc(m.h,m.a,m.l||"",dl,pk,p,m.sealed),canon:alts[L],alts,body,ld}));files++}
+    urls.push({u:m.u,k:m.k})}
+  // صفحة الفهرس لكل لغة: اليوم أولا، ثم الأيام الجاية، ثم اللي فاتو
+  const today=dayDZ(new Date(now).toISOString());
+  for(const L of LANGS){const t=T[L],days={};for(const m of ms)(days[m.d]??=[]).push(m);
+    const order=Object.keys(days).sort((a,b)=>(a<today)-(b<today)||(a<today?b.localeCompare(a):a.localeCompare(b)));
+    const body=`<h1>${esc(t.idx)}</h1>`+order.map(d=>`<h2><bdi dir="ltr">${esc(d)}</bdi></h2><ul class="l">${days[d].sort((a,b)=>a.k.localeCompare(b.k)).map(m=>{const i=am(m.pp,m.three);
+      return `<li><a href="${esc(m.u[L])}">${esc(m.h)} – ${esc(m.a)}</a> <small>${esc(m.l||"")} · ${m.sealed?"🔒":"⏳"} ${esc(i===1?t.draw:side(m,i,L))} <bdi dir="ltr">${pc(m.pp[i])}%</bdi></small></li>`}).join("")}</ul>`).join("");
+    const alts=Object.fromEntries(LANGS.map(x=>[x,`${SITE}/${x}/m/`]));
+    mkdirSync(join(out,L,"m"),{recursive:true});writeFileSync(join(out,L,"m","index.html"),shell(L,{title:t.idxT,desc:t.idxD,canon:alts[L],alts,body}));files++}
+  // sitemap خاصة بالصفحات (مع hreflang)
+  const x=[...LANGS.map(L=>({loc:`${SITE}/${L}/m/`,alts:Object.fromEntries(LANGS.map(y=>[y,`${SITE}/${y}/m/`]))})),
+    ...urls.flatMap(r=>LANGS.map(L=>({loc:SITE+r.u[L],alts:Object.fromEntries(LANGS.map(y=>[y,SITE+r.u[y]])),lm:r.k})))];
+  writeFileSync(join(out,"sitemap-m.xml"),`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n`+
+    x.map(e=>`<url><loc>${esc(e.loc)}</loc>${LANGS.map(y=>`<xhtml:link rel="alternate" hreflang="${y}" href="${esc(e.alts[y])}"/>`).join("")}</url>`).join("\n")+`\n</urlset>\n`);
+  return {matches:ms.length,files};
+}
+
+async function main(){
+  let rows;
+  try{
+    if(process.env.SEO_FIXTURE&&existsSync(process.env.SEO_FIXTURE))rows=JSON.parse(readFileSync(process.env.SEO_FIXTURE,"utf8"));
+    else{const r=await fetch(SUPA+"/rest/v1/rpc/hadaf_seo",{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:"{}",signal:AbortSignal.timeout(30000)});
+      if(!r.ok)throw new Error("HTTP "+r.status);rows=await r.json()}
+  }catch(e){console.warn("[seo] no data, skipping pages:",e.message);return}
+  if(!Array.isArray(rows)){console.warn("[seo] unexpected payload, skipping");return}
+  const r=build(rows);console.log(`[seo] ${r.matches} matches → ${r.files} pages`);
+}
+if(import.meta.url===`file://${process.argv[1]}`)main().catch(e=>{console.warn("[seo] failed:",e.message)});

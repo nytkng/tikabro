@@ -4,3 +4,8 @@ node_modules
 .env*
 .dev.vars
 *.tsbuildinfo
+# صفحات الماتشات تتولّد في كل build (scripts/seo_pages.mjs)، ما تدخلش لـ git
+/public/en/m/
+/public/fr/m/
+/public/ar/m/
+/public/sitemap-m.xml
