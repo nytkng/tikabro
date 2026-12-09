@@ -12,6 +12,7 @@ tier 1  hadaf-ship ............ branch → PR → checks → merge → verify �
         hadaf-design-mood ..... calm premium UI, motion, RTL, 390 px check
         hadaf-owner-steps ..... Darja, one step, deep links, screenshots
         hadaf-growth .......... free, earned traffic: search, IndexNow, open data hubs, embeds, proof cards
+        hadaf-reach ........... tier 2: AI agents (MCP + skill), owner's TikTok lives, every sport/language, daily open-source scout, prompt amplifier
         hadaf-money ........... Silver/Gold/Diamond, Chargily (DZD), global merchant of record, what we never sell
         hadaf-security ........ secrets, RLS, webhooks, rate limits, scans, privacy
         hadaf-premium-ui ...... ticket cards, bento tiles, notch widgets, pitch view (bold moments)

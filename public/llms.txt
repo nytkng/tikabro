@@ -13,6 +13,8 @@ HADAF covers football and every major sport (basketball, hockey, American footba
 
 ## Open data
 - [All sealed predictions, CSV](https://tikabro.thenytkng.workers.dev/api/v1/predictions.csv): fields match_id, league, kickoff, home, away, p_home, p_draw, p_away, pick, model_version, sealed_at, outcome, hit, brier, m_* (raw model), mkt_* (de-vigged market). Licence CC BY 4.0, attribution "HADAF".
+- MCP server for AI agents (tools hadaf_today, hadaf_match, zero dependencies): https://github.com/nytkng/tikabro/tree/main/mcp
+- Agent Skill: https://tikabro.thenytkng.workers.dev/agent/SKILL.md
 - Source code: https://github.com/nytkng/tikabro (AGPL-3.0)
 
 ## How to cite
