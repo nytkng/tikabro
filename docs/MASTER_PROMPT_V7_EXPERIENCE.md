@@ -98,7 +98,7 @@ Tokens: lime `#C6F432` (active), gold `#FFB020` (sealed/premium), red `#FF4D4D` 
 4. ✅ Bento tiles on `/me` (Level with progress, Hit rate, Streak, Points, Peer score). Next: per-tile share cards.
 5. ✅ Leaders: Global / Friends (your groups) scope + holo "Your rank · Top x%" card (`/leaders`).
 6. ✅ Notch-tab widgets on the match page (`components/ui/NotchWidgets.tsx`): kick-off countdown or live/full-time score, AI confidence with strip.
-7. `/credits` + `hadaf-visual-assets` enforcement (CI check: no external image hosts outside the allow-list).
+7. ✅ `/credits` + allow-list (`lib/assetHosts.ts`) enforced in `Crest`, weekly `assets.yml` lists DB image hosts and opens an issue for unknown ones.
 8. Matchday lobby for the top 5 matches of the day.
 9. Season pass (earned only), SQL by the owner.
 10. Monthly Wrapped story.
