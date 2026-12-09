@@ -7,3 +7,4 @@ Data / free limits: picks + predictions joined by match_id; computed in a nightl
 Proof: the card links to the player's public profile with the sealed picks.
 First PR: SQL view (owner-run) + /me tile; then the share card.
 Done when: tile and card render at 390 px with real data.
+Status 2026-12-09: shipped as an on-demand card `/api/card/vs/<nick>` (no SQL view needed: profile_calls + predictions), linked from /me and /u/<nick>. Monday push still to do.

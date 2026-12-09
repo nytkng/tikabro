@@ -42,7 +42,8 @@ export default async function Profile({params}:{params:Promise<{nick:string}>}){
      <div aria-hidden className="relative shrink-0 rounded-full p-[3px]" style={{background:`conic-gradient(hsl(${col} 70% 62%),hsl(${(col+60)%360} 70% 60%),hsl(${col} 70% 62%))`}}>
       <div className="size-[84px] rounded-full bg-[#0A0D17] p-1"><div className="size-full rounded-full grid place-items-center font-display text-4xl text-[#0B0D14]" style={{background:`radial-gradient(circle at 35% 30%,hsl(${col} 80% 75%),hsl(${col} 60% 55%))`}}>{[...p.nick][0]?.toUpperCase()}</div></div></div>
      <div className="min-w-0 flex-1"><p className="text-xs text-mute">{T("u.kicker")}</p><h1 className="font-display text-[28px] sm:text-4xl leading-tight text-white break-words"><bdi>{p.nick}</bdi></h1>
-      <p className="text-xs text-mute mt-1">{T("u.joined",{d:new Date(p.created_at).toLocaleDateString(locOf(lang),{year:"numeric",month:"long",timeZone:"Africa/Algiers"})})}</p></div>
+      <p className="text-xs text-mute mt-1">{T("u.joined",{d:new Date(p.created_at).toLocaleDateString(locOf(lang),{year:"numeric",month:"long",timeZone:"Africa/Algiers"})})}</p>
+      <a href={`/api/card/vs/${encodeURIComponent(p.nick)}`} target="_blank" rel="noopener" className="chip mt-2 inline-flex">⚔️ {t(lang,"vs.card_u")} ↗</a></div>
     </div>
     <div className="relative mt-5 flex items-center gap-2 flex-wrap" role="img" aria-label={T("u.stars_aria",{n:stars})}>
      {[0,1,2,3,4].map(i=><Seal key={i} size={36} className={i<stars?"seal":"!text-[#3A4160] !shadow-[inset_0_0_0_2px_#2A3048] !bg-none"}>★</Seal>)}

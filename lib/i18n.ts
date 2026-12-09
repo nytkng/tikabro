@@ -589,6 +589,8 @@ const D={
  "me.div_note":{ar:"الدرجة تتحسب من الـ Peer score: برونز، فضي، ذهبي، بلاتيني، دياموند.",fr:"La division dépend du peer score : bronze, argent, or, platine, diamant.",en:"Division is based on peer score: Bronze, Silver, Gold, Platinum, Diamond."},
  "me.badges_none":{ar:"ما عندكش شارات بعد.",fr:"Aucun badge pour l'instant.",en:"No badges yet."},
  "me.badges_note":{ar:"الشارات تتفتح وحدها من نتائجك المختومة. ما تتشراش.",fr:"Les badges se débloquent seuls à partir de tes résultats réglés. Impossible à acheter.",en:"Badges unlock automatically from your settled results. Cannot be bought."},
+ "vs.card_u":{ar:"بطاقتو ضد الـ AI هذا الأسبوع (صورة)",fr:"Sa carte contre l'IA cette semaine (image)",en:"Their card vs the AI this week (image)"},
+ "vs.card":{ar:"بطاقتي ضد الـ AI هذا الأسبوع (صورة)",fr:"Ma carte contre l'IA cette semaine (image)",en:"My card vs the AI this week (image)"},
  "me.gq_h":{ar:"مشوار الذهبية (بلاش)",fr:"Objectif Or (gratuit)",en:"Gold quest (free)"},
  "me.gq_picks":{ar:"توقعات مسوّاة هذا الشهر",fr:"Pronos réglés ce mois-ci",en:"Settled picks this month"},
  "me.gq_mean":{ar:"متوسط الـ Peer score",fr:"Peer score moyen",en:"Average peer score"},
