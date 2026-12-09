@@ -57,7 +57,7 @@ export default async function Pricing(){
      {p==="gold"&&<p className="mt-4 text-sm leading-6 text-[#E9D9B0]">{T.earn} <Link href="/me" className="underline underline-offset-4" style={{color:c}}>{T.earnLink}</Link></p>}
      {paid
       ?<button disabled={!PAYMENTS_LIVE} className="mt-5 h-12 rounded-xl font-semibold disabled:opacity-50" style={{background:c,color:"#0B0D14"}}>{T.soon}</button>
-      :<Link href="/" className="mt-5 h-12 rounded-xl font-semibold grid place-items-center" style={{background:c,color:"#0B0D14"}}>{T.start}</Link>}
+      :<Link href="/home" className="mt-5 h-12 rounded-xl font-semibold grid place-items-center" style={{background:c,color:"#0B0D14"}}>{T.start}</Link>}
     </section>)})}</div>
    <p className="text-mute text-sm mt-8 leading-6 max-w-xl">{T.proof} {T.legal}</p>
   </>);

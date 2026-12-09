@@ -1,0 +1,38 @@
+// الصفحة الثابتة "/" (public/index.html): بلا Worker، بلا سكريبت مدمج (CSP)، بلا سر، والبوابة تبعث المسجّلين لـ /home.
+import {test} from "node:test";
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+import vm from "node:vm";
+
+const html=readFileSync(new URL("../public/index.html",import.meta.url),"utf8");
+const gate=readFileSync(new URL("../public/s/gate.js",import.meta.url),"utf8");
+const today=readFileSync(new URL("../public/s/today.js",import.meta.url),"utf8");
+
+test("static home: CSP بلا unsafe-inline للسكريبتات، وكل سكريبت ملف", ()=>{
+  assert.match(html,/http-equiv="Content-Security-Policy"[^>]*script-src 'self';/);
+  for(const m of html.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/g)){assert.match(m[1],/src="\/s\//);assert.equal(m[2].trim(),"");}
+  assert.ok(html.indexOf('src="/s/gate.js"')<html.indexOf("<body"),"البوابة لازم تكون في head قبل ما تتبان الصفحة");
+});
+
+test("static home: المفتاح العمومي برك، حتى سر", ()=>{
+  for(const s of [html,gate,today]){assert.doesNotMatch(s,/service_role|sb_secret_|eyJhbGciOi/);}
+  assert.match(today,/sb_publishable_/);assert.match(today,/rpc\/hadaf_today/);
+});
+
+function runGate(cookie:string,search:string){
+  let to:string|null=null;
+  vm.runInNewContext(gate,{document:{cookie},location:{search,replace:(u:string)=>{to=u}}});
+  return to;
+}
+test("gate: زائر جديد يبقى في الصفحة الثابتة", ()=>{
+  assert.equal(runGate("",""),null);assert.equal(runGate("hadaf_lang=fr",""),null);
+  assert.equal(runGate("",`?s=basketball`),null); // فلتر الرياضة يتعامل معاه في الصفحة الثابتة
+  assert.equal(runGate("hadaf_in=0",""),null);assert.equal(runGate("xhadaf_in=1",""),null);
+});
+test("gate: المسجّل ولا فلتر نهار/دوري/مباشر → /home بنفس الفلاتر", ()=>{
+  assert.equal(runGate("hadaf_lang=ar; hadaf_in=1",""),"/home");
+  assert.equal(runGate("hadaf_in=1","?s=hockey"),"/home?s=hockey");
+  assert.equal(runGate("","?d=2026-12-10"),"/home?d=2026-12-10");
+  assert.equal(runGate("","?s=football&l=alg.1"),"/home?s=football&l=alg.1");
+  assert.equal(runGate("","?live=1"),"/home?live=1");
+});

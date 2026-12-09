@@ -10,3 +10,4 @@ One line per session: date (Algiers) · PR · what shipped · next.
 - 2026-12-09 · #84 · /ai: AI vs the crowd on disagreements (idea 003, part 1) · next: disagreements on /go
 - 2026-12-09 · #85 · money step 1: lib/plans.ts (who can use what, proof always free), sql/037 subscriptions + pay_events, /pricing in ar/fr/en from one source; no payments · idea 005 gold quest
 - 2026-12-09 · #86 · home lighter after an Error 1102 (CPU limit): 18 full matches instead of 36, live refresh every ~2 min and paused after 20 min idle; probe prints page weight · next: static home shell (surge mode §4.1)
+- 2026-12-09 · #87 · "/" is a static page (0 Worker requests, Cloudflare static assets); full home at /home; signed-in players go straight to /home · next: /live and /creator shells

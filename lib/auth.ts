@@ -11,6 +11,9 @@ async function hmac(msg:string){
   return hex(await crypto.subtle.sign("HMAC",k,enc.encode(msg)));
 }
 export const COOKIE="hadaf_p";
+// علامة "داخل" بلا أي معلومة (ماشي httpOnly): الصفحة الثابتة "/" تقراها وتبعث اللاعبين المسجلين لـ /home.
+// الهوية الحقيقية تبقى في hadaf_p (httpOnly وموقّع). الـ middleware يصلّح العلامة في كل طلب.
+export const MARK="hadaf_in";
 // توقيع قيمة عامة (للكوكي المؤقت تاع جوجل)
 export const signVal=async(v:string)=>`${v}.${await hmac("v:"+v)}`;
 export async function unsignVal(s?:string){

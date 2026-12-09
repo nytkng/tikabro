@@ -49,7 +49,7 @@ export default async function Insights(){
       <h1 className="font-display text-[28px] sm:text-[34px] text-white relative">{t(lang,"i.title")}</h1>
       <p className="text-[14px] text-[#C9CCE0] mt-1 relative">{t(lang,"i.sub")}</p>
       <div className="flex flex-wrap gap-2 mt-4 relative">
-        {live.length?<><span className="chip on-pink"><i className="live-dot !mb-0"/>{t(lang,"i.live_n",{n:live.length})}</span>{bySport.map(([s,n])=><a key={s} href="/" className="chip">{sn(s)} <b className="tabular-nums">{n}</b></a>)}</>
+        {live.length?<><span className="chip on-pink"><i className="live-dot !mb-0"/>{t(lang,"i.live_n",{n:live.length})}</span>{bySport.map(([s,n])=><a key={s} href="/home" className="chip">{sn(s)} <b className="tabular-nums">{n}</b></a>)}</>
         :<span className="chip">{t(lang,"i.no_live")}</span>}
       </div>
     </header>
