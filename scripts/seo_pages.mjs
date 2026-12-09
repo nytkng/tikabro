@@ -136,16 +136,16 @@ a{color:var(--lime)}.w{max-width:760px;margin:0 auto;padding:16px 16px 48px}
 table{width:100%;border-collapse:collapse;font-size:14px}td{padding:6px 0;border-bottom:1px solid var(--edge)}td:last-child{text-align:end}
 .ok{color:#7BE495}.no{color:#FF8A8A}.cta{display:block;text-align:center;padding:14px;border-radius:16px;background:var(--lime);color:#0B0C09;font-weight:800;text-decoration:none;margin:16px 0}
 ul.l{list-style:none;padding:0;margin:0}ul.l li{padding:8px 0;border-bottom:1px solid var(--edge)}ul.l a{color:var(--ink);text-decoration:none}ul.l small{color:var(--mute)}
-h2{font:800 18px/1.3 "Cairo",sans-serif;margin:18px 0 8px}footer{font-size:12px;color:var(--mute);margin-top:24px}`;
+h2{font:800 18px/1.3 "Cairo",sans-serif;margin:18px 0 8px}.qvb{display:flex;gap:8px;flex-wrap:wrap}.qvb button{flex:1 1 30%;min-height:44px;border-radius:12px;border:1px solid var(--edge);background:var(--s1);color:var(--ink);font:600 14px inherit;cursor:pointer;padding:6px}.qvb button.on{background:var(--lime);color:#0B0C09;border-color:var(--lime)}.qvrow{display:grid;grid-template-columns:minmax(0,1.2fr) 2fr auto;gap:8px;align-items:center;font-size:13px;margin-top:8px}.qvrow span:first-child{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.qvt{height:8px;border-radius:9px;background:rgba(255,255,255,.07);overflow:hidden;display:block}.qvt i{display:block;height:100%;background:#7A7E76}.qvt i.me{background:var(--lime)}#qv h2{margin-top:0}footer{font-size:12px;color:var(--mute);margin-top:24px}`;
 
 function shell(L,{title,desc,canon,alts,body,ld}){const t=T[L];
   const hl=alts?LANGS.map(x=>`<link rel="alternate" hreflang="${x}" href="${esc(alts[x])}">`).join("")+`<link rel="alternate" hreflang="x-default" href="${esc(alts.en)}">`:"";
   return `<!doctype html><html lang="${L}" dir="${t.dir}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' https://a.espncdn.com https://r2.thesportsdb.com https://www.thesportsdb.com; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; connect-src https://tyhlxkcyyysyabkyyxtb.supabase.co; img-src 'self' https://a.espncdn.com https://r2.thesportsdb.com https://www.thesportsdb.com; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><link rel="canonical" href="${esc(canon)}">${hl}
 <meta property="og:type" content="website"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${esc(canon)}">
 <meta property="og:image" content="${SITE}/opengraph-image"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#0B0C09"><link rel="icon" href="/icons/icon-192.png">
-${ld?`<script type="application/ld+json">${JSON.stringify(ld).replace(/</g,"\\u003c")}</script>`:""}<style>${CSS}</style></head><body><div class="w">
+${ld?`<script type="application/ld+json">${JSON.stringify(ld).replace(/</g,"\\u003c")}</script>`:""}<style>${CSS}</style>${ld?'<script src="/s/vote.js" defer></script>':""}</head><body><div class="w">
 <header class="top"><a class="b" href="/">هدف · HADAF</a><span class="sp"></span><nav>${LANGS.filter(x=>x!==L).map(x=>`<a href="${esc(alts?alts[x]:`/${x}/m/`)}" hreflang="${x}">${T[x].lang}</a>`).join("")}</nav></header>
 ${body}<p class="note">📢 <a href="https://t.me/hadafbro">Telegram @hadafbro</a> · 🧩 <a href="/widget/">Widget</a></p><footer>${esc(t.legal)} · <a href="/verify">${esc(t.verify)}</a> · <a href="/data">Open data (CC BY 4.0)</a></footer></div></body></html>`}
 
@@ -186,6 +186,7 @@ export function build(rows,{out=OUT,now=Date.now()}={}){
 <div class="lab">${bars.map(([v,k])=>`<span>${esc(k===1?t.draw:k===0?m.h:m.a)} <bdi dir="ltr">${pc(v)}%</bdi></span>`).join("")}</div>
 <p class="pk">${esc(t.pick)}: <b>${esc(pk)}${i===1?"":" ("+esc(t.win)+")"}</b> <bdi dir="ltr">${p}%</bdi></p>
 ${m.sealed?"":`<p class="note">${esc(t.prelim)}</p>`}${res}</section>
+<section class="c" id="qv" data-m="${esc(m.e)}" data-k="${esc(m.k)}" data-l="${L}" data-three="${m.three?1:0}" data-h="${esc(m.h)}" data-a="${esc(m.a)}" data-dr="${esc(t.draw)}" data-play="/match/${encodeURIComponent(`${m.s}-${m.sl||"all"}:${m.e}`)}"></section>
 <section class="c"><table>
 <tr><td>${esc(t.ko)}</td><td>${esc(dl)} · <bdi dir="ltr">${esc(tl)}</bdi> (${esc(t.tz)})</td></tr>
 ${kr&&ka?`<tr><td>${esc(t.form)}</td><td><bdi>${esc(m.h)}</bdi>: <bdi dir="ltr">${esc(m.hr)}</bdi><br><bdi>${esc(m.a)}</bdi>: <bdi dir="ltr">${esc(m.ar)}</bdi></td></tr>`:""}
