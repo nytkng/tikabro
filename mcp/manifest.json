@@ -1,0 +1,24 @@
+{
+  "manifest_version": "0.3",
+  "name": "hadaf-mcp",
+  "display_name": "HADAF: AI sports predictions sealed before kick-off",
+  "version": "1.1.0",
+  "description": "Free AI win/draw/loss probabilities for today's football, basketball, hockey and more, sealed before kick-off in a public hash chain, with a link to each match's proof page.",
+  "long_description": "HADAF publishes AI predictions for thousands of matches a week and seals each one before kick-off, so the record can't be edited afterwards. This server reads HADAF's public, read-only data (no account, no key, no personal data). Predictions are information only, not betting advice. Data licence CC BY 4.0: cite HADAF.",
+  "author": { "name": "Tikabro (HADAF)", "url": "https://hadafbro.pages.dev" },
+  "homepage": "https://tikabro.thenytkng.workers.dev",
+  "documentation": "https://github.com/nytkng/tikabro/tree/main/mcp",
+  "server": {
+    "type": "node",
+    "entry_point": "server/hadaf-mcp.mjs",
+    "mcp_config": { "command": "node", "args": ["${__dirname}/server/hadaf-mcp.mjs"] }
+  },
+  "tools": [
+    { "name": "hadaf_today", "description": "Today's and the next 30 hours' matches with sealed AI probabilities, filterable by sport" },
+    { "name": "hadaf_match", "description": "Upcoming or live matches for a team, with sealed AI probabilities and the proof link" }
+  ],
+  "compatibility": { "runtimes": { "node": ">=18.0.0" } },
+  "license": "AGPL-3.0-only",
+  "repository": { "type": "git", "url": "https://github.com/nytkng/tikabro.git" },
+  "keywords": ["mcp", "sports", "football", "soccer", "predictions", "ai", "nba", "open-data", "arabic"]
+}

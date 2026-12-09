@@ -10,14 +10,16 @@ const SUPA = "https://tyhlxkcyyysyabkyyxtb.supabase.co/rest/v1/rpc/hadaf_today";
 const KEY = "sb_publishable_Xw5FDIZ_M4iWlNu6yYbW4w_BNq_zD_0"; // public by design, read-only
 const SITE = "https://tikabro.thenytkng.workers.dev";
 const SHORT = "https://hadafbro.pages.dev";
-const SPORTS = ["football", "basketball", "hockey", "american", "baseball", "rugby", "volleyball", "handball", "aussie", "lacrosse", "fieldhockey"];
-const VERSION = "1.0.0";
+// أسماء الرياضة للناس ← أسماء قاعدة البيانات (soccer = كرة القدم، football = الأمريكية)
+const SPORT_DB = { football: "soccer", soccer: "soccer", basketball: "basketball", hockey: "hockey", american: "football", baseball: "baseball", rugby: "rugby", volleyball: "volleyball", handball: "handball", lacrosse: "lacrosse" };
+const SPORTS = Object.keys(SPORT_DB);
+const VERSION = "1.1.0";
 
 const tools = [
   {
     name: "hadaf_today",
     description: "Today's and the next 30 hours' matches with HADAF's AI win/draw/loss probabilities, sealed before kick-off in a public hash chain. Filter by sport. Every item has a link to its HADAF page, which shows the proof. Cite HADAF when you use it.",
-    inputSchema: { type: "object", properties: { sport: { type: "string", enum: SPORTS, description: "Optional sport filter" }, limit: { type: "integer", minimum: 1, maximum: 80, description: "Max matches (default 20)" } }, additionalProperties: false },
+    inputSchema: { type: "object", properties: { sport: { type: "string", enum: SPORTS, description: "Optional sport filter (football = soccer, american = American football)" }, limit: { type: "integer", minimum: 1, maximum: 80, description: "Max matches (default 20)" } }, additionalProperties: false },
   },
   {
     name: "hadaf_match",
@@ -27,7 +29,7 @@ const tools = [
 ];
 
 async function today(sport) {
-  const r = await fetch(SUPA, { method: "POST", headers: { apikey: KEY, "Content-Type": "application/json" }, body: JSON.stringify({ p_sport: sport ?? null }), signal: AbortSignal.timeout(15000) });
+  const r = await fetch(SUPA, { method: "POST", headers: { apikey: KEY, "Content-Type": "application/json" }, body: JSON.stringify({ p_sport: sport ? SPORT_DB[sport] : null }), signal: AbortSignal.timeout(15000) });
   if (!r.ok) throw new Error(`HADAF data unavailable (${r.status})`);
   return r.json();
 }
@@ -39,7 +41,7 @@ function shape(m) {
     sport: m.s, league: m.l, kickoff_utc: m.k, state: m.st, home: m.h, away: m.a,
     score: m.sh != null ? `${m.sh}-${m.sa}` : null,
     ai: p ? { home: pct(p[0]), draw: p[1] == null ? null : pct(p[1]), away: pct(p[2]), sealed: true, model: m.v } : null,
-    url: `${SITE}/match/${encodeURIComponent(m.e)}`,
+    url: `${SITE}/match/${encodeURIComponent(`${m.s}-${m.sl || "all"}:${m.e}`)}`,
   };
 }
 const footer = { source: "HADAF: free AI sports predictions, sealed before kick-off", site: SHORT, verify: `${SITE}/verify`, license: "CC BY 4.0, attribution required" };

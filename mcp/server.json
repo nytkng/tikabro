@@ -1,0 +1,17 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.nytkng/hadaf",
+  "title": "HADAF sports predictions",
+  "description": "Free AI football and sports predictions, sealed before kick-off, with public proof.",
+  "version": "1.1.0",
+  "websiteUrl": "https://tikabro.thenytkng.workers.dev",
+  "repository": { "url": "https://github.com/nytkng/tikabro", "source": "github", "subfolder": "mcp" },
+  "packages": [
+    {
+      "registryType": "mcpb",
+      "identifier": "https://github.com/nytkng/tikabro/releases/download/mcp-v1.1.0/hadaf-mcp.mcpb",
+      "fileSha256": "FILLED_BY_WORKFLOW",
+      "transport": { "type": "stdio" }
+    }
+  ]
+}
