@@ -1,0 +1,42 @@
+# فحص الصور (V7 #7، hadaf-visual-assets): كل أسبوع يجمع هوستات الصور اللي في القاعدة (شعارات الماتشات)
+# ويقارنهم بالقائمة المسموحة في lib/assetHosts.ts. هوست جديد = issue وحدة (الصور تاعو ما تبانش حتى نتحققو من الرخصة).
+name: assets
+on:
+  schedule: [{cron: "23 5 * * 1"}]
+  workflow_dispatch:
+permissions: {contents: read, issues: write}
+jobs:
+  hosts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Collect image hosts
+        env: {KEY: "${{ secrets.SUPABASE_SERVICE_KEY }}", URL: "https://tyhlxkcyyysyabkyyxtb.supabase.co"}
+        run: |
+          set -euo pipefail
+          H=(-H "apikey: $KEY"); case "$KEY" in sb_*) ;; *) H+=(-H "Authorization: Bearer $KEY");; esac
+          : > urls.txt
+          for off in 0 1000 2000 3000 4000; do
+            curl -sf --max-time 60 "${H[@]}" "$URL/rest/v1/matches?select=home_logo,away_logo,league_logo&order=kickoff.desc&limit=1000&offset=$off" -o m.json || break
+            python3 -c "import json;[print(v) for r in json.load(open('m.json')) for v in r.values() if v]" >> urls.txt
+          done
+          python3 - <<'PY'
+          import re,urllib.parse,collections,os
+          allowed=set(re.findall(r'host:"([^"]+)"',open("lib/assetHosts.ts").read()))
+          c=collections.Counter(urllib.parse.urlparse(u.strip()).hostname for u in open("urls.txt") if u.strip())
+          bases=("espncdn.com","espn.com","thesportsdb.com","wikimedia.org")
+          ok=lambda h:h in allowed or any(h==b or h.endswith("."+b) for b in bases)
+          unknown={h:n for h,n in c.items() if h and not ok(h)}
+          out=["## Image hosts in the database","| host | images | allowed |","|---|---:|---|"]+[f"| {h} | {n} | {'yes' if ok(h) else '**no**'} |" for h,n in c.most_common()]
+          open(os.environ["GITHUB_STEP_SUMMARY"],"a").write("\n".join(out)+"\n")
+          open("unknown.txt","w").write("\n".join(f"{h} ({n})" for h,n in unknown.items()))
+          print("\n".join(out))
+          PY
+      - name: Open an issue for unknown hosts
+        env: {GH_TOKEN: "${{ github.token }}", REPO: "${{ github.repository }}"}
+        run: |
+          if [ -s unknown.txt ] && ! gh issue list -R "$REPO" --state open --search "Unknown image hosts in:title" --json number --jq '.[0].number' | grep -q .; then
+            gh issue create -R "$REPO" --title "Unknown image hosts" --body "These hosts serve images in the database but are not in lib/assetHosts.ts, so their images are hidden (crest fallback) until their licence is checked (hadaf-visual-assets):
+          $(cat unknown.txt)"
+          fi

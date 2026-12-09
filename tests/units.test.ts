@@ -47,3 +47,13 @@ test("model: المجموع 100 والفريق الأقوى مفضّل", ()=>{
   const dc=predictDC({gp:15,gf:30,ga:10},{gp:15,gf:12,ga:25});
   assert.ok(Math.abs(dc.h+dc.d+dc.a-100)<=1);assert.equal(pickOf(dc),"h");
 });
+
+import {allowedImg} from "../lib/assetHosts.ts";
+test("assetHosts.allowedImg: HTTPS من مصادر مسموحة برك", ()=>{
+  assert.ok(allowedImg("https://a.espncdn.com/i/teamlogos/soccer/500/359.png"));
+  assert.ok(allowedImg("https://r2.thesportsdb.com/images/media/team/badge/x.png"));
+  assert.equal(allowedImg("http://a.espncdn.com/x.png"),null);
+  assert.equal(allowedImg("https://espncdn.com.evil.io/x.png"),null);
+  assert.equal(allowedImg("javascript:alert(1)"),null);
+  assert.equal(allowedImg(null),null);
+});
