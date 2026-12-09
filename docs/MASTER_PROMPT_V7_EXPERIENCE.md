@@ -93,7 +93,7 @@ Tokens: lime `#C6F432` (active), gold `#FFB020` (sealed/premium), red `#FF4D4D` 
 
 ## 6. Build queue for this prompt (each item is one PR, with a "done when")
 1. ✅ Sealed ticket card + match-page button (this PR).
-2. Ticket wallet `/me/tickets`. Done when a player with 3 sealed picks sees 3 cards at 390 px.
+2. ✅ Ticket wallet `/me/tickets` (open, won = holo, lost = muted; your pick vs the AI; story link).
 3. ✅ Kit avatars on the existing pitch view (`components/viz/Pitch.tsx`): jerseys in ESPN team colours, contrast-safe, gold goalkeeper, name pills.
 4. Bento cockpit on `/me` (Level, Streak, Badges, Accuracy, Quest) with per-tile share cards.
 5. Rankings tabs: Friends / Club / Global, plus a "Top x%" chip.

@@ -113,6 +113,7 @@ export default async function Me(){
           <h1 className="font-display text-[26px] sm:text-3xl leading-tight text-white break-words"><bdi>{me.nick}</bdi></h1>
           <a href={`/u/${encodeURIComponent(me.nick)}`} className="text-xs text-mute underline">{T("me.public")}</a>
           <a href={`/api/card/vs/${encodeURIComponent(me.nick)}`} target="_blank" rel="noopener" className="chip mt-2 inline-flex">⚔️ {T("vs.card")} ↗</a>
+          <a href="/me/tickets" className="chip mt-2 ms-2 inline-flex">🎟 {lang==="fr"?"Mes tickets":lang==="en"?"Ticket wallet":"محفظة التذاكر"}</a>
         </div>
       </div>
       <div className="relative mt-5 flex items-center gap-2 flex-wrap" role="img" aria-label={T("u.stars_aria",{n:stars})}>
