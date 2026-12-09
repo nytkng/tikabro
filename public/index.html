@@ -19,7 +19,7 @@
 <meta property="og:description" content="كل توقع يتختم قبل البداية وما يتبدلش. السجل مفتوح للجميع.">
 <meta property="og:image" content="https://tikabro.thenytkng.workers.dev/opengraph-image">
 <meta name="twitter:card" content="summary_large_image">
-<script src="/s/gate.js"></script>
+<script src="/s/gate.js?v=2"></script>
 <style>
 /* "/" ملف ثابت: Cloudflare يقدمو مجانا وبلا حد وبلا Worker. البيانات من Supabase مباشرة بالمفتاح العمومي (rpc/hadaf_today برك). */
 :root{--bg:#0B0C09;--s1:#151618;--s2:#1C1D20;--ink:#F5F6F2;--mute:#A3A6A0;--lime:#C6F432;--gold:#FFB020;--live:#FF4D4D;--edge:rgba(255,255,255,.09)}
@@ -133,13 +133,13 @@ dialog.peek::backdrop{background:rgba(0,0,0,.6);-webkit-backdrop-filter:blur(3px
  <p class="trust">🔒 <span id="trust">كل توقع مختوم ومسجّل في سلسلة مشفّرة.</span> <a id="verify" href="/verify">تحقّق بنفسك</a></p>
  <nav class="chips" id="chips" aria-label="الرياضات"></nav>
  <main id="list" class="grid" aria-live="polite"><div class="sk"></div><div class="sk"></div><div class="sk"></div></main>
- <a class="more" id="more" href="/home">كل الماتشات والأيام الأخرى ←</a>
- <noscript><p class="empty"><a href="/home">دخل للنسخة الكاملة</a></p></noscript>
+ <a class="more" id="more" href="/home?all=1">كل الماتشات والأيام الأخرى ←</a>
+ <noscript><p class="empty"><a href="/home?all=1">دخل للنسخة الكاملة</a></p></noscript>
  <footer><span id="legal">للتوقع فقط، بلا مراهنة. ماشي نصيحة مالية.</span><br>
   <a href="/legal" id="fl">الشروط</a> · <a href="/data" id="fd">البيانات المفتوحة</a> · <a href="/verify" id="fv">التحقق</a><br><a href="/ar/m/" hreflang="ar">توقعات الماتشات</a> · <a href="/fr/m/" hreflang="fr">Pronostics</a> · <a href="/en/m/" hreflang="en">Match predictions</a> · <a href="/es/m/" hreflang="es">Pronósticos</a> · <a href="/pt/m/" hreflang="pt">Palpites</a> · <a href="/tr/m/" hreflang="tr">Tahminler</a> · <a href="/id/m/" hreflang="id">Prediksi</a><br><a href="https://t.me/hadafbro">Telegram @hadafbro</a> · <a href="/widget/">Widget</a><br><span id="upd"></span></footer>
 </div>
 <dialog class="peek" id="peek" aria-labelledby="pk-t"><div class="sheet" id="pk"></div></dialog>
-<a class="cta" id="cta" href="/home">ختم توقعك وتحدّى الـ AI ←</a>
+<a class="cta" id="cta" href="/home?all=1">ختم توقعك وتحدّى الـ AI ←</a>
 <script src="/s/today.js" defer></script>
 </body>
 </html>

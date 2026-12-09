@@ -7,7 +7,7 @@ var TX={
  ar:{receipt:"إيصال الختم: تحقّق بنفسك",dis:"ضد الجمهور",disChip:"الـ AI ضد الجمهور",crowd:"الجمهور",votes:"صوت",crowdPick:"الجمهور اختار",aiPick:"الـ AI اختار",whoWins:"شكون يصيب أكثر كي يختلفو؟",peekFull:"الصفحة الكاملة: التحليل، الأسواق، توقعك ←",close:"سكّر",model:"النموذج",sealedAt:"مختوم قبل البداية وما يتبدلش",notSealed:"مازال ما تختمش: يتختم قبل البداية بـ 10 حتى 45 دقيقة",hit:"صاب ✓",miss:"غلط ✗",home:"فوز",away:"فوز",brand:"هدف",h1:"ماتشات اليوم والتوقعات المختومة",sub:"توقعات الـ AI تتختم قبل البداية وما تتبدلش. النتائج تتجدد وحدها.",
   trust:"كل توقع مختوم ومسجّل في سلسلة مشفّرة.",verify:"تحقّق بنفسك",login:"دخول",more:"كل الماتشات والأيام الأخرى ←",cta:"ختم توقعك وتحدّى الـ AI ←",
   legal:"للتوقع فقط، بلا مراهنة. ماشي نصيحة مالية.",fl:"الشروط",fd:"البيانات المفتوحة",fv:"التحقق",upd:"آخر تحديث",
-  nav:[["كل الماتشات","/home"],["سجل الـ AI","/ai"],["قيم اليوم","/value"],["الترتيب","/leaders"],["القسيمة الذكية","/slip"],["للبث","/creator"]],
+  nav:[["كل الماتشات","/home?all=1"],["سجل الـ AI","/ai"],["قيم اليوم","/value"],["الترتيب","/leaders"],["القسيمة الذكية","/slip"],["للبث","/creator"]],
   all:"الكل",live:"مباشر",sealed:"مختوم",post:"كمل",soon:"يتختم قبل البداية",end:"النهاية",draw:"تعادل",
   aiSealed:"الـ AI ختم",prelim:"التوقع الأولي",changes:"(يتبدل حتى الختم)",
   in:function(h,m){return h?"بعد "+h+"س "+m+"د":"بعد "+m+" دقيقة"},
@@ -16,7 +16,7 @@ var TX={
  fr:{receipt:"Reçu du scellé : vérifie toi-même",dis:"contre la foule",disChip:"L'IA contre la foule",crowd:"La foule",votes:"votes",crowdPick:"La foule a choisi",aiPick:"L'IA a choisi",whoWins:"Qui a raison le plus souvent quand ils divergent ?",peekFull:"Page complète : analyse, marchés, ton prono →",close:"Fermer",model:"Modèle",sealedAt:"Scellé avant le coup d'envoi, ne change plus",notSealed:"Pas encore scellé : il le sera 10 à 45 min avant le match",hit:"Juste ✓",miss:"Raté ✗",home:"Victoire",away:"Victoire",brand:"HADAF",h1:"Matchs du jour et pronos scellés",sub:"Les pronos de l'IA sont scellés avant le coup d'envoi et ne changent plus. Les scores se mettent à jour seuls.",
   trust:"Chaque prono est scellé et inscrit dans une chaîne chiffrée.",verify:"Vérifie toi-même",login:"Connexion",more:"Tous les matchs et les autres jours →",cta:"Scelle ton prono et défie l'IA →",
   legal:"Pronostics uniquement, sans paris. Pas un conseil financier.",fl:"Conditions",fd:"Données ouvertes",fv:"Vérification",upd:"Mis à jour",
-  nav:[["Tous les matchs","/home"],["Bilan de l'IA","/ai"],["Values","/value"],["Classement","/leaders"],["Ticket intelligent","/slip"],["Streamers","/creator"]],
+  nav:[["Tous les matchs","/home?all=1"],["Bilan de l'IA","/ai"],["Values","/value"],["Classement","/leaders"],["Ticket intelligent","/slip"],["Streamers","/creator"]],
   all:"Tout",live:"En direct",sealed:"Scellé",post:"Terminé",soon:"Scellé avant le match",end:"Fin",draw:"Nul",
   aiSealed:"L'IA a scellé",prelim:"Prono provisoire",changes:"(peut changer jusqu'au scellé)",
   in:function(h,m){return h?"dans "+h+" h "+m+" min":"dans "+m+" min"},
@@ -25,7 +25,7 @@ var TX={
  en:{receipt:"Seal receipt: verify it yourself",dis:"vs the crowd",disChip:"AI vs the crowd",crowd:"The crowd",votes:"votes",crowdPick:"The crowd picked",aiPick:"The AI picked",whoWins:"Who is right more often when they disagree?",peekFull:"Full page: analysis, markets, your pick →",close:"Close",model:"Model",sealedAt:"Sealed before kick-off, never changes",notSealed:"Not sealed yet: sealed 10 to 45 min before kick-off",hit:"Right ✓",miss:"Wrong ✗",home:"Win",away:"Win",brand:"HADAF",h1:"Today's matches and sealed forecasts",sub:"AI forecasts are sealed before kick-off and never change. Scores update by themselves.",
   trust:"Every forecast is sealed and written to a hash chain.",verify:"Verify it yourself",login:"Sign in",more:"All matches and other days →",cta:"Seal your pick and take on the AI →",
   legal:"Forecasts only, no betting. Not financial advice.",fl:"Terms",fd:"Open data",fv:"Verify",upd:"Updated",
-  nav:[["All matches","/home"],["AI track record","/ai"],["Value","/value"],["Leaderboard","/leaders"],["Smart slip","/slip"],["Streamers","/creator"]],
+  nav:[["All matches","/home?all=1"],["AI track record","/ai"],["Value","/value"],["Leaderboard","/leaders"],["Smart slip","/slip"],["Streamers","/creator"]],
   all:"All",live:"Live",sealed:"Sealed",post:"Final",soon:"Sealed before kick-off",end:"Full time",draw:"Draw",
   aiSealed:"AI sealed",prelim:"Early forecast",changes:"(may change until sealed)",
   in:function(h,m){return h?"in "+h+"h "+m+"m":"in "+m+" min"},
@@ -88,7 +88,7 @@ function chips(){var n={};data.forEach(function(m){n[m.s]=(n[m.s]||0)+1});
 function render(){if(!loaded)return;chips();
  var l=data.filter(function(m){return !sport||m.s===sport});
  if(only==="live")l=l.filter(function(m){return m.st==="in"});if(only==="seal")l=l.filter(function(m){return m.p});if(only==="dis")l=l.filter(dis);
- $("#list").innerHTML=l.length?l.map(card).join(""):'<div class="empty">'+T.empty+' <a href="/home">'+T.emptyA+'</a>.</div>'}
+ $("#list").innerHTML=l.length?l.map(card).join(""):'<div class="empty">'+T.empty+' <a href="/home?all=1">'+T.emptyA+'</a>.</div>'}
 function texts(){document.documentElement.lang=L;document.documentElement.dir=L==="ar"?"rtl":"ltr";
  ["brand","h1","sub","trust","verify","login","more","cta","legal","fl","fd","fv"].forEach(function(k){var e=document.getElementById(k);if(e)e.textContent=T[k]});
  $("#nav").innerHTML=T.nav.map(function(x){return '<a href="'+x[1]+'">'+esc(x[0])+'</a>'}).join("");
@@ -126,7 +126,7 @@ function load(){
  return fetch(SUPA+"/rest/v1/rpc/hadaf_today",{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:"{}"})
   .then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})
   .then(function(j){data=Array.isArray(j)?j:[];loaded=true;render();at=new Date().toISOString();stamp()})
-  .catch(function(){if(!loaded)$("#list").innerHTML='<div class="err">'+T.err+' <a href="/home">'+T.errA+'</a></div>'})}
+  .catch(function(){if(!loaded)$("#list").innerHTML='<div class="err">'+T.err+' <a href="/home?all=1">'+T.errA+'</a></div>'})}
 function tick(){var live=data.some(function(m){return m.st==="in"}),wait=live?60000:300000;
  setTimeout(function(){if(!document.hidden&&Date.now()-last<1200000)load().then(tick);else tick()},wait)}
 document.addEventListener("visibilitychange",function(){if(!document.hidden&&at&&Date.now()-Date.parse(at)>60000)load()});
