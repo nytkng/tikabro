@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import {mkdtempSync,readFileSync,readdirSync} from "node:fs";
 import {tmpdir} from "node:os";
 import {join} from "node:path";
-const {slugify,build}=await import("../scripts/seo_pages.mjs");
+const {slugify,build,LANGS}=await import("../scripts/seo_pages.mjs");
 
 const NOW=Date.parse("2026-12-09T16:00:00Z");
 const rows=[
@@ -24,11 +24,15 @@ test("build: 3 languages per match, index and sitemap; no page without a number"
   const out=mkdtempSync(join(tmpdir(),"seo-"));
   const r=build(rows,{out,now:NOW});
   assert.equal(r.matches,3); // الماتش 4 بلا توقع وبلا فورمة → بلا صفحة
-  assert.equal(r.files,3*3+3);
-  for(const L of ["en","fr","ar"])assert.ok(readdirSync(join(out,L,"m")).includes("index.html"));
+  assert.equal(r.files,3*LANGS.length+LANGS.length);
+  for(const L of LANGS)assert.ok(readdirSync(join(out,L,"m")).includes("index.html"));
   const sm=readFileSync(join(out,"sitemap-m.xml"),"utf8");
   assert.match(sm,/arsenal-vs-real-madrid-prediction-2026-12-09/);
   assert.match(sm,/hreflang="ar"/);
+  assert.match(sm,/\/es\/m\/pronostico-arsenal-vs-real-madrid-2026-12-09/);
+  assert.match(sm,/\/pt\/m\/palpite-arsenal-x-real-madrid-2026-12-09/);
+  assert.match(sm,/\/tr\/m\/arsenal-real-madrid-tahmin-2026-12-09/);
+  assert.match(sm,/\/id\/m\/prediksi-arsenal-vs-real-madrid-2026-12-09/);
 });
 
 test("honesty: unsealed page says preliminary, sealed page shows the result", ()=>{
@@ -49,4 +53,12 @@ test("security: team names are escaped, never raw HTML", ()=>{
   assert.doesNotMatch(html,/<script>alert/);
   assert.match(html,/&lt;script&gt;/);
   assert.match(html,/The AI was wrong/);
+});
+
+test("file budget: never more pages than the free Workers limit allows", ()=>{
+  const many=Array.from({length:3000},(_,i)=>({e:"x"+i,s:"soccer",sl:i<5?"eng.1":"x",l:"L",k:"2026-12-09T20:00:00+00:00",st:"post",h:"H"+i,a:"A"+i,p:[0.5,0.2,0.3],o:"home"}));
+  const out=mkdtempSync(join(tmpdir(),"seo-"));
+  const r=build(many,{out,now:NOW});
+  assert.ok(r.files<=17000,String(r.files));
+  assert.ok(readdirSync(join(out,"en/m")).some(f=>f.startsWith("h0-vs-a0")),"big league kept");
 });
