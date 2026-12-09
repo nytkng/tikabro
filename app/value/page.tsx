@@ -2,12 +2,10 @@
 // وسجل صريح: كم صابت هذي "القيم" من قبل، وواش كان الربح لو راهنت بسعر السوق.
 export const dynamic="force-dynamic";
 import {getLang} from "@/lib/lang";
-import {db,dbAll} from "@/lib/db";
-import {memo} from "@/lib/memo";
+import {db} from "@/lib/db";
 import {leagueName} from "@/lib/leagueName";
-import {calTable,calibrate} from "@/lib/arena";
-import {learn,flag,type Row,type Rule} from "@/lib/valueRule";
-type R={match_id:string;league:string|null;kickoff:string;home:string;away:string;m_home:number|null;m_draw:number|null;m_away:number|null;mkt_home:number;mkt_draw:number|null;mkt_away:number;outcome?:string|null};
+import {type Rule} from "@/lib/valueRule";
+import {valueBoard,best} from "@/lib/valueBoard";
 const TX={
  ar:{t:"قيم اليوم",s:"ماتشات يشوف فيها الـ AI احتمال أكبر من البوكماكر بفرق كبير (القاعدة تحت، متعلّمة من النتايج). الاثنين مختومين قبل البداية، والسجل تحت يبيّن بصح واش صرى من قبل.",
   up:"جايين",none:"حتى ماتش فيه قيمة دركا. الماتشات تتختم قبل البداية بـ 10 حتى 45 دقيقة: ارجع من بعد.",rec:"السجل (30 يوم)",n:"قيمة",hit:"صابت",roi:"الربح بسعر السوق",
@@ -27,25 +25,10 @@ const TX={
   o:{home:"Home win",draw:"Draw",away:"Away win"},few:"Not enough record yet (30 values needed).",won:"won",lost:"lost",
   rule:"The rule",gap:"gap",pts:"points or more",cap:"odds up to",nocap:"no odds cap",learned:"learned and proven",fixed:"fixed (the learned rule has not beaten it out-of-sample yet)",
   bt:"Walk-forward test: each day is judged with the rule learned from earlier days only.",lrn:"Learned",fx:"Fixed 8 points",days:"days",fit:"Latest learned rule"}};
-function cal(t:Map<string,number>,r:R):R{
-  if(r.m_home==null||r.m_away==null)return r;
-  const [h,d,a]=calibrate(t,r.league,[r.m_home,r.m_draw??0,r.m_away]);return {...r,m_home:h,m_draw:r.m_draw==null?null:d,m_away:a};
-}
-const row=(r:R):Row=>({kickoff:r.kickoff,m:[r.m_home,r.m_draw,r.m_away],mk:[r.mkt_home,r.mkt_draw,r.mkt_away],outcome:r.outcome});
-const best=(r:R,rule:Rule)=>flag(row(r),rule);
-const SEL="match_id,league,kickoff,home,away,m_home,m_draw,m_away,mkt_home,mkt_draw,mkt_away";
 export async function generateMetadata(){const l=await getLang();return {title:(TX[l as "ar"]||TX.ar).t}}
 export default async function Value(){
-  const lang=(await getLang()) as "ar"|"fr"|"en";const tx=TX[lang]||TX.ar;const now=new Date().toISOString();
-  const since=new Date(Date.now()-90*864e5).toISOString(),since30=new Date(Date.now()-30*864e5).toISOString();
-  const [up,hist]=await Promise.all([
-    memo("value-up",60e3,()=>db<R[]>(`predictions?kickoff=gte.${encodeURIComponent(now)}&mkt_home=not.is.null&select=${SEL}&order=kickoff.asc&limit=300`).catch(()=>null)),
-    memo("value-hist",10*60e3,()=>dbAll<R>(`predictions?kickoff=gte.${encodeURIComponent(since)}&kickoff=lt.${encodeURIComponent(now)}&mkt_home=not.is.null&settled_at=not.is.null&void=eq.false&select=${SEL},outcome&order=match_id.asc`,10000).catch(()=>null)),
-  ]);
-  const ct=await calTable();
-  const H=(hist||[]).map(r=>cal(ct,r));
-  const L=learn(H.map(row));const rule=L.rule;
-  const ups=(up||[]).map(r=>cal(ct,r)).map(r=>({r,v:best(r,rule)})).filter(x=>x.v).sort((a,b)=>b.v!.g-a.v!.g);
+  const lang=(await getLang()) as "ar"|"fr"|"en";const tx=TX[lang]||TX.ar;const since30=new Date(Date.now()-30*864e5).toISOString();
+  const {H,L,rule,ups}=await valueBoard();
   const keys=ups.length?await db<{eid:string;id:string}[]>(`matches?eid=in.(${ups.map(x=>x.r.match_id).filter(x=>/^\d+$/.test(x)).join(",")||"0"})&select=eid,id`).catch(()=>null):null;
   const kmap=new Map((keys||[]).map(k=>[k.eid,k.id]));
   const done=H.filter(r=>r.kickoff>=since30).map(r=>({r,v:best(r,rule)})).filter(x=>x.v&&x.r.outcome);

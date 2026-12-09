@@ -2,7 +2,10 @@ export const dynamic="force-dynamic";
 import {db} from "@/lib/db";
 import {currentPlayer} from "@/lib/auth";
 import {starsV2,divisionOf,badgesOf} from "@/lib/badges";
-import {goldProgress} from "@/lib/plans";
+import {goldProgress,earnsGold} from "@/lib/plans";
+import {formOf,weakestOf} from "@/lib/brief";
+import {valueBoard} from "@/lib/valueBoard";
+import Brief,{type TopValue} from "@/components/Brief";
 import GoldQuest from "@/components/GoldQuest";
 import Seal from "@/components/ui/Seal";
 import Calibration,{type Bin} from "@/components/charts/Calibration";
@@ -73,6 +76,15 @@ export default async function Me(){
   const thisMonth=new Date().toLocaleDateString("sv-SE",{timeZone:"Africa/Algiers"}).slice(0,7);
   const monthVals=peer.filter(p=>p.c.kickoff.slice(0,7)===thisMonth).map(p=>p.v);
   const division=divisionOf(monthVals),gq=goldProgress(monthVals);
+  // ملخص اليوم: الفورمة للجميع، الباقي للذهبية (مكسوبة بالقسم هذا الشهر)
+  const gold=earnsGold(division);
+  const sAll=settled.map(c=>({kickoff:c.kickoff,hit:!!c.hit,league:c.league}));
+  const form=formOf(sAll),weak=weakestOf(sAll);
+  let top:TopValue=null;
+  if(gold){const day=(d:string)=>new Date(d).toLocaleDateString("en-CA",{timeZone:"Africa/Algiers"}),today=day(new Date().toISOString());
+    const vb=await valueBoard().catch(()=>null);const u=vb?.ups.find(x=>day(x.r.kickoff)===today);
+    if(u&&u.v){const k=u.v.k,r=u.r;
+      top={home:r.home,away:r.away,pick:k==="home"?r.home:k==="away"?r.away:t(lang,"draw"),ai:u.v.m,mk:u.v.mk,href:"/value"}}}
   const upsetHits=peer.filter(p=>p.c.hit&&(crowd.get(p.c.match_id)!.sum/crowd.get(p.c.match_id)!.n)<0.3).length;
   const lmap=new Map<string,{n:number;hits:number}>();
   for(const c of settled){const g=lmap.get(c.league)??{n:0,hits:0};g.n++;if(c.hit)g.hits++;lmap.set(c.league,g);}
@@ -109,6 +121,7 @@ export default async function Me(){
       </div>
     </section>
 
+    <Brief lang={lang} form={form} weak={weak} top={top} gold={gold}/>
     <Cockpit calls={all} lang={lang}/>
 
     <section className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">{tiles.map(([k,v,c])=>

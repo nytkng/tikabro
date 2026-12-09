@@ -87,3 +87,12 @@ test("duelOf: نفس الماتشات برك، آخر 7 أيام، وأحسن ت
   assert.deepEqual(d.best,{home:"MCA",away:"CRB"});
   assert.equal(duelOf([],ai,since).verdict,"tie");assert.equal(duelOf([],ai,since).best,null);
 });
+
+import {formOf,weakestOf} from "../lib/brief.ts";
+test("brief: الفورمة = آخر 10، وأضعف دوري فيه 5 على الأقل", ()=>{
+  const mk=(d:number,hit:boolean,league:string)=>({kickoff:`2026-12-${String(d).padStart(2,"0")}T18:00:00Z`,hit,league});
+  const all=[...Array(12)].map((_,i)=>mk(i+1,i>=6,"A")).concat([mk(1,false,"B"),mk(2,false,"B"),mk(3,true,"B"),mk(4,false,"B"),mk(5,false,"B"),mk(6,false,"C")]);
+  const f=formOf(all);assert.equal(f.n,10);
+  assert.equal(weakestOf(all)!.league,"B");assert.equal(weakestOf(all)!.hits,1);
+  assert.equal(weakestOf([mk(1,false,"C")]),null);assert.equal(formOf([]).overall,null);
+});
