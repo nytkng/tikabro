@@ -48,3 +48,9 @@ test("static home: الخلاف يحتاج رأي الجمهور المختوم 
   const sql=readFileSync(new URL("../sql/038_today_crowd.sql",import.meta.url),"utf8");
   assert.match(sql,/'cr', case when coalesce\(p\.crowd_n, 0\) >= 3/);assert.doesNotMatch(sql,/\b(delete|drop|truncate|insert|update)\b/i);
 });
+
+test("/go القديمة تحوّل لـ / بلا سكريبت مدمج", ()=>{
+  const go=readFileSync(new URL("../public/go/index.html",import.meta.url),"utf8");
+  assert.match(go,/http-equiv="refresh" content="0; url=\/"/);assert.match(go,/<script src="\/s\/go\.js"><\/script>/);
+  for(const m of go.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/g))assert.equal(m[2].trim(),"");
+});
