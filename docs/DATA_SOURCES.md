@@ -1,6 +1,6 @@
 # HADAF data sources
 
-Checked on 2026-11-27. Every fetch runs inside Postgres (pg_net + pg_cron). Each source has its own jobs table, so one parser never takes another source's responses.
+Checked on 2026-11-27 (sections 1–3) and 2026-12-09 (section 4). Every fetch runs inside Postgres (pg_net + pg_cron). Each source has its own jobs table, so one parser never takes another source's responses.
 
 ## 1. ESPN site API (main source), sql/001, 004, 006
 - URL: `https://site.api.espn.com/apis/site/v2/sports/{sport}/{league}/scoreboard?dates=YYYYMMDD`
@@ -35,3 +35,15 @@ Checked on 2026-11-27. Every fetch runs inside Postgres (pg_net + pg_cron). Each
 2. Add football-data.org with a free key for standings and as a second check on top soccer leagues.
 3. Use openfootball once a day for fixtures and historical results, which can serve as AI training data.
 4. Add a "source" column later if the UI should show per-source credits. For now, TheSportsDB rows can be told apart because their slug starts with `ts-`.
+
+## 4. Training, benchmark and design sources (checked 2026-12-09)
+None of these is fetched by the site at request time. They are for offline training (GitHub Actions), benchmarks on `/ai`, or design patterns.
+
+| Source | What it is | Licence (as checked) | Use in HADAF | Open points |
+|---|---|---|---|---|
+| **schochastics/football-data** (github.com/schochastics/football-data) | 1,237,935 results, 207 top-tier leagues + 20 international tournaments, 1888 to end of 2023, parquet (`data/results`), plus goal-time, formations and cards folders | README: "made available under the Open Data Commons Attribution License" (ODC-BY 1.0). No separate LICENSE file. | Elo / strength priors per league in `train.yml` (V6 §4.2). Credit "football-data by schochastics (ODC-BY)" on `/data` and `/ai`. The author asks users to drop a line or open an issue (a request, not a term). | Read the ODC-BY 1.0 text before shipping priors; ends in 2023, so recent seasons come from our own sealed record and openfootball. |
+| **TipsAudit predictions** (huggingface.co/datasets/tipsaudit/football-predictions-closing-odds-margins) | 7,390 pre-kick-off soccer 1X2 predictions (export of 2026-10-27, kick-offs from June 2026), 32 columns: fair probabilities, Pinnacle open/close prices, market margins, result, `record_hash` | **CC BY 4.0** (Hub card metadata and the maintainer's forum post) | Three-way benchmark on `/ai` (V6 §4.6): HADAF AI vs TipsAudit vs HADAF crowd on the same matches, n and Brier. Credit "TipsAudit (CC BY 4.0)". | The file has bookmaker names (`best_soft_book_*`) and odds: **never show bookmaker names, prices as offers, or links** (Law 18-05). Use only probabilities and results. |
+| **StatsBomb (Hudl) open data** (github.com/statsbomb/open-data, now hudl/open-data) | JSON events, lineups and 360 data for selected competitions | README "Terms & Conditions": when publishing research, analysis or insights based on it, state StatsBomb as the source and use their logo (Media Pack). Full terms are in `LICENSE.pdf`, **not read yet**. | Offline xG coefficients only (a few numbers in `lib/xg.json`, no data copied), if the terms allow it. | **Blocked until `LICENSE.pdf` is read**, especially commercial use, because HADAF plans paid plans (`hadaf-money`). |
+| **Tremor / Tremor Blocks** (tremor.so) | React dashboard components and blocks | Licence **not verified** this session (earlier docs say MIT/Apache). | Patterns only: we copy the idea into our own CSS/SVG, never their code or Recharts (JS budget). | Check the LICENSE in the official repo before copying any code verbatim. |
+
+Rule (from `hadaf-data-sources`): a source goes live only after its licence is read in full and recorded here, with the credit line shown where the data is used.

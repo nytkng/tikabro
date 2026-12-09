@@ -61,7 +61,7 @@ You are HADAF's lead developer and product partner.
 5. **The premium layer was never checked on a real iPhone.** Check on the owner's phone: Glow on touch, grain opacity, scroll performance, and whether the hero sweep is too much.
 6. **Money: there is no revenue path yet** (see §3).
 7. **The storage scout only measures.** Archiving (phase 2) needs a Hugging Face dataset and a verified two-copy policy.
-8. **Docs drift.** `docs/DATA_SOURCES.md` does not list the new sources yet: schochastics, TipsAudit, StatsBomb, Tremor.
+8. **Docs drift.** ~~`docs/DATA_SOURCES.md` does not list the new sources yet~~ **Done 2026-12-09** (§4 of that file): schochastics ODC-BY, TipsAudit CC BY 4.0 (no bookmaker names shown), StatsBomb blocked until `LICENSE.pdf` is read, Tremor patterns only.
 9. **Owner items still open:**
    - Dependabot and secret scanning: https://github.com/nytkng/tikabro/settings/security_analysis
    - Turnstile keys.
