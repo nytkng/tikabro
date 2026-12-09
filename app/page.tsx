@@ -46,9 +46,10 @@ export default async function Home({searchParams}:{searchParams:Promise<{s?:stri
   const leagues=[...lg.entries()].sort((a,b)=>rank(a[1].slug)-rank(b[1].slug)||b[1].n-a[1].n);
   const groups=new Map<string,Match[]>();for(const m of ms){const k=m.league||t(lang,"h.other");if(!groups.has(k))groups.set(k,[]);groups.get(k)!.push(m)}
   const ordered=[...groups.entries()].sort((a,b)=>(a[1].some(m=>m.state==="live")?0:1)-(b[1].some(m=>m.state==="live")?0:1)||rank(a[1][0].slug)-rank(b[1][0].slug)||b[1].length-a[1].length);
-  // حد العرض: الصفحة تتحضّر في Cloudflare بوقت معالج محدود. نعرضو ~90 ماتش كاملين، والباقي عنوان دوري برك.
-  const BUDGET=sp.l?100000:36;let used=0;const full=new Set<string>();
-  ordered.forEach(([name,list],gi)=>{if(gi<3||used+list.length<=BUDGET){full.add(name);used+=list.length}});
+  // حد العرض: الصفحة تتحضّر في Cloudflare بوقت معالج محدود (10ms في الخطة المجانية، وإلا Error 1102).
+  // كل ماتش يتكتب مرتين (HTML + بيانات React)، لهذا نعرضو ~18 ماتش كاملين برك، والباقي عنوان دوري يفتح صفحتو.
+  const BUDGET=sp.l?100000:18;let used=0;const full=new Set<string>();
+  ordered.forEach(([name,list],gi)=>{if((gi<1&&list.length<=BUDGET*2)||used+list.length<=BUDGET){full.add(name);used+=list.length}});
   const pre=inSport.filter(m=>m.probs&&m.state==="pre");
   const top=pre.sort((a,b)=>rank(a.slug)-rank(b.slug)||Math.max(b.probs!.h,b.probs!.a)-Math.max(a.probs!.h,a.probs!.a))[0]||inSport.find(m=>m.state==="live");
   const days=[-2,-1,0,1,2].map(o=>algDate(o));
@@ -58,7 +59,7 @@ export default async function Home({searchParams}:{searchParams:Promise<{s?:stri
   const st={live:ms.filter(m=>m.state==="live").length,pre:ms.filter(m=>m.state==="pre").length,post:ms.filter(m=>m.state==="post").length};
   // تاريخ الاحتمالات لكل الماتشات الجاية — استعلام واحد
   const hid=(m:Match)=>`${m.id.split("-")[0]}:${m.id.split(":")[1]||""}`;
-  const upIds=ordered.filter(([n])=>full.has(n)).flatMap(([,l])=>l).filter(m=>m.state==="pre"&&m.probs&&!m.sample).map(hid).slice(0,40);
+  const upIds=ordered.filter(([n])=>full.has(n)).flatMap(([,l])=>l).filter(m=>m.state==="pre"&&m.probs&&!m.sample).map(hid).slice(0,18);
   // حالة فارغة: نقترح أقرب رياضة/نهار فيه ماتشات
   const nextDay=(()=>{const n=new Date(date+"T12:00:00Z");n.setUTCDate(n.getUTCDate()+1);return n.toISOString().slice(0,10)})();
   const otherSport=sports.find(x=>x[1]!==cur&&(counts.get(x[1])||0)>0);
@@ -72,7 +73,7 @@ export default async function Home({searchParams}:{searchParams:Promise<{s?:stri
   const tp=top?.probs,tpk=tp?pickOf(tp):null,tlabel=tpk==="h"?top!.home:tpk==="a"?top!.away:t(lang,"draw");
   const medals=["#D9DEE8","#A9B0BE","#C98A55"];
   return(<>
-   <LiveRefresh on={liveAll>0}/>
+   <LiveRefresh on={liveAll>0} every={120}/>
    <TrustLine lang={lang}/>
    {date===today&&<KpiTracker lang={lang} todayCount={fast?fast.total:all.length} liveCount={liveAll}/>}
    <span hidden data-live-count={liveAll}/>
@@ -124,7 +125,7 @@ export default async function Home({searchParams}:{searchParams:Promise<{s?:stri
      {/* شريط المباشر */}
      {liveList.length>0&&!sp.live&&<section className="mb-5" aria-labelledby="live-h">
       <div className="flex items-center justify-between mb-2.5"><h2 id="live-h" className="flex items-center gap-2 text-[15px] font-semibold text-white"><i className="live-dot !mb-0"/>{t(lang,"live_now")} <span className="text-mute text-xs font-normal tabular-nums">{liveList.length}</span></h2><a href={q({live:"1"})} className="text-xs text-violet hover:text-white min-h-11 inline-flex items-center">{t(lang,"h.all_live")}</a></div>
-      <LiveTicker>{liveList.slice(0,12).map(m=><a role="listitem" key={m.id} href={`/match/${encodeURIComponent(m.id)}`} className="tick-card snap-start shrink-0 w-[236px] rounded-2xl p-3">
+      <LiveTicker>{liveList.slice(0,8).map(m=><a role="listitem" key={m.id} href={`/match/${encodeURIComponent(m.id)}`} className="tick-card snap-start shrink-0 w-[236px] rounded-2xl p-3">
         <div className="flex items-center justify-between text-[11px] text-mute gap-2"><span className="truncate">{leagueOf(m,lang)}</span><span className="text-pink font-semibold tabular-nums shrink-0"><bdi dir="ltr">{m.clock||t(lang,"live")}</bdi></span></div>
         {[[m.home,m.homeLogo,m.score?.[0]],[m.away,m.awayLogo,m.score?.[1]]].map(([n,l,g],i)=><div key={i} className="flex items-center gap-2 mt-2"><Crest name={n as string} size={22} logo={l as string|null}/><span className="flex-1 truncate text-[13px] text-white"><bdi>{n as string}</bdi></span><b className="font-display text-xl leading-none text-white tabular-nums">{g as number??"-"}</b></div>)}
       </a>)}</LiveTicker>
@@ -144,7 +145,7 @@ export default async function Home({searchParams}:{searchParams:Promise<{s?:stri
       <fieldset className="seg mb-3"><legend className="sr-only">{t(lang,"h.filter")}</legend>
        {([["all",t(lang,"h.f_all"),ms.length],["live",t(lang,"live"),st.live],["pre",t(lang,"h.f_pre"),st.pre],["post",t(lang,"final"),st.post]] as const).map(([k,lbl,n],i)=><span key={k} className="contents"><input type="radio" name="f" id={"f-"+k} defaultChecked={i===0} className="sr-only"/><label htmlFor={"f-"+k}>{lbl}<span className="tabular-nums">{n}</span></label></span>)}
       </fieldset>
-      <div className="flex flex-col gap-3">{ordered.slice(0,full.size+45).map(([name,list],gi)=>!full.has(name)?<a key={name} href={q({l:list[0].slug||list[0].league})} className="lgroup panel flex items-center gap-2.5 ps-4 pe-3 h-12 hover:bg-hover">
+      <div className="flex flex-col gap-3">{ordered.slice(0,full.size+25).map(([name,list],gi)=>!full.has(name)?<a key={name} href={q({l:list[0].slug||list[0].league})} className="lgroup panel flex items-center gap-2.5 ps-4 pe-3 h-12 hover:bg-hover">
         {list[0].leagueLogo?<img src={list[0].leagueLogo} alt="" width={22} height={22} loading="lazy" referrerPolicy="no-referrer" className="w-[22px] h-[22px] object-contain"/>:<span className="w-[22px] h-[22px] rounded bg-line"/>}
         <span className="flex-1 truncate text-[14px] font-semibold text-white">{leagueOf(list[0],lang)||name}</span>
         {list.some(m=>m.state==="live")&&<i className="live-dot !mb-0"/>}
