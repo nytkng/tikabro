@@ -36,7 +36,7 @@ jobs:
             def handle_starttag(s,t,a):
               if t in ("a","button","form") and t in s.st:s.bad.append(f"<{t}> inside <{t}> after {s.st[-4:]}")
               if t in BLOCK and "p" in s.st:s.bad.append(f"<{t}> inside <p> after {s.st[-4:]}")
-              if t=="tr" and s.st and s.st[-1]=="table":s.bad.append("<tr> directly in <table>")
+              if s.st and s.st[-1] in ("table","tbody","thead","tfoot","tr") and t not in ("caption","colgroup","col","thead","tbody","tfoot","tr","td","th","script","template","style"):s.bad.append(f"<{t}> directly in <{s.st[-1]}> after {s.st[-4:]}")
               if t not in VOID and not t.endswith("/"):s.st.append(t)
             def handle_startendtag(s,t,a):pass
             def handle_endtag(s,t):
