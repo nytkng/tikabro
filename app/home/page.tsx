@@ -48,7 +48,7 @@ export default async function Home({searchParams}:{searchParams:Promise<{s?:stri
   const ordered=[...groups.entries()].sort((a,b)=>(a[1].some(m=>m.state==="live")?0:1)-(b[1].some(m=>m.state==="live")?0:1)||rank(a[1][0].slug)-rank(b[1][0].slug)||b[1].length-a[1].length);
   // حد العرض: الصفحة تتحضّر في Cloudflare بوقت معالج محدود (10ms في الخطة المجانية، وإلا Error 1102).
   // كل ماتش يتكتب مرتين (HTML + بيانات React)، لهذا نعرضو ~18 ماتش كاملين برك، والباقي عنوان دوري يفتح صفحتو.
-  const BUDGET=sp.l?100000:18;let used=0;const full=new Set<string>();
+  const BUDGET=sp.l?100000:12;let used=0;const full=new Set<string>();
   ordered.forEach(([name,list],gi)=>{if((gi<1&&list.length<=BUDGET*2)||used+list.length<=BUDGET){full.add(name);used+=list.length}});
   const pre=inSport.filter(m=>m.probs&&m.state==="pre");
   const top=pre.sort((a,b)=>rank(a.slug)-rank(b.slug)||Math.max(b.probs!.h,b.probs!.a)-Math.max(a.probs!.h,a.probs!.a))[0]||inSport.find(m=>m.state==="live");
@@ -59,7 +59,7 @@ export default async function Home({searchParams}:{searchParams:Promise<{s?:stri
   const st={live:ms.filter(m=>m.state==="live").length,pre:ms.filter(m=>m.state==="pre").length,post:ms.filter(m=>m.state==="post").length};
   // تاريخ الاحتمالات لكل الماتشات الجاية — استعلام واحد
   const hid=(m:Match)=>`${m.id.split("-")[0]}:${m.id.split(":")[1]||""}`;
-  const upIds=ordered.filter(([n])=>full.has(n)).flatMap(([,l])=>l).filter(m=>m.state==="pre"&&m.probs&&!m.sample).map(hid).slice(0,18);
+  const upIds=ordered.filter(([n])=>full.has(n)).flatMap(([,l])=>l).filter(m=>m.state==="pre"&&m.probs&&!m.sample).map(hid).slice(0,12);
   // حالة فارغة: نقترح أقرب رياضة/نهار فيه ماتشات
   const nextDay=(()=>{const n=new Date(date+"T12:00:00Z");n.setUTCDate(n.getUTCDate()+1);return n.toISOString().slice(0,10)})();
   const otherSport=sports.find(x=>x[1]!==cur&&(counts.get(x[1])||0)>0);
@@ -145,7 +145,7 @@ export default async function Home({searchParams}:{searchParams:Promise<{s?:stri
       <fieldset className="seg mb-3"><legend className="sr-only">{t(lang,"h.filter")}</legend>
        {([["all",t(lang,"h.f_all"),ms.length],["live",t(lang,"live"),st.live],["pre",t(lang,"h.f_pre"),st.pre],["post",t(lang,"final"),st.post]] as const).map(([k,lbl,n],i)=><span key={k} className="contents"><input type="radio" name="f" id={"f-"+k} defaultChecked={i===0} className="sr-only"/><label htmlFor={"f-"+k}>{lbl}<span className="tabular-nums">{n}</span></label></span>)}
       </fieldset>
-      <div className="flex flex-col gap-3">{ordered.slice(0,full.size+25).map(([name,list],gi)=>!full.has(name)?<a key={name} href={q({l:list[0].slug||list[0].league})} className="lgroup panel flex items-center gap-2.5 ps-4 pe-3 h-12 hover:bg-hover">
+      <div className="flex flex-col gap-3">{ordered.slice(0,full.size+15).map(([name,list],gi)=>!full.has(name)?<a key={name} href={q({l:list[0].slug||list[0].league})} className="lgroup panel flex items-center gap-2.5 ps-4 pe-3 h-12 hover:bg-hover">
         {list[0].leagueLogo?<img src={list[0].leagueLogo} alt="" width={22} height={22} loading="lazy" referrerPolicy="no-referrer" className="w-[22px] h-[22px] object-contain"/>:<span className="w-[22px] h-[22px] rounded bg-line"/>}
         <span className="flex-1 truncate text-[14px] font-semibold text-white">{leagueOf(list[0],lang)||name}</span>
         {list.some(m=>m.state==="live")&&<i className="live-dot !mb-0"/>}

@@ -46,3 +46,9 @@ jobs:
               if d.strip() and s.st and s.st[-1] in ("table","tbody","thead","tr"):s.bad.append(f"text {d.strip()[:30]!r} in <{s.st[-1]}>")
           c=C();c.feed(s.split("<script")[0] if False else re.sub(r"<script[^>]*>.*?</script>","",s,flags=re.S))
           print("nesting issues",len(c.bad));[print(" ",x) for x in c.bad[:12]]
+          # أثقل الأقسام (<section> و <li>/<tr>): وين يروح وقت المعالج في الـ Worker (خطأ 1102)
+          html=re.sub(r"<script[^>]*>.*?</script>","",s,flags=re.S)
+          secs=[(B(m.group(0)),re.sub(r"<[^>]+>","",(re.search(r"<h[12][^>]*>(.*?)</h[12]>",m.group(0),re.S) or re.search(r"(.{0,60})",m.group(0),re.S)).group(1))[:60]) for m in re.finditer(r"<section.*?</section>",html,re.S)]
+          print("sections",len(secs),"bytes",sum(b for b,_ in secs))
+          for b,h in sorted(secs,reverse=True)[:12]:print(f"  {b:>8} {h}")
+          print("rows: tr",len(re.findall(r"<tr[ >]",html)),"li",len(re.findall(r"<li[ >]",html)),"a",len(re.findall(r"<a[ >]",html)))

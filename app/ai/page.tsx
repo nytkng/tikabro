@@ -47,16 +47,22 @@ function local(rows:R[]){
   return {summary,bins:bins.map(b=>({said:b.n?b.said/b.n:0,happened:b.n?b.happened/b.n:0,n:b.n})),worst:worst.sort((a,b)=>b.prob-a.prob).slice(0,8)};
 }
 
-export default async function AI(){
-  const lang=await getLang();
-  const [s0,c0,w0]=await Promise.all([db<S[]>("rpc/ai_summary"),db<Bin[]>("rpc/ai_calibration",{method:"POST",body:"{}"}),db<W[]>("rpc/ai_worst?p_limit=8")]);
+// حد العرض (خطأ 1102): الصفحة تتحضّر في Cloudflare بـ 10ms معالج في الخطة المجانية، وكل سطر يتكتب مرتين (HTML + بيانات React).
+// جدول الدوريات كان ~180 سطر (80 KB): نعرضو الأكبر برك، والكل في ‎/ai?all=1‎.
+const TOP_LEAGUES=15;
+export default async function AI({searchParams}:{searchParams:Promise<{all?:string}>}){
+  const lang=await getLang();const showAll=(await searchParams).all==="1";
+  // الأرقام هاذو ما يتبدلوش غير كي تتحسم ماتشات: ذاكرة 5 دقايق في نفس الـ isolate، باش ما نعاودوش نجيبوها ونفكّوها في كل طلب.
+  // null (فشل) ما يتخزنش: نرميوه باش memo ينساه، ونرجعو null للمسار الاحتياطي.
+  const keep=<T,>(k:string,f:()=>Promise<T|null>)=>memo(k,5*60e3,()=>f().then(v=>v??Promise.reject(new Error(k)))).catch(()=>null);
+  const [s0,c0,w0]=await Promise.all([keep("ai-sum",()=>db<S[]>("rpc/ai_summary")),keep("ai-cal",()=>db<Bin[]>("rpc/ai_calibration",{method:"POST",body:"{}"})),keep("ai-worst",()=>db<W[]>("rpc/ai_worst?p_limit=8"))]);
   let summary=s0,bins=c0,worst=w0;
   if(!summary||!bins||!worst){
     const rows=(await db<R[]>("predictions?settled_at=not.is.null&void=eq.false&outcome=not.is.null&select=match_id,league,model_version,home,away,outcome,hit,p_home,p_draw,p_away,crowd_home,crowd_draw,crowd_away,crowd_n&order=settled_at.desc&limit=5000"))||[];
     const l=local(rows);summary=summary||l.summary;bins=bins||l.bins;worst=worst||l.worst;
   }
   const since=new Date(Date.now()-92*864e5).toISOString();
-  const rr=(await memo(`ai-rr`,10*60e3,()=>dbAll<{settled_at:string;hit:boolean|null;outcome:string;p_home:number;p_draw:number|null;p_away:number}>(`predictions?settled_at=gte.${encodeURIComponent(since)}&void=eq.false&outcome=not.is.null&select=settled_at,hit,outcome,p_home,p_draw,p_away&order=match_id.asc`,8000)))||[];
+  const rr=(await memo(`ai-rr`,30*60e3,()=>dbAll<{settled_at:string;hit:boolean|null;outcome:string;p_home:number;p_draw:number|null;p_away:number}>(`predictions?settled_at=gte.${encodeURIComponent(since)}&void=eq.false&outcome=not.is.null&select=settled_at,hit,outcome,p_home,p_draw,p_away&order=match_id.asc`,8000)))||[];
   const dm=new Map<string,Day>();let rs=0,rn=0;
   for(const r of rr){const k=r.settled_at.slice(0,10);const x=dm.get(k)||{d:k,n:0,h:0};x.n++;if(r.hit)x.h++;dm.set(k,x);
     if(r.p_draw!=null){const ph=sc(r.p_home)!,pd=sc(r.p_draw)!;const oh=r.outcome==="home"?1:0,od=r.outcome==="draw"?1:0;rs+=((ph-oh)**2+(ph+pd-oh-od)**2)/2;rn++}}
@@ -68,6 +74,7 @@ export default async function AI(){
     const sHit=r.outcome===straight,dHit=r.outcome==="draw"||r.outcome===(dcHome?"home":"away");
     for(const g of [sg.all,...(Math.max(ph,pd,pa)<0.55?[sg.low]:[])]){g.n++;if(sHit)g.s++;if(dHit)g.d++}}
   const vers=summary.filter(s=>s.grp==="version"),lgs=summary.filter(s=>s.grp==="league");
+  const lgTop=showAll?lgs:[...lgs].sort((a,b)=>b.n-a.n).slice(0,TOP_LEAGUES),lgMore=lgs.length-lgTop.length;
   const n=vers.reduce((a,s)=>a+s.n,0),hits=vers.reduce((a,s)=>a+s.hits,0);
   const wavg=(f:(s:S)=>number|null,w:(s:S)=>number)=>{let a=0,b=0;for(const s of vers){const v=f(s);if(v!=null){a+=v*w(s);b+=w(s)}}return b?a/b:null};
   const brier=wavg(s=>s.brier,s=>s.n),cN=vers.reduce((a,s)=>a+s.crowd_cnt,0);
@@ -93,11 +100,12 @@ export default async function AI(){
    </section>
 
    {vers.length>0&&<section className={card}><h2 className="text-lg font-semibold text-white mb-4">{T("ai.versions")}</h2><Table rows={vers} name={k=><bdi>{VER(lang)[k]||k}</bdi>}/></section>}
-   {lgs.length>0&&<section className={card}><h2 className="text-lg font-semibold text-white mb-4">{T("ai.by_league")}</h2><Table rows={lgs} name={k=>(lang==="ar"?arLeague(k)||NAMES[k]:null)||<bdi>{leagueName(k)}</bdi>}/></section>}
+   {lgs.length>0&&<section id="by-league" className={card}><h2 className="text-lg font-semibold text-white mb-4">{T("ai.by_league")}</h2><Table rows={lgTop} name={k=>(lang==="ar"?arLeague(k)||NAMES[k]:null)||<bdi>{leagueName(k)}</bdi>}/>
+    {lgMore>0&&<a href="/ai?all=1#by-league" className="mt-3 inline-block text-sm text-violet underline underline-offset-4">{T("ai.all_leagues",{n:lgs.length})}</a>}</section>}
 
    {lgs.filter(s=>s.n>=5).length>=2&&<section className={card}><h2 className="text-lg font-semibold text-white mb-1">{t(lang,"viz.bubble")}</h2>
     <p className="text-sm text-mute mb-4 leading-7">{t(lang,"viz.bubble_note")}</p>
-    <LeagueBubbles lang={lang} data={lgs.map(s=>({k:s.k,label:(lang==="ar"?arLeague(s.k)||NAMES[s.k]:null)||leagueName(s.k),n:s.n,hit:pct(s.hits,s.n)}))}/></section>}
+    <LeagueBubbles lang={lang} data={[...lgs].sort((a,b)=>b.n-a.n).slice(0,showAll?lgs.length:TOP_LEAGUES*2).filter(s=>s.n>=5).map(s=>({k:s.k,label:(lang==="ar"?arLeague(s.k)||NAMES[s.k]:null)||leagueName(s.k),n:s.n,hit:pct(s.hits,s.n)}))}/></section>}
 
    {dm.size>0&&<section className={card}><h2 className="text-lg font-semibold text-white mb-1">{T("hm.title")}</h2><p className="text-sm text-mute mb-4 leading-7">{T("hm.note")}</p><DayHeat days={[...dm.values()]} lang={lang}/></section>}
    {sg.all.n>0&&(()=>{const X=({"ar": ["الاختيار الآمن مقابل الاختيار المباشر", "على نفس الماتشات، آخر 3 شهور. الاختيار الآمن = فوز الفريق الأقوى أو تعادل.", "كل الماتشات", "كي يكون الذكاء الاصطناعي أقل من 55%", "مباشر", "آمن"], "fr": ["Choix sûr contre choix direct", "Mêmes matchs, 3 derniers mois. Choix sûr = victoire du favori ou nul.", "Tous les matchs", "Quand l'IA est sous 55 %", "Direct", "Sûr"], "en": ["Safe pick vs straight pick", "Same matches, last 3 months. Safe pick = the stronger side wins or draws.", "All matches", "When the AI is under 55%", "Straight", "Safe"]} as Record<string,string[]>)[lang]||[];const P=(a:number,n:number)=>n?Math.round(100*a/n)+"%":"—";
@@ -110,7 +118,7 @@ export default async function AI(){
    {rps!=null&&<section className={card}><h2 className="text-lg font-semibold text-white mb-1">{T("ai.rps")}</h2><p className="font-display text-4xl text-white tabular-nums my-2" dir="ltr">{rps.toFixed(3)} <span className="text-sm text-mute font-sans">n={rn}</span></p><p className="text-sm text-mute leading-7">{T("ai.rps_note")}</p></section>}
    {(()=>{const L=lgs.filter(s=>s.n>=10&&s.brier!=null).map(s=>({s,sk:1-(s.brier as number)/0.667})).sort((a,b)=>b.sk-a.sk);if(L.length<2)return null;const mx=Math.max(.01,...L.map(x=>x.sk));
     return <section className={card}><h2 className="text-lg font-semibold text-white mb-1">{T("tr.title")}</h2><p className="text-sm text-mute mb-4 leading-7">{T("tr.note")}</p>
-     <ul className="flex flex-col gap-2.5">{L.slice(0,20).map(({s,sk})=>{const c=sk>=.12?"#2FBF71":sk>=.03?"#FFB020":"#E5484D";const lb=sk>=.12?"tr.high":sk>=.03?"tr.mid":"tr.low";
+     <ul className="flex flex-col gap-2.5">{L.slice(0,12).map(({s,sk})=>{const c=sk>=.12?"#2FBF71":sk>=.03?"#FFB020":"#E5484D";const lb=sk>=.12?"tr.high":sk>=.03?"tr.mid":"tr.low";
       return <li key={s.k} className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-1 items-center text-sm"><span className="truncate text-white">{(lang==="ar"?arLeague(s.k)||NAMES[s.k]:null)||<bdi>{s.k}</bdi>} <span className="text-mute text-xs tabular-nums" dir="ltr">({s.n})</span></span>
        <span className="text-xs font-semibold" style={{color:c}}>{T(lb as Parameters<typeof t>[1])}</span>
        <span className="col-span-2 h-1.5 rounded-full bg-white/5 overflow-hidden"><i className="block h-full rounded-full" style={{width:`${Math.max(3,Math.round(100*Math.max(0,sk)/mx))}%`,background:c}}/></span></li>})}</ul></section>})()}
