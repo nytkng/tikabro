@@ -16,11 +16,14 @@ HADAF is a free AI sports-prediction site (https://tikabro.thenytkng.workers.dev
 4. **Zero cost.** No paid plan, API, font or library without the owner's explicit yes. Name every free-tier limit you rely on (`hadaf-free-infra`).
 5. **Not a bookmaker.** Algeria's Law 18-05 bans online betting transactions. No affiliate links, promo codes, stakes or "bet here". Odds are only a yardstick.
 6. **Secrets.** Service keys live only in GitHub/Cloudflare secrets. The Supabase *publishable* key is public by design. Never log or commit a secret.
-7. **Owner runs SQL.** Ship SQL as `sql/NNN_name.sql` plus one paste-ready block and one proof query.
+7. **SQL**: every change is a file `sql/NNN_name.sql` merged through a PR first. Since 2026-12-09 the owner allows the agent to apply merged `sql/` files itself with the Supabase connector (`apply_migration`), then run a read-only proof query. Never destructive SQL (DROP/DELETE/TRUNCATE of data) without asking the owner. If the connector is missing, give the owner one paste-ready block.
 8. **Don't commit** `AGENTS.md` or `next-env.d.ts` (dev server regenerates them).
 
 ## Owner
 Tikabro, Algeria, works from an iPhone. Every message to him: Algerian Darja in Arabic script (never English, Arabizi, Moroccan or Tunisian words). One step per message, exact deep https link, exact button name, ask for a screenshot. See `hadaf-owner-steps`.
+
+## Names
+Brand: **HADAF / هدف**. Short free link: **hadafbro.pages.dev** (Cloudflare Pages project `hadafbro`, static redirect from `short/`). Later, when it earns: buy `hadafbro.com` (~$10/year; owner already agreed to buy a domain when the site grows).
 
 ## Where things are
 - Plan: `docs/MASTER_PROMPT_V6.md` (queue §4, idea bank §5), skills map: `docs/SKILLS.md`.
