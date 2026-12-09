@@ -1,8 +1,72 @@
-# HADAF — Handoff for a new Claude session
+# HADAF: handoff for a new Claude session
 
-Read this file first, then `docs/MASTER_PLAN_V2.md`. Last updated 2026-12-01 (commit after c0ea108).
+**Paste or upload this file at the start of a new session, then say "كمل".** Last updated 2026-12-09 (after PR #116).
+The new session must: load skill `hadaf-core` first (`CLAUDE.md`), then the matching skill (`docs/SKILLS.md`), and follow `hadaf-autopilot` for "keep working".
 
-## Who / how to talk
+## 1. Owner and how to talk
+- Owner: **Tikabro** (Temaini Hamza), Algeria, works from an iPhone. ~800k TikTok followers, daily lives (2,000+ viewers).
+- Reply **always in Algerian Darja, Arabic script** (technical names in Latin are OK). Never English, Arabizi, Moroccan, Tunisian or heavy MSA.
+- Every instruction: numbered, one step per message, the **direct https link** to the exact page, exact button names, ask for a screenshot.
+- Medium effort by default. Do the work yourself; never ask him for secrets in chat (the publishable key is OK).
+
+## 2. Hard rules
+Zero cost. No betting, stakes, prizes, odds links or affiliate links (Algeria Law 18-05). No player photos (kit avatars instead). Never a prediction after kick-off. Secrets only server-side. Every change = branch → PR → **all checks green** → merge (`/home/claude/ship.sh <branch> <pr>` waits for ≥5 green checks, refuses otherwise). No model change without walk-forward proof. Don't commit `AGENTS.md` or `next-env.d.ts`. SQL: the agent may apply **merged** `sql/` files through the Supabase connector, non-destructive only (never DROP/DELETE/TRUNCATE without asking), then run a proof query. No spam, no fake accounts, no auto-posting in other people's spaces.
+
+## 3. Live system
+| What | Where |
+|---|---|
+| Site | https://tikabro.thenytkng.workers.dev (Cloudflare Workers Free: 100k dynamic requests/day, then error 1027; static assets unlimited) |
+| Short link | https://hadafbro.pages.dev (Cloudflare Pages project `hadafbro`, output dir `short`, 302 redirect). Keep until the owner buys **hadafbro.com** (~$10/yr) |
+| Repo | https://github.com/nytkng/tikabro (public, AGPL-3.0; data CC BY 4.0) |
+| DB | Supabase `tyhlxkcyyysyabkyyxtb` (Postgres + pg_cron + pg_net). Supabase MCP connector is connected |
+| Free data mirror | Hugging Face dataset `tikabro/hadaf-predictions`; GitHub Releases `data-YYYY-MM` (harvest) |
+| Stack | Next.js 16 App Router, React 19, TS, Tailwind 4, OpenNext Cloudflare. `lib/db.ts` (`db`, `dbRaw`, `dbAll`) with the service key, server only |
+
+Sandbox limits: cannot reach workers.dev, supabase.co or ESPN directly. Use the Supabase connector for SQL, `gh api` REST for PRs (GraphQL and Actions paths are blocked by the proxy), and `probe.yml` for the live site.
+
+## 4. Automation that runs without Claude (free)
+- **pg_cron** (in Postgres): `hadaf-fetch-today` and `hadaf-fetch-active` every 5 min, `hadaf-fetch-around` (±1 day) every 2 h, `hadaf-fetch-ahead` (+2/+3 days) every 6 h, `hadaf-ind-fetch` (individual sports today) every 10 min, `hadaf-ind-ahead` (UFC/PFL, tennis, golf, F1, racing: 28 days ahead) every 6 h, `hadaf-ind-parse` every minute, leagues, logos, TheSportsDB, sealing, settling, nightly arena calibration.
+- **GitHub Actions**: tests, security (Semgrep, Gitleaks, deps), smoke, ui390, storage, indexnow (every 3 h), assets (weekly licence audit), harvest (daily 01:37 UTC: openfootball, Cricsheet, Retrosheet, Lahman → Releases), autopilot report (GitHub Models free tier, reads visitor wishes).
+- **Scheduled Claude tasks** (use the owner's plan): "HADAF — nightly autopilot" 03:27 Africa/Algiers (`trig_01WHucsbNBid8sjjyxPLtQNx`), "HADAF — day builder" 12:47 (`trig_014h73t1h9dUbjHUW53XkR6F`). When his usage runs out, these pause; everything above keeps running.
+
+## 5. Plans and skills
+- Plans: `docs/MASTER_PROMPT_V6.md` (product), `docs/MASTER_PROMPT_V7_EXPERIENCE.md` (premium UI), `docs/MASTER_PROMPT_V8_REACH.md` (traffic). Ideas: `docs/ideas/001–008`, open-source finds `docs/ideas/SCOUT.md`. Log of every PR: `docs/AUTOPILOT_LOG.md`.
+- Skills (`.claude/skills/`): hadaf-core, hadaf-autopilot, hadaf-evolve (0–100 health score; <70 repair, 70–89 build, ≥90 refine, never stop), hadaf-ship, hadaf-security, hadaf-free-infra, hadaf-data-sources, hadaf-data-harvest, hadaf-model-lab, hadaf-growth, **hadaf-reach** (new), hadaf-idea-engine, hadaf-money, hadaf-premium-ui, hadaf-design-mood, hadaf-visual-assets, hadaf-lineups, hadaf-owner-steps.
+- Standing owner rules (2026-12-09): **every task starts with a scan of open source** (GitHub trending/topics, trendshift, Hugging Face, Product Hunt) and logs finds in SCOUT.md; **every owner idea is amplified** into a professional spec (goal + metric, now/next/moonshot, free + legal, risks, first PR) before building.
+
+## 6. What was built (recent, newest first)
+- **#116 reach**: `mcp/hadaf-mcp.mjs`: zero-dependency MCP server (tools `hadaf_today`, `hadaf_match`) reading `rpc/hadaf_today` with the public key, so it costs no Worker requests. `public/agent/SKILL.md` (Agent Skill), skill hadaf-reach, Master Prompt V8, idea 008 `/stage`, SCOUT log, llms.txt.
+- **#115 security, sql/041 applied**: the public key can run only `hadaf_today` and `hadaf_wishes`; every other SECURITY DEFINER function is service_role only; search_path pinned on all public functions; new functions no longer public by default. Proof: anon cannot run `hadaf_fetch`, can run `hadaf_today`; cron jobs all succeed. Git history (335 commits) scanned: no secret ever committed.
+- **#114 home**: lists up to 40 leagues, each collapsed league shows its first match (basketball has 33 leagues a day and looked empty).
+- **#113 sql/040 applied**: fetch ahead (individual sports 28 days, team sports +2/+3 days). Before it, UFC had 3 events because only today was fetched.
+- **#112** short link files (`short/`), names: brand HADAF, short link hadafbro.
+- **#110–#111** harvest workflow + `docs/DATA_SOURCES.md` §5 (licences: Sackmann tennis excluded, NC; Retrosheet notice on /credits; Lahman CC BY-SA via Hugging Face NeuML/baseballdata; Cricsheet ODC-BY; openfootball public domain), visitor **wish box** (`sql/039` applied, `/api/wish`, `components/WishBox.tsx`), skills hadaf-evolve + hadaf-data-harvest.
+- **#102–#109** premium experience: holographic sealed ticket card (`/api/card/ticket/[id]`), kit-avatar pitch view, ticket wallet `/me/tickets`, bento `/me`, global/friends leaderboards, notch widgets, licensed asset hosts + `/credits`, live ticket strip.
+- **#74–#101**: learned value filter, premium CSS layer, storage ladder (`sql/035`), surge page `/go` (static, reads `rpc/hadaf_today`), units tests, skills backbone, IndexNow, llms.txt, AI vs crowd, autopilot loop.
+
+## 7. Money (not live yet)
+Silver = free. Gold = paid (or earned by streaks). Diamond = paid. Tables `subscriptions` and `pay_events` exist (sql/037). Payment: **Chargily** (DZD) needs the owner's own account + KYC. Polar / Lemon Squeezy pay out to Algeria but ban gambling in their terms; position HADAF as analytics, never betting.
+
+## 8. Copy protection
+AGPL-3.0 code; sealed hash chain + OpenTimestamps proofs (history can't be faked); data and community as the moat; trademark "HADAF" later.
+
+## 9. Next steps (in order)
+1. **`/stage` page** for the owner's TikTok lives (idea 008): tonight's top picks, huge short link, crowd-vs-AI vote; static-first, reads `rpc/hadaf_today`.
+2. List the MCP server: official MCP Registry, Smithery, Glama, awesome-mcp-servers (one honest entry each).
+3. Feed more sports: cricket team matches (ESPN cricket / Cricsheet), more MMA; use harvested datasets for priors (walk-forward first).
+4. Move `pg_net`/`pg_trgm` out of `public` (careful), weekly advisor check in the autopilot.
+5. "AI vs Tikabro" weekly sealed challenge; WordPress plugin for `/embed`.
+
+## 10. Owner steps still open
+- Optional: buy **hadafbro.com** (https://domains.cloudflare.com/?domain=hadafbro.com), then connect it to the Worker.
+- `CF_API_TOKEN` for the worker scout (#93). Chargily account for Gold/Diamond.
+- GitHub: Dependabot alerts + secret scanning (https://github.com/nytkng/tikabro/settings/security_analysis), repo description and topics.
+- Turnstile keys + PLAYER_SECRET in Cloudflare (older pending item).
+
+---
+# History (older handoff notes)
+
+## (older) Who / how to talk
 - Owner: Tikabro (Temaini Hamza), Algeria. Reply ALWAYS in Algerian Darja, Arabic script (technical names in Latin OK). Never English, Moroccan, Tunisian or heavy MSA.
 - Every step-by-step instruction gives the exact https link to the page. Numbered steps, short sentences.
 - He works from an iPhone. He pastes SQL into Supabase himself and adds Cloudflare secrets himself. Everything else: do it yourself, don't ask.
