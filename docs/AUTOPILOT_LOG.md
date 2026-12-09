@@ -12,3 +12,4 @@ One line per session: date (Algiers) · PR · what shipped · next.
 - 2026-12-09 · #86 · home lighter after an Error 1102 (CPU limit): 18 full matches instead of 36, live refresh every ~2 min and paused after 20 min idle; probe prints page weight · next: static home shell (surge mode §4.1)
 - 2026-12-09 · #87 · "/" is a static page (0 Worker requests, Cloudflare static assets); full home at /home; signed-in players go straight to /home · next: /live and /creator shells
 - 2026-12-09 · #88 · gold quest bar on /me (how far from earning Gold free this month) · idea 006 match peek on static home
+- 2026-12-09 · #89 · match peek on the static home: first tap opens a sheet (sealed %, score, model, right/wrong) from data already loaded, 0 Worker requests; second tap opens /match · next: Worker requests alarm

@@ -36,3 +36,9 @@ test("gate: المسجّل ولا فلتر نهار/دوري/مباشر → /hom
   assert.equal(runGate("","?s=football&l=alg.1"),"/home?s=football&l=alg.1");
   assert.equal(runGate("","?live=1"),"/home?live=1");
 });
+
+test("static home: نظرة سريعة على الماتش بلا طلب جديد", ()=>{
+  assert.match(html,/<dialog class="peek" id="peek"/);
+  assert.match(today,/showModal\(\)/);assert.match(today,/e\.ctrlKey\|\|e\.metaKey/); // ctrl/cmd يفتح الصفحة الكاملة عادي
+  assert.equal((today.match(/fetch\(/g)||[]).length,1,"طلب بيانات واحد برك (hadaf_today)");
+});
