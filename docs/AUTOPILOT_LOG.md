@@ -26,4 +26,4 @@ One line per session: date (Algiers) · PR · what shipped · next.
 - 2026-12-09 · #101 · fix Error 1102 (Worker CPU limit) seen by the owner: /ai league table top 15 (+ /ai?all=1), bubbles top 30, trust list 12, RPCs cached 5 min (failures not cached), 92-day rows 30 min; /home 12 full matches (was 18) and 15 league links (was 25); probe prints heaviest sections · next: measure /ai and /home weight after deploy
 - 2026-12-09 · #102 · sealed ticket story card /api/card/ticket/<match> (idea 001) + button on match page; V7 experience prompt; skills premium-ui, visual-assets, lineups · next: ticket wallet /me/tickets
 - 2026-12-09 · #103 · line-up pitch: kit avatars in real team colours (ESPN color/alternateColor, contrast + clash checks, gold GK, name pills) · owner kept /value visible; next: ticket wallet /me/tickets
-- 2026-12-09 · #NN · ticket wallet /me/tickets: every sealed pick as a ticket (open / won holo / lost), you vs the AI, story link; link from /me · next: bento cockpit tiles
+- 2026-12-09 · #104 · ticket wallet /me/tickets: every sealed pick as a ticket (open / won holo / lost), you vs the AI, story link; link from /me · next: bento cockpit tiles
