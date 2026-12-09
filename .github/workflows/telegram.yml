@@ -1,4 +1,4 @@
-# ماكينة الظهور 3: قناة Telegram الرسمية @hadafbro (قناتنا حنا، ماشي spam في بلايص الناس).
+# ماكينة الظهور 3: الحسابات الرسمية تنشر وحدها: Telegram @hadafbro و Bluesky @hadafbro.bsky.social (حساباتنا حنا، مكتوب عليها Automated، ماشي spam في بلايص الناس).
 # الصباح 08:13 بتوقيت الجزائر: توقعات اليوم. الليل 23:43: حصيلة الـ AI الصادقة (المختوم برك).
 # الـ token في GitHub Secrets (TELEGRAM_BOT_TOKEN) وما يتطبعش أبدا.
 name: telegram
@@ -10,6 +10,7 @@ on:
     inputs:
       mode: {description: "morning or evening", required: true, default: "morning"}
       dry: {description: "true = print only, don't post", required: false, default: "false"}
+      only: {description: "all, telegram or bluesky", required: false, default: "all"}
 permissions: {contents: read}
 concurrency: {group: telegram, cancel-in-progress: false}
 jobs:
@@ -22,6 +23,9 @@ jobs:
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TG_CHAT: "@hadafbro"
+          BLUESKY_APP_PASSWORD: ${{ secrets.BLUESKY_APP_PASSWORD }}
+          BSKY_HANDLE: "hadafbro.bsky.social"
+          ONLY: ${{ inputs.only || 'all' }}
           MODE_IN: ${{ inputs.mode }}
           DRY_IN: ${{ inputs.dry }}
           SCHED: ${{ github.event.schedule }}
