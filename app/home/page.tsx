@@ -146,9 +146,9 @@ export default async function Home({searchParams}:{searchParams:Promise<{s?:stri
       <fieldset className="seg mb-3"><legend className="sr-only">{t(lang,"h.filter")}</legend>
        {([["all",t(lang,"h.f_all"),ms.length],["live",t(lang,"live"),st.live],["pre",t(lang,"h.f_pre"),st.pre],["post",t(lang,"final"),st.post]] as const).map(([k,lbl,n],i)=><span key={k} className="contents"><input type="radio" name="f" id={"f-"+k} defaultChecked={i===0} className="sr-only"/><label htmlFor={"f-"+k}>{lbl}<span className="tabular-nums">{n}</span></label></span>)}
       </fieldset>
-      <div className="flex flex-col gap-3">{ordered.slice(0,full.size+15).map(([name,list],gi)=>!full.has(name)?<a key={name} href={q({l:list[0].slug||list[0].league})} className="lgroup panel flex items-center gap-2.5 ps-4 pe-3 h-12 hover:bg-hover">
+      <div className="flex flex-col gap-3">{ordered.slice(0,full.size+40).map(([name,list],gi)=>!full.has(name)?<a key={name} href={q({l:list[0].slug||list[0].league})} className="lgroup panel flex items-center gap-2.5 ps-4 pe-3 min-h-12 py-1.5 hover:bg-hover">
         {list[0].leagueLogo?<img src={list[0].leagueLogo} alt="" width={22} height={22} loading="lazy" referrerPolicy="no-referrer" className="w-[22px] h-[22px] object-contain"/>:<span className="w-[22px] h-[22px] rounded bg-line"/>}
-        <span className="flex-1 truncate text-[14px] font-semibold text-white">{leagueOf(list[0],lang)||name}</span>
+        <span className="flex-1 min-w-0"><span className="block truncate text-[14px] font-semibold text-white">{leagueOf(list[0],lang)||name}</span><span className="block truncate text-[11.5px] text-mute">{list[0].home} – {list[0].away} · <bdi dir="ltr">{list[0].state==="live"?"LIVE":tm(list[0].kickoff)}</bdi></span></span>
         {list.some(m=>m.state==="live")&&<i className="live-dot !mb-0"/>}
         <span className="text-xs text-mute tabular-nums">{list.length}</span>
         <span className="text-[11px] text-violet px-2">{t(lang,"h.league")}</span>
