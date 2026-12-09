@@ -74,7 +74,7 @@ Tokens: lime `#C6F432` (active), gold `#FFB020` (sealed/premium), red `#FF4D4D` 
 
 ## 4. Features nobody asked for yet (ranked)
 1. **Sealed ticket wallet**: `/me/tickets` lists every ticket you or the AI sealed; each flips to its result. Save it to the phone's photos with one tap.
-2. **Live ticket**: during a match, the ticket shows a live strip (minute, score, live probability), like the boarding-pass status.
+2. ✅ **Live ticket**: during a match, the ticket shows a red LIVE strip with the minute and score (cache 60 s).
 3. **Season pass**: a monthly pass of 30 days with 3 free tiers. Seal picks and hit streaks to unlock badges, themes and the Gold quest. All earned, no purchase, no prize.
 4. **Matchday "lobby"**: a page per big match from 60 minutes before: a countdown in notch-tab widgets, the crowd split live, the AI's "why", the line-up pitch view at T-60, then live.
 5. **Rivalry rooms**: a code, friends, one match. Everyone seals before kick-off and a room ticket is shared after.

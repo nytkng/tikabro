@@ -1,4 +1,4 @@
-// تذكرة الختم (فكرة 001): بطاقة ستوري 1080×1920 بشكل تذكرة صعود هولوغرافية، للتيك توك والإنستغرام.
+// تذكرة الختم (فكرة 001؛ V7 «التذكرة المباشرة»: وقت الماتش تبان الدقيقة والنتيجة، كاش دقيقة): بطاقة ستوري 1080×1920 بشكل تذكرة صعود هولوغرافية، للتيك توك والإنستغرام.
 // فيها التوقع المختوم ووقت الختم والـ hash (باركود مرسوم من الـ hash) ورابط التحقق. بعد الماتش تولي ✓ ولا ✗ والنتيجة.
 // بلا صور لاعبين (حقوق الصورة)؛ الشعارات كيما في الموقع. كلش مرسوم بالـ CSS: صفر تكلفة.
 import {ImageResponse} from "next/og";
@@ -64,6 +64,9 @@ export async function GET(_:Request,{params}:{params:Promise<{id:string}>}){
           <div style={{display:"flex",marginTop:32,gap:40}}>
             {[["KICK-OFF",kick],["SEALED",sealed],["PASS",code]].map(([k,v])=><div key={k} style={{display:"flex",flexDirection:"column"}}><div style={label}>{k}</div><div style={{display:"flex",fontSize:38,fontWeight:700,marginTop:6}}>{v}</div></div>)}
           </div>
+          {m.state==="live"&&<div style={{display:"flex",alignItems:"center",marginTop:32,background:BG,color:"#FF4D4D",borderRadius:28,padding:"22px 34px",fontSize:46,fontWeight:800}}>
+            <div style={{display:"flex",width:22,height:22,borderRadius:11,background:"#FF4D4D",marginRight:20}}/>{`LIVE ${m.clock||""}`.trim()}
+            <div style={{display:"flex",color:"#F5F6F2",marginLeft:"auto"}}>{`${m.score?.[0]??0} : ${m.score?.[1]??0}`}</div></div>}
           {out&&<div style={{display:"flex",alignItems:"center",marginTop:32,background:BG,color:ok?"#C6F432":"#FF4D4D",borderRadius:28,padding:"22px 34px",fontSize:52,fontWeight:800}}>
             <div style={{display:"flex",width:26,height:26,borderRadius:13,background:ok?"#C6F432":"#FF4D4D",marginRight:20}}/>{ok?"CALLED IT":"MISSED"}<div style={{display:"flex",color:"#F5F6F2",marginLeft:"auto"}}>{`${m.score?.[0]??"-"} : ${m.score?.[1]??"-"}`}</div></div>}
         </div>
@@ -76,5 +79,5 @@ export async function GET(_:Request,{params}:{params:Promise<{id:string}>}){
           <div style={{display:"flex",fontSize:26,marginTop:6,fontWeight:700}}>verify · tikabro.thenytkng.workers.dev/verify</div>
         </div>
       </div>
-    </div>,{width:1080,height:1920,fonts:ogFonts(),headers:{"Cache-Control":out?"public, max-age=86400":"public, max-age=600"}});
+    </div>,{width:1080,height:1920,fonts:ogFonts(),headers:{"Cache-Control":out?"public, max-age=86400":m.state==="live"?"public, max-age=60":"public, max-age=600"}});
 }
