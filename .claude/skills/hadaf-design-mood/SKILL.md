@@ -12,4 +12,5 @@ metadata:
 - **Motion**: < 1 s, purposeful (enter in order, bars fill, numbers focus, live dot breathes, seal glints). Off under `prefers-reduced-motion` and `html.lite`. Never rewrite React text nodes for count-ups.
 - **RTL**: home team on the right; score text must follow team sides; wrap numbers/percent in `<bdi dir="ltr">`.
 - **Budget**: home JS < 150 KB; no chart libraries — copy patterns (Tremor/shadcn, MIT) into CSS/SVG.
+- **Bold moments** (owner refs, 2026-12-09): calm base, but one bold element per fold is welcome: holo ticket, coloured bento tiles, notch-tab widgets with neon strips. Patterns in `hadaf-premium-ui`; plan in `docs/MASTER_PROMPT_V7_EXPERIENCE.md`.
 - **Check**: Playwright screenshot at 390×844 @2x, look at it, fix, then ship.

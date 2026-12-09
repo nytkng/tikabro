@@ -14,6 +14,9 @@ tier 1  hadaf-ship ............ branch → PR → checks → merge → verify �
         hadaf-growth .......... free, earned traffic: search, IndexNow, open data hubs, embeds, proof cards
         hadaf-money ........... Silver/Gold/Diamond, Chargily (DZD), global merchant of record, what we never sell
         hadaf-security ........ secrets, RLS, webhooks, rate limits, scans, privacy
+        hadaf-premium-ui ...... ticket cards, bento tiles, notch widgets, pitch view (bold moments)
+        hadaf-visual-assets ... licence-first images: no unlicensed faces, kit avatars, credits
+        hadaf-lineups ......... free line-ups/formations (ESPN, Wikidata) → pitch view
           │
 tier 2  hadaf-idea-engine ..... signals → scored ideas → specs in docs/ideas/
         hadaf-autopilot ....... the nightly loop that uses all of the above
