@@ -70,3 +70,20 @@ test("goldProgress: يوافق divisionOf (ذهبي ولا أكثر ⇔ earned)"
   }
   assert.equal(GOLD_MIN_N,10);assert.equal(GOLD_MIN_MEAN,1);
 });
+
+import {duelOf} from "../lib/duel.ts";
+test("duelOf: نفس الماتشات برك، آخر 7 أيام، وأحسن توقيع فات الـ AI", ()=>{
+  const since=new Date("2026-12-02T00:00:00Z");
+  const calls=[
+    {match_id:"1",kickoff:"2026-12-03T18:00:00Z",hit:true,settled:true},
+    {match_id:"2",kickoff:"2026-12-04T18:00:00Z",hit:true,settled:true},
+    {match_id:"3",kickoff:"2026-12-05T18:00:00Z",hit:false,settled:true},
+    {match_id:"4",kickoff:"2026-11-20T18:00:00Z",hit:true,settled:true}, // قديم
+    {match_id:"5",kickoff:"2026-12-06T18:00:00Z",hit:null,settled:false}, // مازال
+    {match_id:"6",kickoff:"2026-12-06T18:00:00Z",hit:true,settled:true}]; // الـ AI ما ختمش
+  const ai=[{match_id:"1",hit:true},{match_id:"2",hit:false,home:"MCA",away:"CRB"},{match_id:"3",hit:true},{match_id:"4",hit:false},{match_id:"5",hit:null}];
+  const d=duelOf(calls,ai,since);
+  assert.equal(d.n,3);assert.equal(d.you,2);assert.equal(d.ai,2);assert.equal(d.verdict,"tie");
+  assert.deepEqual(d.best,{home:"MCA",away:"CRB"});
+  assert.equal(duelOf([],ai,since).verdict,"tie");assert.equal(duelOf([],ai,since).best,null);
+});
