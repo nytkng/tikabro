@@ -103,7 +103,8 @@ Ranked by fit with his audience: about 800k TikTok followers, and daily lives wi
    - Three sentences each morning: your form, your weakest market, and today's strongest sealed value.
    - Computed in SQL or the Worker, cached per user per day.
    - Done at 390 px with a screenshot.
-6. **TipsAudit three-way arena on /ai:** HADAF AI vs a public tipster record (CC BY 4.0, on Hugging Face) vs the HADAF crowd, on the same matches, at closing prices. Show n and Brier.
+   - **Done 2026-12-09:** `components/Brief.tsx` on /me. Sentence 1 (form) for everyone; sentences 2–3 for Gold (earned through the Gold division, `lib/plans.ts`), others see a lock that points to the Gold quest. Value from `lib/valueBoard.ts`, the same board as /value.
+6. **TipsAudit three-way arena on /ai:** (blocked for now: the Hub export ends 2026-10-27, before our sealed record starts; wait for a newer monthly export) HADAF AI vs a public tipster record (CC BY 4.0, on Hugging Face) vs the HADAF crowd, on the same matches, at closing prices. Show n and Brier.
 7. **Live contest mode on `/creator`.**
    - A room code; a 30-second pick window before kick-off; then the sealed board; then a winners card (share image via `next/og`).
    - Done when two phones can play in one room.

@@ -19,3 +19,4 @@ One line per session: date (Algiers) · PR · what shipped · next.
 - 2026-12-09 · #93 · Worker scout workflow (requests today, errors, CPU p99 every 2 h; alarm at 70k) — waits for owner secret CF_API_TOKEN · next: /ai hydration cause
 - 2026-12-09 · #94 · "me vs the AI" weekly share card /api/card/vs/<nick> (idea 004), linked on /me and profiles · next: Monday push for it
 - 2026-12-09 · #96 · DATA_SOURCES.md §4: schochastics (ODC-BY), TipsAudit (CC BY 4.0), StatsBomb (blocked until LICENSE.pdf read), Tremor (patterns only) · next: TipsAudit benchmark on /ai
+- 2026-12-09 · #97 · daily brief on /me (form for all; weakest league + today's strongest sealed value for Gold), /value board shared in lib/valueBoard.ts · next: TipsAudit benchmark when a newer export lands
