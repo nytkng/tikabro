@@ -36,4 +36,4 @@ One line per session: date (Algiers) · PR · what shipped · next.
 - 2026-12-09 · #111 · harvest: Lahman from the 2025 SABR copy on Hugging Face (old GitHub databank link dead) · first run collected 4/5 sources, 147 MB
 - 2026-12-09 · #112 · sql/039 applied by the agent (owner allowed SQL via the Supabase connector); short/ for hadafbro.pages.dev (static redirect); hadaf-core: SQL + names rules
 - 2026-12-09 · #113 · sql/040 fetch ahead: UFC/tennis/golf/F1 4 weeks ahead (was today only → UFC had 3 events), team sports +2/+3 days; applied by the agent
-- 2026-12-09 · #NN · home: all leagues listed (was +15), each collapsed league shows its first match line → basketball no longer looks empty
+- 2026-12-09 · #114 · home: all leagues listed (was +15), each collapsed league shows its first match line → basketball no longer looks empty
