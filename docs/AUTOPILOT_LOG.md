@@ -8,3 +8,4 @@ One line per session: date (Algiers) · PR · what shipped · next.
 - 2026-12-09 · #80 · unit tests in CI; active-players KPI fix · skills backbone + autopilot
 - 2026-12-09 · #83 · line-movement chart now ends at the number shown on the tiles (no more 36% vs 37%) · idea 004 weekly duel card
 - 2026-12-09 · #84 · /ai: AI vs the crowd on disagreements (idea 003, part 1) · next: disagreements on /go
+- 2026-12-09 · plans backbone · money step 1: lib/plans.ts (who can use what, proof always free), sql/037 subscriptions + pay_events, /pricing in ar/fr/en from one source; no payments · idea 005 gold quest

@@ -106,7 +106,7 @@ Ranked by fit with his audience: about 800k TikTok followers, and daily lives wi
    - Done when two phones can play in one room.
 8. **Chargily Pro (test mode first).**
    - Webhook at `/api/pay/chargily`, signature verified.
-   - Table `subscriptions`. A feature flag decides what Pro unlocks.
+   - Table `subscriptions`. A feature flag decides what Pro unlocks. **Done in PR "plans backbone":** `lib/plans.ts` (`can`, `planOf`, `PAYMENTS_LIVE=false`), `sql/037_subscriptions.sql` (owner runs), /pricing built from it.
    - Owner step: create a Chargily account and add the test keys as secrets.
 9. **Storage scout, phase 2:**
    - Rows older than 90 days → parquet → Hugging Face dataset + GitHub Release.
@@ -126,6 +126,7 @@ Ranked by fit with his audience: about 800k TikTok followers, and daily lives wi
 - **Ramadan and AFCON / World Cup modes:** themed contests and schedules for Algerian football moments.
 - **Open leaderboard of models:** let outside developers submit predictions through the API and rank them with the same sealing rules. It becomes a research magnet and brings free improvements.
 - **Teacher mode for his lives:** a `/learn` page that explains, in Darja, how the AI works, with the real numbers. It turns the audience into believers.
+- **Gold quest** (`docs/ideas/005-gold-quest.md`, 15/15): a bar on /me showing how far you are from earning Gold for free (picks this month, mean peer score), plus "n players earned Gold this month" on /pricing.
 
 ## 6. Free infrastructure map (verify the limits before relying on them)
 | Need | Free option | Limit to watch |

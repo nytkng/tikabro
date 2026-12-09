@@ -1,0 +1,56 @@
+// اختبارات الباقات: الدليل يبقى مجاني، والاشتراك يتحسب صح (فترة، إلغاء، مهلة).
+import {test} from "node:test";
+import assert from "node:assert/strict";
+import {can,planOf,featuresOf,earnsGold,ALWAYS_FREE,PAYMENTS_LIVE,PLANS,FEATURES,GRACE_MS,type Sub} from "../lib/plans.ts";
+
+const now=new Date("2026-12-09T12:00:00Z");
+const day=24*3600*1000;
+const at=(ms:number)=>new Date(now.getTime()+ms).toISOString();
+const sub=(o:Partial<Sub>):Sub=>({plan:"gold",status:"active",provider:"chargily",current_period_end:at(10*day),...o});
+
+test("plans: الدليل (التوقعات، السجل، الـ open data) مفتوح للفضية ديما", ()=>{
+  for(const f of ALWAYS_FREE){assert.equal(FEATURES[f],"silver");for(const p of PLANS)assert.ok(can(p,f));}
+});
+
+test("plans: الدفع مسكّر حتى يوافق المالك", ()=>{assert.equal(PAYMENTS_LIVE,false);});
+
+test("plans: الباقة الأعلى تفتح كل ميزات اللي تحتها", ()=>{
+  assert.ok(can("diamond","csv"));assert.ok(can("gold","csv"));assert.ok(!can("silver","csv"));
+  assert.ok(!can("gold","api"));assert.ok(can("diamond","api"));
+  const all=PLANS.flatMap(featuresOf);assert.equal(all.length,Object.keys(FEATURES).length); // كل ميزة في باقة وحدة
+});
+
+test("planOf: بلا اشتراك = فضية، والذهبية المكسوبة تتحسب", ()=>{
+  assert.equal(planOf(null,now),"silver");assert.equal(planOf([],now),"silver");
+  assert.equal(planOf([],now,true),"gold");
+});
+
+test("planOf: اشتراك حي، منتهي، وأعلى واحد يربح", ()=>{
+  assert.equal(planOf([sub({})],now),"gold");
+  assert.equal(planOf([sub({current_period_end:at(-day)})],now),"silver");
+  assert.equal(planOf([sub({}),sub({plan:"diamond"})],now),"diamond");
+  assert.equal(planOf([sub({plan:"diamond",current_period_end:at(-day)})],now,true),"gold");
+});
+
+test("planOf: الإلغاء يخلي الباقة حتى آخر الفترة المخلصة", ()=>{
+  assert.equal(planOf([sub({status:"canceled"})],now),"gold");
+  assert.equal(planOf([sub({status:"canceled",current_period_end:at(-1)})],now),"silver");
+  assert.equal(planOf([sub({status:"canceled",current_period_end:null,provider:"manual"})],now),"silver");
+});
+
+test("planOf: past_due عندو مهلة 3 أيام برك", ()=>{
+  assert.equal(planOf([sub({status:"past_due",current_period_end:at(-GRACE_MS+day)})],now),"gold");
+  assert.equal(planOf([sub({status:"past_due",current_period_end:at(-GRACE_MS-1)})],now),"silver");
+});
+
+test("planOf: بلا تاريخ نهاية يخدم غير للـ manual، وتاريخ خاطئ = لا", ()=>{
+  assert.equal(planOf([sub({provider:"manual",current_period_end:null})],now),"gold");
+  assert.equal(planOf([sub({provider:"chargily",current_period_end:null})],now),"silver");
+  assert.equal(planOf([sub({current_period_end:"not-a-date"})],now),"silver");
+  assert.equal(planOf([{...sub({}),plan:"platinum" as "gold"}],now),"silver"); // باقة مجهولة ما تتحسبش
+});
+
+test("earnsGold: قسم ذهبي ولا أكثر", ()=>{
+  assert.equal(earnsGold(null),false);assert.equal(earnsGold("silver"),false);assert.equal(earnsGold("bronze"),false);
+  assert.equal(earnsGold("gold"),true);assert.equal(earnsGold("platinum"),true);assert.equal(earnsGold("diamond"),true);
+});
