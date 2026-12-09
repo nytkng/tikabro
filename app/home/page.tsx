@@ -34,7 +34,8 @@ export default async function Home({searchParams}:{searchParams:Promise<{s?:stri
   const today=algDate(0);const date=sp.d&&isDate(sp.d)?sp.d:today;
   const since=new Date(Date.now()-7*864e5).toISOString();
   const [fast,vs,leaders]=await Promise.all([memo(`day:${date}:${cur}`,45e3,()=>dayFast(date,cur)).catch(()=>null),date===today?weekVersus().catch(()=>null):Promise.resolve(null),
-    db<Lead[]>("rpc/leaderboard",{method:"POST",body:JSON.stringify({p_since:since,p_min:1,p_days:1,p_age:"0 seconds"})}).catch(()=>null)]);
+    // الترتيب ما يتبدلش كل ثانية: ذاكرة دقيقة في نفس الـ isolate بلاصة طلب في كل زيارة (وقت معالج أقل)
+    memo(`lead:${since}`,60e3,()=>db<Lead[]>("rpc/leaderboard",{method:"POST",body:JSON.stringify({p_since:since,p_min:1,p_days:1,p_age:"0 seconds"})}).then(v=>v??Promise.reject(new Error("lead")))).catch(()=>null)]);
   const all=fast?[]:await getDay(date);
   const sample=all.some(m=>m.sample);
   const inSport=fast?fast.list:all.filter(m=>m.sport===cur||m.sample);

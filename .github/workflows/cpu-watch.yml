@@ -1,0 +1,28 @@
+# حارس Error 1102 (الـ Worker فات حد المعالج المجاني 10ms): كل ساعتين يضرب الصفحات الثقيلة 5 مرات لكل وحدة،
+# ويطبع الوقت، ويطيح (أحمر) إذا شاف 1102 ولا 5xx. تقرير الـ autopilot يقرا النتيجة ويصلّح الصفحة اللي طاحت.
+# ~40 طلب كل ساعتين = ~500/نهار من 100,000 المجانية.
+name: cpu-watch
+on:
+  schedule: [{cron: "23 */2 * * *"}]
+  workflow_dispatch:
+permissions: {contents: read}
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Hit heavy pages
+        run: |
+          set -u
+          B=https://tikabro.thenytkng.workers.dev
+          K=sb_publishable_Xw5FDIZ_M4iWlNu6yYbW4w_BNq_zD_0
+          M=$(curl -s -X POST -H "apikey: $K" -H "Content-Type: application/json" -d '{}' https://tyhlxkcyyysyabkyyxtb.supabase.co/rest/v1/rpc/hadaf_today | python3 -c "import json,sys,urllib.parse as u;d=json.load(sys.stdin);m=d[0] if d else None;print('/match/'+u.quote(m['s']+'-'+(m.get('sl') or 'all')+':'+m['e'],safe='') if m else '')")
+          fail=0
+          for p in /home /ai /value /leaders /insights /rankings $M; do
+            for i in 1 2 3 4 5; do
+              r=$(curl -s -o b.html -w '%{http_code} %{time_total}' "$B$p")
+              code=${r%% *}
+              if [ "$code" != "200" ] || grep -q "Error 1102\|exceeded resource limits" b.html; then echo "FAIL $p #$i -> $r"; fail=1; else echo "ok $p #$i $r"; fi
+            done
+          done
+          exit $fail

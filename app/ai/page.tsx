@@ -61,18 +61,26 @@ export default async function AI({searchParams}:{searchParams:Promise<{all?:stri
     const rows=(await db<R[]>("predictions?settled_at=not.is.null&void=eq.false&outcome=not.is.null&select=match_id,league,model_version,home,away,outcome,hit,p_home,p_draw,p_away,crowd_home,crowd_draw,crowd_away,crowd_n&order=settled_at.desc&limit=5000"))||[];
     const l=local(rows);summary=summary||l.summary;bins=bins||l.bins;worst=worst||l.worst;
   }
+  // الخريطة اليومية + RPS + الاختيار الآمن: تتحسب في Postgres (sql/047 ai_rr) بلاصة 8,000 سطر في الـ Worker (كانت تسبب Error 1102).
+  // المسار القديم يبقى احتياط برك إذا الدالة مازالت ما تطبقتش.
+  type RR={days:Day[];rps:number|null;rn:number;sg:{all:{n:number;s:number;d:number};low:{n:number;s:number;d:number}}};
+  let agg2=await keep("ai-rr2",()=>db<RR>("rpc/ai_rr",{method:"POST",body:"{}"}));
+  if(!agg2){
   const since=new Date(Date.now()-92*864e5).toISOString();
-  const rr=(await memo(`ai-rr`,30*60e3,()=>dbAll<{settled_at:string;hit:boolean|null;outcome:string;p_home:number;p_draw:number|null;p_away:number}>(`predictions?settled_at=gte.${encodeURIComponent(since)}&void=eq.false&outcome=not.is.null&select=settled_at,hit,outcome,p_home,p_draw,p_away&order=match_id.asc`,8000)))||[];
-  const dm=new Map<string,Day>();let rs=0,rn=0;
-  for(const r of rr){const k=r.settled_at.slice(0,10);const x=dm.get(k)||{d:k,n:0,h:0};x.n++;if(r.hit)x.h++;dm.set(k,x);
-    if(r.p_draw!=null){const ph=sc(r.p_home)!,pd=sc(r.p_draw)!;const oh=r.outcome==="home"?1:0,od=r.outcome==="draw"?1:0;rs+=((ph-oh)**2+(ph+pd-oh-od)**2)/2;rn++}}
-  const rps=rn?rs/rn:null;
-  // الاختيار الآمن (فرصة مزدوجة) مقابل الاختيار المباشر، على نفس الماتشات (3 نتائج ممكنة)، آخر 92 يوم
-  const sg={all:{n:0,s:0,d:0},low:{n:0,s:0,d:0}};
-  for(const r of rr){if(r.p_draw==null)continue;const ph=sc(r.p_home)!,pd=sc(r.p_draw)!,pa=sc(r.p_away)!;
-    const straight=ph>=pd&&ph>=pa?"home":pa>=pd?"away":"draw";const dcHome=ph+pd>=pa+pd;
-    const sHit=r.outcome===straight,dHit=r.outcome==="draw"||r.outcome===(dcHome?"home":"away");
-    for(const g of [sg.all,...(Math.max(ph,pd,pa)<0.55?[sg.low]:[])]){g.n++;if(sHit)g.s++;if(dHit)g.d++}}
+    const rr=(await memo(`ai-rr`,30*60e3,()=>dbAll<{settled_at:string;hit:boolean|null;outcome:string;p_home:number;p_draw:number|null;p_away:number}>(`predictions?settled_at=gte.${encodeURIComponent(since)}&void=eq.false&outcome=not.is.null&select=settled_at,hit,outcome,p_home,p_draw,p_away&order=match_id.asc`,8000)))||[];
+    const dm=new Map<string,Day>();let rs=0,rn=0;
+    for(const r of rr){const k=r.settled_at.slice(0,10);const x=dm.get(k)||{d:k,n:0,h:0};x.n++;if(r.hit)x.h++;dm.set(k,x);
+      if(r.p_draw!=null){const ph=sc(r.p_home)!,pd=sc(r.p_draw)!;const oh=r.outcome==="home"?1:0,od=r.outcome==="draw"?1:0;rs+=((ph-oh)**2+(ph+pd-oh-od)**2)/2;rn++}}
+    const rps=rn?rs/rn:null;
+    // الاختيار الآمن (فرصة مزدوجة) مقابل الاختيار المباشر، على نفس الماتشات (3 نتائج ممكنة)، آخر 92 يوم
+    const sg={all:{n:0,s:0,d:0},low:{n:0,s:0,d:0}};
+    for(const r of rr){if(r.p_draw==null)continue;const ph=sc(r.p_home)!,pd=sc(r.p_draw)!,pa=sc(r.p_away)!;
+      const straight=ph>=pd&&ph>=pa?"home":pa>=pd?"away":"draw";const dcHome=ph+pd>=pa+pd;
+      const sHit=r.outcome===straight,dHit=r.outcome==="draw"||r.outcome===(dcHome?"home":"away");
+      for(const g of [sg.all,...(Math.max(ph,pd,pa)<0.55?[sg.low]:[])]){g.n++;if(sHit)g.s++;if(dHit)g.d++}}
+    agg2={days:[...dm.values()],rps,rn,sg};
+  }
+  const dm=new Map<string,Day>(agg2.days.map(x=>[x.d,x]));const rps=agg2.rps,rn=agg2.rn;const sg=agg2.sg;
   const vers=summary.filter(s=>s.grp==="version"),lgs=summary.filter(s=>s.grp==="league");
   const lgTop=showAll?lgs:[...lgs].sort((a,b)=>b.n-a.n).slice(0,TOP_LEAGUES),lgMore=lgs.length-lgTop.length;
   const n=vers.reduce((a,s)=>a+s.n,0),hits=vers.reduce((a,s)=>a+s.hits,0);
