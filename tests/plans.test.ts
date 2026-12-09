@@ -54,3 +54,19 @@ test("earnsGold: قسم ذهبي ولا أكثر", ()=>{
   assert.equal(earnsGold(null),false);assert.equal(earnsGold("silver"),false);assert.equal(earnsGold("bronze"),false);
   assert.equal(earnsGold("gold"),true);assert.equal(earnsGold("platinum"),true);assert.equal(earnsGold("diamond"),true);
 });
+
+import {goldProgress,GOLD_MIN_N,GOLD_MIN_MEAN} from "../lib/plans.ts";
+import {divisionOf} from "../lib/badges.ts";
+test("goldProgress: بلا توقعات، ناقص كلش", ()=>{
+  const g=goldProgress([]);assert.equal(g.needN,10);assert.equal(g.mean,null);assert.equal(g.needMean,1);assert.equal(g.earned,false);
+});
+test("goldProgress: 6 توقعات متوسط 0.4 → باقي 4 و 0.6", ()=>{
+  const g=goldProgress([0.4,0.4,0.4,0.4,0.4,0.4]);assert.equal(g.needN,4);assert.ok(Math.abs(g.needMean-0.6)<1e-9);assert.equal(g.earned,false);
+});
+test("goldProgress: يوافق divisionOf (ذهبي ولا أكثر ⇔ earned)", ()=>{
+  for(const vals of [[1,1,1,1,1,1,1,1,1,1],[0.99,1,1,1,1,1,1,1,1,1],[9,9,9,9,9,9,9,9,9],[9,9,9,9,9,9,9,9,9,9],[-5,3,3,3,3,3,3,3,3,3],Array(12).fill(-1)]){
+    const d=divisionOf(vals),e=goldProgress(vals).earned;
+    assert.equal(e,d==="gold"||d==="platinum"||d==="diamond",JSON.stringify(vals));
+  }
+  assert.equal(GOLD_MIN_N,10);assert.equal(GOLD_MIN_MEAN,1);
+});
