@@ -1,0 +1,33 @@
+# ماكينة الظهور 3: قناة Telegram الرسمية @hadafbro (قناتنا حنا، ماشي spam في بلايص الناس).
+# الصباح 08:13 بتوقيت الجزائر: توقعات اليوم. الليل 23:43: حصيلة الـ AI الصادقة (المختوم برك).
+# الـ token في GitHub Secrets (TELEGRAM_BOT_TOKEN) وما يتطبعش أبدا.
+name: telegram
+on:
+  schedule:
+    - {cron: "13 7 * * *"}
+    - {cron: "43 22 * * *"}
+  workflow_dispatch:
+    inputs:
+      mode: {description: "morning or evening", required: true, default: "morning"}
+      dry: {description: "true = print only, don't post", required: false, default: "false"}
+permissions: {contents: read}
+concurrency: {group: telegram, cancel-in-progress: false}
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Post
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TG_CHAT: "@hadafbro"
+          MODE_IN: ${{ inputs.mode }}
+          DRY_IN: ${{ inputs.dry }}
+          SCHED: ${{ github.event.schedule }}
+        run: |
+          set -euo pipefail
+          M="${MODE_IN:-}"
+          if [ -z "$M" ]; then if [ "$SCHED" = "13 7 * * *" ]; then M=morning; else M=evening; fi; fi
+          case "$M" in morning|evening) ;; *) echo "bad mode"; exit 1;; esac
+          if [ "${DRY_IN:-false}" = "true" ]; then node scripts/telegram_post.mjs "$M" --dry; else node scripts/telegram_post.mjs "$M"; fi
