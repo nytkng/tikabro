@@ -16,7 +16,7 @@ export default function BottomNav({items}:{items:{key:string;href:string;label:s
   const [hide,setHide]=useState(false);
   useEffect(()=>{let y=window.scrollY;const on=()=>{const n=window.scrollY,end=n+window.innerHeight>=document.documentElement.scrollHeight-8;
     setHide(!end&&n>y+4&&n>120);if(n<y-4||end)setHide(false);y=n};window.addEventListener("scroll",on,{passive:true});return()=>window.removeEventListener("scroll",on)},[]);
-  const active=(h:string)=>h==="/"?path==="/"||path.startsWith("/match"):path.startsWith(h);
+  const active=(h:string)=>h==="/home"?path==="/"||path.startsWith("/home")||path.startsWith("/match"):path.startsWith(h);
   return <nav aria-label="nav" data-hide={hide} className="bnav md:hidden fixed bottom-4 inset-x-0 z-40 mx-auto w-max max-w-[calc(100%-24px)] flex gap-1.5 p-1.5 rounded-full">
     {items.map(it=>{const on=active(it.href);return(
       <a key={it.key} href={it.href} aria-current={on?"page":undefined} aria-label={it.label}
