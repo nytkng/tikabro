@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; connect-src https://tyhlxkcyyysyabkyyxtb.supabase.co; img-src 'self' data:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Free AI predictions widget for your site · HADAF</title>
+<meta name="description" content="Add today's AI football and sports predictions to your blog or site in two lines. Free, no account, sealed before kick-off. Arabic, French, English. No betting.">
+<link rel="canonical" href="https://tikabro.thenytkng.workers.dev/widget/">
+<link rel="icon" href="/icons/icon-192.png">
+<meta name="theme-color" content="#0B0C09">
+<style>
+/* صفحة الـ widget للمدونات: ملف ثابت، المعاينة تستعمل نفس /w.js */
+:root{--bg:#0B0C09;--s1:#151618;--ink:#F5F6F2;--mute:#A3A6A0;--lime:#C6F432;--edge:rgba(255,255,255,.1)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+.w{max-width:760px;margin:0 auto;padding:20px 16px 60px}a{color:var(--lime)}
+h1{font-size:26px;line-height:1.25;margin:8px 0}p.s{color:var(--mute);margin:0 0 18px}
+.g{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}label{font-size:13px;color:var(--mute);display:block}
+select,input{width:100%;height:40px;border-radius:10px;border:1px solid var(--edge);background:var(--s1);color:var(--ink);padding:0 10px;font:inherit}
+textarea{width:100%;height:130px;border-radius:12px;border:1px solid var(--edge);background:var(--s1);color:#E5F99A;padding:10px;font:12px/1.5 ui-monospace,monospace;direction:ltr}
+button{height:44px;border:0;border-radius:12px;background:var(--lime);color:#0B0C09;font:700 15px system-ui;padding:0 18px;margin-top:8px;cursor:pointer}
+h2{font-size:18px;margin:24px 0 8px}#pv{min-height:120px}ul{color:var(--mute);padding-inline-start:20px}
+</style>
+</head>
+<body><div class="w">
+<p><a href="/">← HADAF · هدف</a></p>
+<h1>Free AI predictions widget for your site</h1>
+<p class="s">Today's matches with AI probabilities sealed before kick-off. Two lines of code, no account, no cost, no ads. Arabic, French or English. <b>No betting</b>: predictions only.</p>
+<div class="g">
+ <div><label for="lang">Language</label><select id="lang"><option value="ar">العربية</option><option value="fr">Français</option><option value="en" selected>English</option></select></div>
+ <div><label for="sport">Sport</label><select id="sport"><option value="">All sports</option><option value="soccer" selected>Football (soccer)</option><option value="basketball">Basketball</option><option value="hockey">Hockey</option><option value="football">American football</option></select></div>
+ <div><label for="league">League (optional)</label><select id="league"><option value="">All leagues</option><option value="uefa.champions">Champions League</option><option value="eng.1">Premier League</option><option value="esp.1">LaLiga</option><option value="ita.1">Serie A</option><option value="ger.1">Bundesliga</option><option value="fra.1">Ligue 1</option><option value="alg.1">Ligue 1 Algérie</option><option value="caf.champions">CAF Champions League</option><option value="nba">NBA</option></select></div>
+ <div><label for="team">Team (optional)</label><input id="team" maxlength="40" placeholder="Real Madrid"></div>
+ <div><label for="n">Matches</label><select id="n"><option>3</option><option selected>5</option><option>8</option><option>10</option></select></div>
+ <div><label for="theme">Theme</label><select id="theme"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select></div>
+</div>
+<h2>Preview</h2><div id="pv"></div>
+<h2>Your code</h2><textarea id="code" readonly></textarea><button id="copy" type="button">Copy code</button>
+<h2>Why it's safe to embed</h2>
+<ul><li>One static script, about 6 KB. No cookies, no tracking, no ads.</li><li>Runs in a Shadow DOM, so it can't break your page styles.</li><li>Every prediction is sealed before kick-off and published as open data (CC BY 4.0). Keep the HADAF link: that is the attribution.</li><li>No odds, no betting links, ever.</li></ul>
+<p class="s">Also on Telegram: <a href="https://t.me/hadafbro">t.me/hadafbro</a> · AI agents: <a href="https://github.com/nytkng/tikabro/tree/main/mcp">MCP server</a></p>
+</div>
+<script src="/s/widget-gen.js"></script>
+<script src="/w.js"></script>
+</body></html>
