@@ -38,3 +38,4 @@ One line per session: date (Algiers) · PR · what shipped · next.
 - 2026-12-09 · #113 · sql/040 fetch ahead: UFC/tennis/golf/F1 4 weeks ahead (was today only → UFC had 3 events), team sports +2/+3 days; applied by the agent
 - 2026-12-09 · #114 · home: all leagues listed (was +15), each collapsed league shows its first match line → basketball no longer looks empty
 - 2026-12-09 · #115 · sql/041 lockdown: anon/authenticated can no longer run SECURITY DEFINER RPCs (hadaf_fetch, backfill…) with the public key; fixed search_path on all functions; only hadaf_today + hadaf_wishes stay public
+- 2026-12-09 · #NN · reach: MCP server mcp/hadaf-mcp.mjs (0 deps, reads rpc/hadaf_today, no Worker cost), public Agent Skill /agent/SKILL.md, skill hadaf-reach, MASTER_PROMPT_V8_REACH, idea 008 /stage, SCOUT log
