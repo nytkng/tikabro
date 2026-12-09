@@ -1,4 +1,4 @@
-// ماكينة الظهور 3: الحسابات الرسمية تنشر وحدها: قناة Telegram @hadafbro و Bluesky @hadafbro.bsky.social.
+// ماكينة الظهور 3: الحسابات الرسمية تنشر وحدها: قناة Telegram @hadafbro و Bluesky @hadafbro.bsky.social و Mastodon @hadafbro@mastodon.social.
 // الصباح: أهم توقعات اليوم (مختوم 🔒 ولا أولي ⏳، بالصدق). الليل: حصيلة الـ AI الحقيقية تاع اليوم (المختوم برك).
 // المصدر: rpc/hadaf_seo (عمومي). الروابط تروح لصفحات الماتشات الثابتة (0 طلبات Worker).
 // للتوقع فقط، بلا مراهنة (قانون 18-05): لا كوطات، لا روابط رهان.
@@ -52,23 +52,23 @@ export function evening(rows,now=Date.now(),n=8){
 // ── Bluesky: 300 حرف (grapheme) في المنشور، الرابط في كارطة تحت (external embed) ──
 const G=s=>{try{return [...new Intl.Segmenter().segment(s)].length}catch(e){return [...s].length}};
 function fit(head,lines,tail,max=295){const out=[head];for(const l of lines){const t=[...out,l,tail].join("\n");if(G(t)>max)break;out.push(l)}return [...out,tail].join("\n")}
-export function bskyMorning(rows,now=Date.now()){
+export function bskyMorning(rows,now=Date.now(),max=295){
   const today=dayDZ(now);
   const ms=rows.filter(m=>m&&m.st==="pre"&&dayDZ(m.k)===today&&Date.parse(m.k)>now)
     .map(m=>({...m,sealed:!!m.p,pp:m.p||prelim(m)})).filter(m=>m.pp)
-    .sort((a,b)=>rank(a)-rank(b)||a.k.localeCompare(b.k)).slice(0,6);
+    .sort((a,b)=>rank(a)-rank(b)||a.k.localeCompare(b.k)).slice(0,10);
   if(!ms.length)return null;
   const lines=ms.map(m=>{const i=am(m.pp,!!THREE[m.s]);return `${ICON[m.s]||"🎯"} ${m.h} × ${m.a} · ${hm(m.k)} → ${side(m,i)} ${pc(m.pp[i])}% ${m.sealed?"🔒":"⏳"}`});
-  return {text:fit(`🌅 توقعات الـ AI اليوم · ${dateAr(now)}`,lines,"🔒 مختوم · ⏳ أولي · بلا مراهنة"),
+  return {text:fit(`🌅 توقعات الـ AI اليوم · ${dateAr(now)}`,lines,"🔒 مختوم · ⏳ أولي · بلا مراهنة",max),
     card:{uri:`${SITE}/ar/m/`,title:"توقعات الماتشات بالذكاء الاصطناعي · هدف",description:"كل توقع يتختم قبل البداية وما يتبدلش. السجل مفتوح. بلا مراهنة."}};
 }
-export function bskyEvening(rows,now=Date.now()){
+export function bskyEvening(rows,now=Date.now(),max=295){
   const today=dayDZ(now),done=rows.filter(m=>m&&m.p&&m.o&&dayDZ(m.k)===today);
   if(!done.length)return null;
   const hit=m=>m.hit===true||(m.hit==null&&m.o===["home","draw","away"][am(m.p,!!THREE[m.s])]);
   const w=done.filter(hit).length,N=done.length;
-  const lines=[...done].sort((a,b)=>rank(a)-rank(b)||a.k.localeCompare(b.k)).slice(0,6).map(m=>`${hit(m)?"✅":"❌"} ${m.h} ${m.sh??"–"}-${m.sa??"–"} ${m.a}`);
-  return {text:fit(`🌙 حصيلة الـ AI اليوم: صاب ${w} من ${N} توقع مختوم (${Math.round(w*100/N)}%)`,lines,"كل توقع تختم قبل البداية · بلا مراهنة"),
+  const lines=[...done].sort((a,b)=>rank(a)-rank(b)||a.k.localeCompare(b.k)).slice(0,10).map(m=>`${hit(m)?"✅":"❌"} ${m.h} ${m.sh??"–"}-${m.sa??"–"} ${m.a}`);
+  return {text:fit(`🌙 حصيلة الـ AI اليوم: صاب ${w} من ${N} توقع مختوم (${Math.round(w*100/N)}%)`,lines,"كل توقع تختم قبل البداية · بلا مراهنة",max),
     card:{uri:`${SITE}/ai`,title:"سجل الذكاء الاصطناعي · هدف",description:"كل التوقعات المختومة ونتائجها، مفتوحة للتحقق."}};
 }
 async function postBluesky(p){
@@ -85,6 +85,21 @@ async function postBluesky(p){
   console.log("bluesky posted",rj.uri);
 }
 
+// ── Mastodon: 500 حرف؛ الرابط يتحسب 23 حرف. الـ hashtags هوما طريقة الاكتشاف تما ──
+const TAGS="#football #soccer #AI #predictions";
+export function masto(mode,rows,now=Date.now()){
+  const b=mode==="morning"?bskyMorning(rows,now,500-23-TAGS.length-4):bskyEvening(rows,now,500-23-TAGS.length-4);
+  return b?b.text+"\n"+b.card.uri+"\n"+TAGS:null;
+}
+async function postMastodon(text,key){
+  const tok=process.env.MASTODON_TOKEN,host=process.env.MASTODON_HOST||"https://mastodon.social";
+  if(!tok){console.log("mastodon: no token, skipped");return}
+  const r=await fetch(host+"/api/v1/statuses",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+tok,"Idempotency-Key":key},
+    body:JSON.stringify({status:text,visibility:"public",language:"ar"}),signal:AbortSignal.timeout(20000)});
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error("mastodon: "+(j.error||r.status));
+  console.log("mastodon posted",j.url);
+}
+
 async function main(){
   const mode=process.argv[2],dry=process.argv.includes("--dry");
   if(mode!=="morning"&&mode!=="evening")throw new Error("usage: morning|evening [--dry]");
@@ -93,12 +108,15 @@ async function main(){
   const rows=await r.json();
   const text=mode==="morning"?morning(rows):evening(rows);
   const bp=mode==="morning"?bskyMorning(rows):bskyEvening(rows);
-  if(dry){console.log(text||"(telegram: nothing)");console.log("---- bluesky ----");console.log(bp?bp.text+"\n["+bp.card.uri+"]":"(nothing)");return}
+  const mp=masto(mode,rows);
+  if(dry){console.log(text||"(telegram: nothing)");console.log("---- bluesky ----");console.log(bp?bp.text+"\n["+bp.card.uri+"]":"(nothing)");console.log("---- mastodon ----");console.log(mp||"(nothing)");return}
   let failed=0;const only=process.env.ONLY||"all";
   if(only!=="all"&&only!=="telegram")console.log("telegram: skipped (ONLY="+only+")");
   else if(text){try{await postTelegram(text)}catch(e){failed++;console.error(e.message)}}else console.log("telegram: nothing to post");
   if(only!=="all"&&only!=="bluesky")console.log("bluesky: skipped (ONLY="+only+")");
   else if(bp){try{await postBluesky(bp)}catch(e){failed++;console.error(e.message)}}else console.log("bluesky: nothing to post");
+  if(only!=="all"&&only!=="mastodon")console.log("mastodon: skipped (ONLY="+only+")");
+  else if(mp){try{await postMastodon(mp,"hadaf-"+mode+"-"+dayDZ(Date.now()))}catch(e){failed++;console.error(e.message)}}else console.log("mastodon: nothing to post");
   if(failed)process.exit(1);
 }
 async function postTelegram(text){

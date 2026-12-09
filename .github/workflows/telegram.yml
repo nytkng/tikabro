@@ -1,4 +1,4 @@
-# ماكينة الظهور 3: الحسابات الرسمية تنشر وحدها: Telegram @hadafbro و Bluesky @hadafbro.bsky.social (حساباتنا حنا، مكتوب عليها Automated، ماشي spam في بلايص الناس).
+# ماكينة الظهور 3: الحسابات الرسمية تنشر وحدها: Telegram @hadafbro و Bluesky @hadafbro.bsky.social و Mastodon @hadafbro@mastodon.social (حساباتنا حنا، مكتوب عليها Automated، ماشي spam في بلايص الناس).
 # الصباح 08:13 بتوقيت الجزائر: توقعات اليوم. الليل 23:43: حصيلة الـ AI الصادقة (المختوم برك).
 # الـ token في GitHub Secrets (TELEGRAM_BOT_TOKEN) وما يتطبعش أبدا.
 name: telegram
@@ -10,7 +10,7 @@ on:
     inputs:
       mode: {description: "morning or evening", required: true, default: "morning"}
       dry: {description: "true = print only, don't post", required: false, default: "false"}
-      only: {description: "all, telegram or bluesky", required: false, default: "all"}
+      only: {description: "all, telegram, bluesky or mastodon", required: false, default: "all"}
 permissions: {contents: read}
 concurrency: {group: telegram, cancel-in-progress: false}
 jobs:
@@ -25,6 +25,8 @@ jobs:
           TG_CHAT: "@hadafbro"
           BLUESKY_APP_PASSWORD: ${{ secrets.BLUESKY_APP_PASSWORD }}
           BSKY_HANDLE: "hadafbro.bsky.social"
+          MASTODON_TOKEN: ${{ secrets.MASTODON_TOKEN }}
+          MASTODON_HOST: "https://mastodon.social"
           ONLY: ${{ inputs.only || 'all' }}
           MODE_IN: ${{ inputs.mode }}
           DRY_IN: ${{ inputs.dry }}
