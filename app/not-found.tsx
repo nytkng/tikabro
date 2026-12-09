@@ -8,7 +8,7 @@ export default async function NotFound(){
       <b dir="ltr" className="font-display text-[88px] leading-none text-[#C6F432]">404</b>
       <h1 className="text-2xl font-bold text-white">{x[0]}</h1>
       <p className="text-mute">{x[1]}</p>
-      <a href="/" className="cta mt-2 px-6 h-12 inline-flex items-center rounded-full font-bold">{x[2]}</a>
+      <a href="/home" className="cta mt-2 px-6 h-12 inline-flex items-center rounded-full font-bold">{x[2]}</a>
     </div>
   </div>;
 }

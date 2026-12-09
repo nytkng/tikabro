@@ -1,0 +1,96 @@
+// الصفحة الثابتة "/": ماتشات اليوم من rpc/hadaf_today (Supabase، المفتاح publishable مصمّم يكون عمومي؛ الدالة تقرا معلومات عمومية برك).
+// ما تمسّ الـ Worker أبدا: لا طلب، لا وقت معالج. التحديث: كل دقيقة كي يكون مباشر، وإلا كل 5 دقايق، وتحبس كي تكون الصفحة مخبية ولا منسية.
+(function(){
+"use strict";
+var SUPA="https://tyhlxkcyyysyabkyyxtb.supabase.co",KEY="sb_publishable_Xw5FDIZ_M4iWlNu6yYbW4w_BNq_zD_0";
+var TX={
+ ar:{brand:"هدف",h1:"ماتشات اليوم والتوقعات المختومة",sub:"توقعات الـ AI تتختم قبل البداية وما تتبدلش. النتائج تتجدد وحدها.",
+  trust:"كل توقع مختوم ومسجّل في سلسلة مشفّرة.",verify:"تحقّق بنفسك",login:"دخول",more:"كل الماتشات والأيام الأخرى ←",cta:"ختم توقعك وتحدّى الـ AI ←",
+  legal:"للتوقع فقط، بلا مراهنة. ماشي نصيحة مالية.",fl:"الشروط",fd:"البيانات المفتوحة",fv:"التحقق",upd:"آخر تحديث",
+  nav:[["كل الماتشات","/home"],["سجل الـ AI","/ai"],["قيم اليوم","/value"],["الترتيب","/leaders"],["القسيمة الذكية","/slip"],["للبث","/creator"]],
+  all:"الكل",live:"مباشر",sealed:"مختوم",post:"كمل",soon:"يتختم قبل البداية",end:"النهاية",draw:"تعادل",
+  aiSealed:"الـ AI ختم",prelim:"التوقع الأولي",changes:"(يتبدل حتى الختم)",
+  in:function(h,m){return h?"بعد "+h+"س "+m+"د":"بعد "+m+" دقيقة"},
+  empty:"ماكانش ماتشات هنا دركا. جرّب رياضة أخرى ولا شوف",emptyA:"كل الماتشات",err:"ما قدرناش نجيبو الماتشات دركا.",errA:"دخل للنسخة الكاملة",
+  sp:{soccer:"⚽ كرة القدم",basketball:"🏀 السلة",hockey:"🏒 الهوكي",football:"🏈 الأمريكية",baseball:"⚾ البيسبول",handball:"🤾 اليد",volleyball:"🏐 الطائرة",rugby:"🏉 الرغبي",lacrosse:"🥍 اللاكروس"}},
+ fr:{brand:"HADAF",h1:"Matchs du jour et pronos scellés",sub:"Les pronos de l'IA sont scellés avant le coup d'envoi et ne changent plus. Les scores se mettent à jour seuls.",
+  trust:"Chaque prono est scellé et inscrit dans une chaîne chiffrée.",verify:"Vérifie toi-même",login:"Connexion",more:"Tous les matchs et les autres jours →",cta:"Scelle ton prono et défie l'IA →",
+  legal:"Pronostics uniquement, sans paris. Pas un conseil financier.",fl:"Conditions",fd:"Données ouvertes",fv:"Vérification",upd:"Mis à jour",
+  nav:[["Tous les matchs","/home"],["Bilan de l'IA","/ai"],["Values","/value"],["Classement","/leaders"],["Ticket intelligent","/slip"],["Streamers","/creator"]],
+  all:"Tout",live:"En direct",sealed:"Scellé",post:"Terminé",soon:"Scellé avant le match",end:"Fin",draw:"Nul",
+  aiSealed:"L'IA a scellé",prelim:"Prono provisoire",changes:"(peut changer jusqu'au scellé)",
+  in:function(h,m){return h?"dans "+h+" h "+m+" min":"dans "+m+" min"},
+  empty:"Aucun match ici pour l'instant. Essaie un autre sport ou vois",emptyA:"tous les matchs",err:"Impossible de charger les matchs pour l'instant.",errA:"Ouvrir la version complète",
+  sp:{soccer:"⚽ Football",basketball:"🏀 Basket",hockey:"🏒 Hockey",football:"🏈 Foot US",baseball:"⚾ Baseball",handball:"🤾 Handball",volleyball:"🏐 Volley",rugby:"🏉 Rugby",lacrosse:"🥍 Lacrosse"}},
+ en:{brand:"HADAF",h1:"Today's matches and sealed forecasts",sub:"AI forecasts are sealed before kick-off and never change. Scores update by themselves.",
+  trust:"Every forecast is sealed and written to a hash chain.",verify:"Verify it yourself",login:"Sign in",more:"All matches and other days →",cta:"Seal your pick and take on the AI →",
+  legal:"Forecasts only, no betting. Not financial advice.",fl:"Terms",fd:"Open data",fv:"Verify",upd:"Updated",
+  nav:[["All matches","/home"],["AI track record","/ai"],["Value","/value"],["Leaderboard","/leaders"],["Smart slip","/slip"],["Streamers","/creator"]],
+  all:"All",live:"Live",sealed:"Sealed",post:"Final",soon:"Sealed before kick-off",end:"Full time",draw:"Draw",
+  aiSealed:"AI sealed",prelim:"Early forecast",changes:"(may change until sealed)",
+  in:function(h,m){return h?"in "+h+"h "+m+"m":"in "+m+" min"},
+  empty:"No matches here right now. Try another sport or see",emptyA:"all matches",err:"Couldn't load the matches right now.",errA:"Open the full version",
+  sp:{soccer:"⚽ Football",basketball:"🏀 Basketball",hockey:"🏒 Hockey",football:"🏈 American football",baseball:"⚾ Baseball",handball:"🤾 Handball",volleyball:"🏐 Volleyball",rugby:"🏉 Rugby",lacrosse:"🥍 Lacrosse"}}};
+var LOC={ar:"ar-DZ",fr:"fr-FR",en:"en-GB"};
+var THREE={soccer:1,rugby:1,"rugby-league":1};
+// روابط الموقع تستعمل "football" لكرة القدم و "american" للأمريكية
+var FROM_SITE={football:"soccer",american:"football"};
+function $(s){return document.querySelector(s)}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function cookie(n){var m=new RegExp("(?:^|;\\s*)"+n+"=([^;]+)").exec(document.cookie);return m?decodeURIComponent(m[1]):null}
+function pickLang(){var c=cookie("hadaf_lang");if(c==="ar"||c==="fr"||c==="en")return c;var n=(navigator.language||"").slice(0,2).toLowerCase();return n==="fr"?"fr":n==="en"?"en":"ar"}
+var L=pickLang(),T=TX[L];
+var q=new URLSearchParams(location.search),s0=q.get("s")||"";
+var sport=FROM_SITE[s0]||s0,only="",data=[],loaded=false;
+function img(u){return u&&/^https:\/\//.test(u)?'<img src="'+esc(u)+'" alt="" loading="lazy" referrerpolicy="no-referrer">':""}
+function rec(s){if(!s||!/^\d+(-\d+){1,2}$/.test(s))return null;var a=s.split("-").map(Number);return a.length===3?{w:a[0],d:a[1],l:a[2]}:{w:a[0],d:0,l:a[1]}}
+function str(r){return (r.w+0.4*r.d+2)/(r.w+r.d+r.l+4)}
+// نفس نموذج الموقع (lib/model.ts) للتوقع الأولي قبل الختم
+function prelim(m){var h=rec(m.hr),a=rec(m.ar);if(!h||!a)return null;
+ if(THREE[m.s]){var df=str(h)+0.05-str(a),dr=Math.max(0.16,0.30-Math.abs(df)*0.35),rest=1-dr,hh=Math.min(Math.max(rest*(0.5+df*0.6),0.12),rest-0.12);return [hh,dr,rest-hh]}
+ var z=2.6*(str(h)-str(a))+0.28,p=Math.min(0.92,Math.max(0.08,1/(1+Math.exp(-z))));return [p,0,1-p]}
+function pc(x){return Math.round(x>1?x:x*100)}
+function tm(iso){return new Date(iso).toLocaleTimeString(L==="en"?"en-GB":"fr-FR",{hour:"2-digit",minute:"2-digit",timeZone:"Africa/Algiers"})}
+function left(iso){var s=Math.floor((Date.parse(iso)-Date.now())/1000);if(s<=0)return "";return T.in(Math.floor(s/3600),Math.floor(s%3600/60))}
+function card(m,i){
+ var live=m.st==="in",post=m.st==="post",sealed=!!m.p,p=sealed?m.p.map(function(x){return x==null?0:+x}):prelim(m);
+ var three=!!THREE[m.s],href="/match/"+encodeURIComponent(m.s+"-"+(m.sl||"all")+":"+m.e);
+ var badge=live?'<span class="badge b-live"><span class="dot"></span>'+T.live+'</span>':sealed?'<span class="badge b-seal">🔒 '+T.sealed+'</span>':post?'<span class="badge b-pre">'+T.post+'</span>':'<span class="badge b-pre">'+T.soon+'</span>';
+ var mid=live||post?'<b dir="ltr">'+(L==="ar"?esc(m.sa==null?"–":m.sa)+" : "+esc(m.sh==null?"–":m.sh):esc(m.sh==null?"–":m.sh)+" : "+esc(m.sa==null?"–":m.sa))+'</b><small>'+(live?esc(m.c||""):T.end)+'</small>':'<b>'+tm(m.k)+'</b><small>'+left(m.k)+'</small>';
+ var pr="";if(p){var h=pc(p[0]),d=pc(p[1]),a=pc(p[2]),k=h>=a&&h>=d?m.h:a>=d?m.a:T.draw,o=L==="ar"?"right":"left";
+  pr='<div class="bar" aria-hidden="true"><i class="ph" style="width:'+h+'%;transform-origin:'+o+'"></i>'+(three&&d?'<i class="pd" style="width:'+d+'%"></i>':"")+'<i class="pa" style="width:'+a+'%"></i></div>'+
+  '<div class="lab"><span><bdi dir="ltr">'+h+'%</bdi></span>'+(three&&d?'<span>'+T.draw+' <bdi dir="ltr">'+d+'%</bdi></span>':"")+'<span><bdi dir="ltr">'+a+'%</bdi></span></div>'+
+  '<div class="pick">'+(sealed?T.aiSealed:T.prelim)+': <b>'+esc(k)+'</b>'+(sealed?"":' <span class="note">'+T.changes+'</span>')+'</div>'}
+ return '<a class="card" href="'+href+'" style="animation-delay:'+Math.min(i,8)*40+'ms"><div class="top">'+img(m.ll)+'<span class="lg">'+esc(m.l||"")+'</span>'+badge+'</div>'+
+ '<div class="row"><div class="tm">'+img(m.hl)+'<span>'+esc(m.h)+'</span></div><div class="mid">'+mid+'</div><div class="tm">'+img(m.al)+'<span>'+esc(m.a)+'</span></div></div>'+pr+'</a>'}
+function chips(){var n={};data.forEach(function(m){n[m.s]=(n[m.s]||0)+1});
+ var ks=Object.keys(T.sp).filter(function(k){return n[k]||k===sport});
+ var lv=data.filter(function(m){return m.st==="in"}).length;
+ $("#chips").innerHTML='<button class="chip'+(!sport?" on":"")+'" data-s="">'+T.all+'<span class="n">'+data.length+'</span></button>'+
+  ks.map(function(k){return '<button class="chip'+(k===sport?" on":"")+'" data-s="'+k+'">'+T.sp[k]+'<span class="n">'+(n[k]||0)+'</span></button>'}).join("")+
+  (lv?'<button class="chip'+(only==="live"?" on":"")+'" data-o="live">🔴 '+T.live+'<span class="n">'+lv+'</span></button>':"")+
+  '<button class="chip'+(only==="seal"?" on":"")+'" data-o="seal">🔒 '+T.sealed+'</button>'}
+function render(){if(!loaded)return;chips();
+ var l=data.filter(function(m){return !sport||m.s===sport});
+ if(only==="live")l=l.filter(function(m){return m.st==="in"});if(only==="seal")l=l.filter(function(m){return m.p});
+ $("#list").innerHTML=l.length?l.map(card).join(""):'<div class="empty">'+T.empty+' <a href="/home">'+T.emptyA+'</a>.</div>'}
+function texts(){document.documentElement.lang=L;document.documentElement.dir=L==="ar"?"rtl":"ltr";
+ ["brand","h1","sub","trust","verify","login","more","cta","legal","fl","fd","fv"].forEach(function(k){var e=document.getElementById(k);if(e)e.textContent=T[k]});
+ $("#nav").innerHTML=T.nav.map(function(x){return '<a href="'+x[1]+'">'+esc(x[0])+'</a>'}).join("");
+ Array.prototype.forEach.call(document.querySelectorAll("#langs button"),function(b){b.className=b.getAttribute("data-l")===L?"on":"";b.setAttribute("aria-pressed",b.getAttribute("data-l")===L?"true":"false")})}
+$("#chips").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;var s=b.getAttribute("data-s"),o=b.getAttribute("data-o");if(s!==null)sport=s;if(o)only=only===o?"":o;render()});
+$("#langs").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;L=b.getAttribute("data-l");T=TX[L];
+ document.cookie="hadaf_lang="+L+"; path=/; max-age=31536000; samesite=lax; secure";texts();render();stamp()});
+var last=Date.now(),at=null;
+["pointerdown","keydown","scroll","visibilitychange"].forEach(function(e){document.addEventListener(e,function(){last=Date.now()},{passive:true})});
+function stamp(){if(at)$("#upd").textContent=T.upd+" "+tm(at)}
+function load(){
+ return fetch(SUPA+"/rest/v1/rpc/hadaf_today",{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:"{}"})
+  .then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})
+  .then(function(j){data=Array.isArray(j)?j:[];loaded=true;render();at=new Date().toISOString();stamp()})
+  .catch(function(){if(!loaded)$("#list").innerHTML='<div class="err">'+T.err+' <a href="/home">'+T.errA+'</a></div>'})}
+function tick(){var live=data.some(function(m){return m.st==="in"}),wait=live?60000:300000;
+ setTimeout(function(){if(!document.hidden&&Date.now()-last<1200000)load().then(tick);else tick()},wait)}
+document.addEventListener("visibilitychange",function(){if(!document.hidden&&at&&Date.now()-Date.parse(at)>60000)load()});
+texts();load().then(tick);
+})();

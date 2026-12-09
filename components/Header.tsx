@@ -4,13 +4,13 @@ import LivePill from "@/components/ui/LivePill";
 import LangSwitch from "@/components/LangSwitch";
 import {getLang} from "@/lib/lang";
 import {t,type Key} from "@/lib/i18n";
-const NAV:[Key,string][]=[["nav.matches","/"],["s.title","/search"],["nav.radar","/insights"],["nav.slip","/slip"],["nav.slips","/slips"],["nav.value","/value"],["nav.alerts","/alerts"],["nav.creator","/creator"],["nav.leaders","/leaders"],["nav.groups","/groups"],["nav.ai","/ai"],["nav.rankings","/rankings"],["nav.pricing","/pricing"]];
+const NAV:[Key,string][]=[["nav.matches","/home"],["s.title","/search"],["nav.radar","/insights"],["nav.slip","/slip"],["nav.slips","/slips"],["nav.value","/value"],["nav.alerts","/alerts"],["nav.creator","/creator"],["nav.leaders","/leaders"],["nav.groups","/groups"],["nav.ai","/ai"],["nav.rankings","/rankings"],["nav.pricing","/pricing"]];
 export default async function Header(){
   const [me,lang]=await Promise.all([currentPlayer(),getLang()]);
   const nav=NAV.map(([k,h])=>[t(lang,k),h]);
   return(<header className="hdr sticky top-0 z-30">
    <div className="mx-auto max-w-[1320px] flex items-center gap-3 px-3 sm:px-6 h-14 sm:h-16">
-    <a href="/" aria-label={t(lang,"home_aria")} className="flex items-center gap-2 shrink-0 min-h-11">
+    <a href="/home" aria-label={t(lang,"home_aria")} className="flex items-center gap-2 shrink-0 min-h-11">
      <span className="seal-mark grid place-items-center w-8 h-8 rounded-full font-display text-[15px] leading-none">ه</span>
      <span className="font-display text-[30px] leading-none text-white">{t(lang,"brand")}</span>
     </a>

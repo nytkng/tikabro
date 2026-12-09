@@ -13,9 +13,9 @@ jobs:
       - name: Fetch
         env: {P: "${{ inputs.path }}", G: "${{ inputs.grep }}"}
         run: |
-          # /path → الموقع؛ espn:/path → ESPN API (بيانات عامة)، باش نفحصو المصادر قبل ما نبنيو عليها
-          case "$P" in /*) U="https://tikabro.thenytkng.workers.dev$P";; espn:/*) U="https://site.api.espn.com${P#espn:}";; clubelo:/*) U="http://api.clubelo.com${P#clubelo:}";; *) echo "bad path"; exit 1;; esac
-          curl -s -o body.txt -w 'HTTP %{http_code} in %{time_total}s size %{size_download}\n' "$U"
+          # /path → الموقع؛ pv:<8 hex>/path → نسخة المعاينة تاع PR؛ espn:/path → ESPN API (بيانات عامة)، باش نفحصو المصادر قبل ما نبنيو عليها
+          case "$P" in /*) U="https://tikabro.thenytkng.workers.dev$P";; espn:/*) U="https://site.api.espn.com${P#espn:}";; clubelo:/*) U="http://api.clubelo.com${P#clubelo:}";; pv:*) I="${P#pv:}"; I="${I%%/*}"; R="/${P#pv:*/}"; [[ "$I" =~ ^[0-9a-f]{8}$ ]] || { echo "bad preview id"; exit 1; }; U="https://$I-tikabro.thenytkng.workers.dev$R";; *) echo "bad path"; exit 1;; esac
+          curl -s -D head.txt -o body.txt -w 'HTTP %{http_code} in %{time_total}s size %{size_download}\n' "$U"; grep -iE "^(etag|content-security-policy|cf-cache-status|location):" head.txt | cut -c1-120 || true
           grep -c "Application error" body.txt || true
           if [ -n "$G" ]; then grep -oE ".{0,80}$G.{0,80}" body.txt | head -20 || echo "no match"; else head -c 20000 body.txt; fi
       - name: Page weight (where the bytes go)

@@ -7,6 +7,7 @@ export default async function sitemap():Promise<MetadataRoute.Sitemap>{
   const now=new Date();
   const fixed:MetadataRoute.Sitemap=[
     {url:SITE_URL+"/",changeFrequency:"hourly",priority:1,lastModified:now},
+    {url:SITE_URL+"/home",changeFrequency:"hourly",priority:0.9,lastModified:now},
     {url:SITE_URL+"/go/",changeFrequency:"hourly",priority:0.9,lastModified:now},
     {url:SITE_URL+"/value",changeFrequency:"hourly",priority:0.8,lastModified:now},
     ...["/ai","/rankings","/leaders","/groups"].map(p=>({url:SITE_URL+p,changeFrequency:"daily" as const,priority:0.7})),

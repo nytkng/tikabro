@@ -25,7 +25,7 @@ export async function GET(req:Request){
   const found=await db<{id:string}[]>(`players?google_hash=eq.${h}&select=id&limit=1`);
   if(found===null)return back(req,"fail");
   let res:NextResponse;
-  if(found[0]){res=NextResponse.redirect(new URL("/",req.url));res.cookies.set(COOKIE,await cookieValue(found[0].id),cookieOpts)}
+  if(found[0]){res=NextResponse.redirect(new URL("/home",req.url));res.cookies.set(COOKIE,await cookieValue(found[0].id),cookieOpts)}
   else{res=back(req,"new");res.cookies.set(GP,await signVal(h),gOpts)}
   res.cookies.delete(GS);return res;
 }
