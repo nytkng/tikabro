@@ -1,16 +1,23 @@
 # تقرير الليل (autopilot): يقرا حالة الموقع والنتايج تاع 7 أيام، يحسب أرقام صحيحة بنفسو،
 # ومن بعد يطلب من GitHub Models (مجاني بـ GITHUB_TOKEN) يلقى الشواذ ويقترح 3 أفكار. يكتب report.md برك.
 # الأرقام تتحسب هنا (ماشي من الموديل) باش ما يخترعش. ما يبدّل والو في الموقع.
-import csv, io, json, os, statistics, sys, urllib.request, datetime as dt
+import csv, http.client, io, json, os, statistics, datetime as dt
 SITE = "https://tikabro.thenytkng.workers.dev"
-def get(url, timeout=60):
-    with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "hadaf-autopilot"}), timeout=timeout) as r:
-        return r.read().decode("utf-8", "replace")
+HOST = "tikabro.thenytkng.workers.dev"
+# HTTPS برك، ولهوستات ثابتة برك (ماشي urllib باش ما يقبلش file:// ولا روابط متحكم فيها)
+def https(host, path, method="GET", body=None, headers=None, timeout=60):
+    c = http.client.HTTPSConnection(host, timeout=timeout)
+    c.request(method, path, body=body, headers={"User-Agent": "hadaf-autopilot", **(headers or {})})
+    r = c.getresponse(); data = r.read(); c.close()
+    if r.status >= 400: raise RuntimeError(f"HTTP {r.status}")
+    return data.decode("utf-8", "replace")
+def get(path, timeout=60):
+    return https(HOST, path, timeout=timeout)
 today = dt.datetime.now(dt.timezone(dt.timedelta(hours=1))).date()
 frm, to = today - dt.timedelta(days=7), today - dt.timedelta(days=1)
 out = [f"# Autopilot report {today}", ""]
 try:
-    health = json.loads(get(f"{SITE}/api/health"))
+    health = json.loads(get("/api/health"))
 except Exception as e:
     health = {"error": str(e)}
 issues = health.get("issues") if isinstance(health, dict) else None
@@ -18,7 +25,7 @@ herr = health.get("error") if isinstance(health, dict) else None
 out += ["## Health", f"- health endpoint failed: {herr}" if herr else f"- issues: {issues if issues else 'none'}", ""]
 rows = []
 try:
-    rows = list(csv.DictReader(io.StringIO(get(f"{SITE}/api/v1/predictions.csv?from={frm}&to={to}", 120))))
+    rows = list(csv.DictReader(io.StringIO(get(f"/api/v1/predictions.csv?from={frm}&to={to}", 120))))
 except Exception as e:
     out.append(f"- open-data fetch failed: {e}")
 def f(x):
@@ -60,11 +67,9 @@ tok = os.environ.get("GITHUB_TOKEN")
 if tok:
     body = json.dumps({"model": os.environ.get("MODEL", "openai/gpt-4o-mini"), "temperature": 0.4, "max_tokens": 900,
                        "messages": [{"role": "user", "content": prompt}]}).encode()
-    req = urllib.request.Request("https://models.github.ai/inference/chat/completions", data=body,
-                                 headers={"Authorization": f"Bearer {tok}", "Content-Type": "application/json", "Accept": "application/json"})
     try:
-        with urllib.request.urlopen(req, timeout=90) as r:
-            ai = json.loads(r.read())["choices"][0]["message"]["content"]
+        ai = json.loads(https("models.github.ai", "/inference/chat/completions", "POST", body,
+                              {"Authorization": f"Bearer {tok}", "Content-Type": "application/json", "Accept": "application/json"}, 90))["choices"][0]["message"]["content"]
     except Exception as e:
         ai = f"_GitHub Models call failed ({e}); facts above are still valid._"
 open("report.md", "w").write(facts + "\n## AI analyst (GitHub Models, free tier)\n" + (ai or "_no token_") + "\n\n_Numbers above are computed from the public open data; the analyst section is suggestions only. Next build: see `hadaf-autopilot`._\n")
