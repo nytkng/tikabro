@@ -91,7 +91,8 @@ Ranked by fit with his audience: about 800k TikTok followers, and daily lives wi
    - Personal pages stay dynamic.
    - Add `/api/health` → `requests_today` (from Workers analytics, if available for free) and an alarm at 70k.
    - Done when 10k simulated hits on the shell cost 0 Worker requests.
-   - **Progress 2026-12-09:** `/go` static (#79); home lighter (#86); `/` is now a static shell (`public/index.html` + `public/s/today.js`), the full home moved to `/home`, signed-in players (cookie `hadaf_in`) are sent to `/home` by `public/s/gate.js`. Left: `/live` and `/creator` shells, `requests_today` alarm.
+   - **Progress 2026-12-09:** `/go` static (#79); home lighter (#86); `/` is now a static shell (`public/index.html` + `public/s/today.js`), the full home moved to `/home`, signed-in players (cookie `hadaf_in`) are sent to `/home` by `public/s/gate.js`. Left: `/live` and `/creator` shells.
+   - **Worker scout** `.github/workflows/workers.yml` (every 2 h): requests today, errors, CPU p50/p99 from Cloudflare GraphQL Analytics; issue at 70k or projected ≥ 100k. **Owner step:** create a Cloudflare API token with *Account Analytics: Read* only and add it as GitHub secret `CF_API_TOKEN`.
 2. **`train.yml` + historical priors.**
    - Download schochastics parquet and openfootball. Fit an Elo with time decay and home edge per league.
    - Write `league_priors` (small) to Supabase.

@@ -1,0 +1,59 @@
+# كشّاف الـ Worker (V6 §4.1): كم طلب داز اليوم (الحد المجاني 100,000 في النهار، يتصفّر 00:00 UTC، من بعد خطأ 1027)
+# وكم وقت معالج (p50/p99) و كم خطأ (كيما 1102). يقرا برك من Cloudflare GraphQL Analytics، ما يبدّل والو.
+# يحتاج secret واحد: CF_API_TOKEN (صلاحية Account Analytics: Read برك). بلاه يكتب ملاحظة ويخرج بلا ما يطيح.
+# إذا فات 70,000 يفتح issue وحدة "Worker requests at".
+name: workers
+on:
+  schedule: [{cron: "41 */2 * * *"}]
+  workflow_dispatch:
+permissions: {contents: read, issues: write}
+concurrency: {group: workers, cancel-in-progress: false}
+jobs:
+  scout:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Measure today's Worker usage
+        env:
+          TOKEN: ${{ secrets.CF_API_TOKEN }}
+          ACCOUNT: dfaeb915b1fae461d69c079d3a0ba19a
+          SCRIPT: tikabro
+          LIMIT: "100000"
+          ALARM: "70000"
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          if [ -z "${TOKEN:-}" ]; then
+            echo "::notice::CF_API_TOKEN is not set yet: nothing measured (owner step in docs/MASTER_PROMPT_V6.md §4.1)."
+            echo "## Worker scout: CF_API_TOKEN not set yet" >> "$GITHUB_STEP_SUMMARY"; exit 0
+          fi
+          python3 - <<'PY'
+          import json,os,urllib.request,datetime as dt
+          now=dt.datetime.now(dt.timezone.utc);start=now.replace(hour=0,minute=0,second=0,microsecond=0)
+          q="""query($a:String!,$s:Time!,$u:Time!){viewer{accounts(filter:{accountTag:$a}){
+            workersInvocationsAdaptive(limit:50,filter:{datetime_geq:$s,datetime_leq:$u}){
+              dimensions{scriptName} sum{requests errors subrequests} quantiles{cpuTimeP50 cpuTimeP99}}}}}"""
+          body=json.dumps({"query":q,"variables":{"a":os.environ["ACCOUNT"],"s":start.isoformat().replace("+00:00","Z"),"u":now.isoformat().replace("+00:00","Z")}}).encode()
+          req=urllib.request.Request("https://api.cloudflare.com/client/v4/graphql",data=body,headers={"Authorization":"Bearer "+os.environ["TOKEN"],"Content-Type":"application/json"})
+          j=json.load(urllib.request.urlopen(req,timeout=30))
+          if j.get("errors"):print("::error::",json.dumps(j["errors"])[:400]);raise SystemExit(1)
+          rows=j["data"]["viewer"]["accounts"][0]["workersInvocationsAdaptive"]
+          req_all=sum(r["sum"]["requests"] for r in rows)
+          mine=[r for r in rows if r["dimensions"]["scriptName"]==os.environ["SCRIPT"]]
+          r=mine[0] if mine else {"sum":{"requests":0,"errors":0,"subrequests":0},"quantiles":{"cpuTimeP50":0,"cpuTimeP99":0}}
+          n=r["sum"]["requests"];lim=int(os.environ["LIMIT"]);pct=100*req_all/lim
+          ms=lambda us:f"{(us or 0)/1000:.1f} ms"
+          hours=max((now-start).total_seconds()/3600,0.25);proj=int(req_all/hours*24)
+          out=[f"## Worker scout — {req_all:,} of {lim:,} requests today ({pct:.1f}%), projected {proj:,} by 00:00 UTC","",
+               "| script | requests | errors | subrequests | CPU p50 | CPU p99 |","|---|---:|---:|---:|---:|---:|"]
+          out+=[f"| {x['dimensions']['scriptName']} | {x['sum']['requests']:,} | {x['sum']['errors']:,} | {x['sum']['subrequests']:,} | {ms(x['quantiles']['cpuTimeP50'])} | {ms(x['quantiles']['cpuTimeP99'])} |" for x in rows]
+          open(os.environ["GITHUB_STEP_SUMMARY"],"a").write("\n".join(out)+"\n");print("\n".join(out))
+          open("n","w").write(str(req_all));open("proj","w").write(str(proj))
+          PY
+          n=$(cat n);proj=$(cat proj)
+          if [ "$n" -ge "$ALARM" ] || [ "$proj" -ge "$LIMIT" ]; then
+            if ! gh issue list -R "$REPO" --state open --search "Worker requests at in:title" --json number --jq '.[0].number' | grep -q .; then
+              gh issue create -R "$REPO" --title "Worker requests at $n today (free limit 100,000)" --body "The Worker scout measured $n requests since 00:00 UTC (projected $proj by midnight). Above 100,000 the site returns error 1027 until 00:00 UTC. Static pages (/ and /go) are not counted and keep working. Send live viewers to / or /go. Run: ${GITHUB_SERVER_URL}/${REPO}/actions/runs/${GITHUB_RUN_ID}"
+            fi
+          fi
