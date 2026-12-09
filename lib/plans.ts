@@ -76,3 +76,14 @@ export function planOf(subs: Sub[] | null | undefined, now: Date = new Date(), e
 /** الذهبية بالمجهود: قسم ذهبي ولا أكثر هذا الشهر في /me (divisionOf من lib/badges، 10 توقعات على الأقل، peer score ≥ 1 في المتوسط) */
 export const earnsGold = (division: Division | null | undefined) =>
   division === "gold" || division === "platinum" || division === "diamond";
+
+/** مشوار الذهبية (فكرة 005): قداش باقي باش تدخل القسم الذهبي هذا الشهر. نفس عتبات divisionOf في lib/badges. */
+export const GOLD_MIN_N = 10, GOLD_MIN_MEAN = 1;
+export type GoldProgress = { n: number; needN: number; mean: number | null; needMean: number; earned: boolean };
+export function goldProgress(vals: number[]): GoldProgress {
+  const n = vals.length, mean = n ? vals.reduce((a, b) => a + b, 0) / n : null;
+  const needN = Math.max(0, GOLD_MIN_N - n);
+  // كم نقطة في المتوسط باقية (0 إذا وصلت). بلا توقعات = العتبة كاملة.
+  const needMean = mean === null ? GOLD_MIN_MEAN : Math.max(0, GOLD_MIN_MEAN - mean);
+  return { n, needN, mean, needMean, earned: needN === 0 && needMean === 0 };
+}

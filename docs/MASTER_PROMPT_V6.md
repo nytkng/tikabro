@@ -127,7 +127,8 @@ Ranked by fit with his audience: about 800k TikTok followers, and daily lives wi
 - **Ramadan and AFCON / World Cup modes:** themed contests and schedules for Algerian football moments.
 - **Open leaderboard of models:** let outside developers submit predictions through the API and rank them with the same sealing rules. It becomes a research magnet and brings free improvements.
 - **Teacher mode for his lives:** a `/learn` page that explains, in Darja, how the AI works, with the real numbers. It turns the audience into believers.
-- **Gold quest** (`docs/ideas/005-gold-quest.md`, 15/15): a bar on /me showing how far you are from earning Gold for free (picks this month, mean peer score), plus "n players earned Gold this month" on /pricing.
+- **Gold quest** (**bar on /me shipped**, `docs/ideas/005-gold-quest.md`, 15/15): a bar on /me showing how far you are from earning Gold for free (picks this month, mean peer score), plus "n players earned Gold this month" on /pricing.
+- **Match peek on the static home** (`docs/ideas/006-inline-match-peek.md`, 14/15): first tap on a card on "/" opens an inline sheet from data already loaded; only the second tap costs a Worker request.
 
 ## 6. Free infrastructure map (verify the limits before relying on them)
 | Need | Free option | Limit to watch |
