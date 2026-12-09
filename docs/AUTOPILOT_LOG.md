@@ -1,0 +1,8 @@
+# Autopilot log
+One line per session: date (Algiers) · PR · what shipped · next.
+
+- 2026-12-08 · #74 · learned value filter on /value (walk-forward, gated) · premium layer
+- 2026-12-08 · #75 · premium visual layer (depth, light, calm motion) · V5 plan
+- 2026-12-08 · #77 · storage scout phase 1 (DB at 94.8 MB / 500 MB, 19%) · surge mode
+- 2026-12-09 · #79 · /go static live page (zero Worker requests) · tests
+- 2026-12-09 · #80 · unit tests in CI; active-players KPI fix · skills backbone + autopilot

@@ -1,0 +1,23 @@
+# تقرير الليل: أرقام حقيقية من الـ open data + تحليل وأفكار من GitHub Models (مجاني بـ GITHUB_TOKEN).
+# يفتح issue «Autopilot report» كل ليلة ويسكّر تاع البارح. ما يبدّل والو في الكود ولا في القاعدة.
+name: autopilot
+on:
+  schedule: [{cron: "7 4 * * *"}]
+  workflow_dispatch:
+permissions: {contents: read, issues: write, models: read}
+concurrency: {group: autopilot, cancel-in-progress: false}
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Build report
+        env: {GITHUB_TOKEN: "${{ github.token }}"}
+        run: python3 scripts/autopilot.py
+      - name: Post issue
+        env: {GH_TOKEN: "${{ github.token }}", REPO: "${{ github.repository }}"}
+        run: |
+          set -e
+          for n in $(gh issue list -R "$REPO" --state open --search "Autopilot report in:title" --json number --jq '.[].number'); do gh issue close -R "$REPO" "$n" --reason completed || true; done
+          gh issue create -R "$REPO" --title "Autopilot report $(TZ=Africa/Algiers date +%F)" --body-file report.md
