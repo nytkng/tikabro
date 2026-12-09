@@ -13,6 +13,7 @@ import {t,type Lang} from "@/lib/i18n";
 import MarketsRecord from "@/components/MarketsRecord";
 import ArenaRecord from "@/components/ArenaRecord";
 import ErrorLedger from "@/components/ErrorLedger";
+import AiVsCrowd from "@/components/AiVsCrowd";
 import DayHeat,{type Day} from "@/components/charts/DayHeat";
 export async function generateMetadata(){return {title:t(await getLang(),"ai.title")}}
 type S={grp:string;k:string;n:number;hits:number;brier:number|null;logloss:number|null;crowd_cnt:number;crowd_brier:number|null;model_brier_c:number|null};
@@ -121,6 +122,7 @@ export default async function AI(){
    </section>}
    <ArenaRecord lang={lang}/>
    <ErrorLedger lang={lang}/>
+   <AiVsCrowd lang={lang}/>
    <MarketsRecord lang={lang}/>
 
    {cN>0&&cB!=null&&mB!=null&&<section className={card}>
