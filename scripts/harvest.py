@@ -10,7 +10,10 @@ SOURCES = [
   ("openfootball-football.json.zip", "https://github.com/openfootball/football.json/archive/refs/heads/master.zip", "football", "Public domain (CC0)", "openfootball", True),
   ("cricsheet-all-json.zip", "https://cricsheet.org/downloads/all_json.zip", "cricket", "ODC-BY 1.0", "Cricsheet (cricsheet.org)", True),
   (f"retrosheet-gamelogs-{Y-1}.zip", f"https://www.retrosheet.org/gamelogs/gl{Y-1}.zip", "baseball", "Retrosheet notice (any use incl. commercial, with the notice)", "Retrosheet (www.retrosheet.org)", True),
-  ("lahman-baseball.zip", "https://github.com/chadwickbureau/baseballdatabank/archive/refs/heads/master.zip", "baseball", "CC BY-SA 3.0 (share-alike for derived databases)", "Sean Lahman / Chadwick Baseball Bureau", True),
+  ("lahman-batting.csv", "https://huggingface.co/datasets/NeuML/baseballdata/resolve/main/Batting.csv", "baseball", "CC BY-SA 3.0 (share-alike for derived databases)", "Sean Lahman / SABR (copy: NeuML/baseballdata)", True),
+  ("lahman-pitching.csv", "https://huggingface.co/datasets/NeuML/baseballdata/resolve/main/Pitching.csv", "baseball", "CC BY-SA 3.0 (share-alike for derived databases)", "Sean Lahman / SABR (copy: NeuML/baseballdata)", True),
+  ("lahman-fielding.csv", "https://huggingface.co/datasets/NeuML/baseballdata/resolve/main/Fielding.csv", "baseball", "CC BY-SA 3.0 (share-alike for derived databases)", "Sean Lahman / SABR (copy: NeuML/baseballdata)", True),
+  ("lahman-people.csv", "https://huggingface.co/datasets/NeuML/baseballdata/resolve/main/People.csv", "baseball", "CC BY-SA 3.0 (share-alike for derived databases)", "Sean Lahman / SABR (copy: NeuML/baseballdata)", True),
 ]
 # مستبعدين بسبب الرخصة (ما نستعملوهمش في موقع يربح): JeffSackmann tennis (CC BY-NC-SA 4.0).
 cmd = sys.argv[1] if len(sys.argv) > 1 else "plan"
