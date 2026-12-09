@@ -1,0 +1,22 @@
+// فحص 390 px على الموقع الحي (V6 §2.4): كل صفحة بلا سكرول للجنب، بلا خطأ JavaScript، ولقطة شاشة كاملة.
+// الاستعمال: node scripts/ui390.mjs [BASE] ; يكتب اللقطات في ui390/ والملخص في ui390/summary.md
+import {chromium} from "playwright";
+import {mkdirSync,writeFileSync} from "node:fs";
+const BASE=process.argv[2]||"https://tikabro.thenytkng.workers.dev";
+const PAGES=[["home-static","/"],["home-full","/home"],["ai","/ai"],["value","/value"],["pricing","/pricing"],["leaders","/leaders"]];
+mkdirSync("ui390",{recursive:true});
+const b=await chromium.launch();let bad=0;const rows=["| page | HTTP | width | JS errors | time |","|---|---|---|---|---|"];
+for(const [name,path] of PAGES){
+  const c=await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,locale:"ar-DZ",reducedMotion:"reduce"});
+  const p=await c.newPage();const errs=[];p.on("pageerror",e=>errs.push(e.message.slice(0,160)));
+  const t0=Date.now();let code=0,w=0;
+  try{const r=await p.goto(BASE+path,{waitUntil:"networkidle",timeout:60000});code=r?r.status():0;await p.waitForTimeout(800);
+    w=await p.evaluate(()=>document.documentElement.scrollWidth);
+    await p.screenshot({path:`ui390/${name}.png`,fullPage:true});
+  }catch(e){errs.push("load: "+String(e.message).slice(0,120))}
+  const ok=code===200&&w<=390&&!errs.length;if(!ok)bad++;
+  rows.push(`| ${path} | ${code} | ${w}${w>390?" ⚠":""} | ${errs.length?errs.join("; ").replace(/\|/g,"/"):"0"} | ${((Date.now()-t0)/1000).toFixed(1)}s |`);
+  console.log(ok?"ok  ":"FAIL",path,code,w,errs.join(" | "));await c.close();
+}
+await b.close();writeFileSync("ui390/summary.md","## 390 px check\n\n"+rows.join("\n")+"\n");
+process.exit(bad?1:0);
