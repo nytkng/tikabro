@@ -1,0 +1,64 @@
+# ماكينة الظهور 2: ننشرو الـ MCP server تاع هدف في السجل الرسمي (registry.modelcontextprotocol.io).
+# من تما تاخذو منو أدوات الـ AI (VS Code، Claude، أدلة MCP...). مجاني، بلا أسرار: GitHub يثبت الهوية بـ OIDC
+# (io.github.nytkng/*)، والحزمة .mcpb تتحط في GitHub Releases.
+# يخدم وحدو كي تتبدل النسخة في mcp/manifest.json، ولا باليد (workflow_dispatch).
+name: mcp-publish
+on:
+  push:
+    branches: [main]
+    paths: ["mcp/manifest.json"]
+  workflow_dispatch:
+permissions: {contents: read}
+concurrency: {group: mcp-publish, cancel-in-progress: false}
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write   # ننشرو الحزمة في Releases
+      id-token: write   # OIDC للسجل الرسمي، بلا سر
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Versions must match
+        run: |
+          set -euo pipefail
+          V=$(jq -r .version mcp/manifest.json)
+          [ "$(jq -r .version mcp/server.json)" = "$V" ] || { echo "server.json version != manifest"; exit 1; }
+          grep -q "const VERSION = \"$V\"" mcp/hadaf-mcp.mjs || { echo "hadaf-mcp.mjs VERSION != manifest"; exit 1; }
+          grep -q "releases/download/mcp-v$V/hadaf-mcp.mcpb" mcp/server.json || { echo "server.json identifier must point to mcp-v$V"; exit 1; }
+          echo "V=$V" >> "$GITHUB_ENV"
+      - name: Smoke test (stdio)
+        run: |
+          set -euo pipefail
+          out=$(printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}' '{"jsonrpc":"2.0","id":2,"method":"tools/list"}' | timeout 10 node mcp/hadaf-mcp.mjs)
+          echo "$out" | grep -q '"hadaf_today"'
+      - name: Build bundle (.mcpb)
+        run: |
+          set -euo pipefail
+          mkdir -p dist/b/server
+          cp mcp/manifest.json dist/b/; cp mcp/hadaf-mcp.mjs dist/b/server/; cp LICENSE dist/b/
+          npx -y @anthropic-ai/mcpb validate dist/b/manifest.json
+          npx -y @anthropic-ai/mcpb pack dist/b dist/hadaf-mcp.mcpb
+      - name: Release (once per version)
+        env: {GH_TOKEN: "${{ github.token }}"}
+        run: |
+          set -euo pipefail
+          T="mcp-v$V"
+          if gh release view "$T" >/dev/null 2>&1; then
+            # النسخة منشورة: ناخذو نفس الملف باش الـ sha يطابق، ما نبدلوش حزمة منشورة
+            rm -f dist/hadaf-mcp.mcpb; gh release download "$T" -p hadaf-mcp.mcpb -D dist
+          else
+            gh release create "$T" dist/hadaf-mcp.mcpb --title "HADAF MCP $V" --notes "MCP bundle for HADAF (AI sports predictions sealed before kick-off). Install in any MCP client that supports .mcpb, or see mcp/README.md."
+          fi
+          S=$(sha256sum dist/hadaf-mcp.mcpb | cut -d' ' -f1); echo "sha256 $S"
+          jq --arg s "$S" '.packages[0].fileSha256=$s' mcp/server.json > server.json
+      - name: Publish to the MCP Registry
+        run: |
+          set -euo pipefail
+          curl -fsSL "https://github.com/modelcontextprotocol/registry/releases/latest/download/mcp-publisher_linux_amd64.tar.gz" | tar xz mcp-publisher
+          ./mcp-publisher login github-oidc
+          ./mcp-publisher publish
+      - name: Check it is listed
+        run: |
+          sleep 5
+          curl -fsS "https://registry.modelcontextprotocol.io/v0/servers?search=io.github.nytkng/hadaf" | head -c 600; echo
