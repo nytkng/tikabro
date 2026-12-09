@@ -20,3 +20,4 @@ One line per session: date (Algiers) · PR · what shipped · next.
 - 2026-12-09 · #94 · "me vs the AI" weekly share card /api/card/vs/<nick> (idea 004), linked on /me and profiles · next: Monday push for it
 - 2026-12-09 · #96 · DATA_SOURCES.md §4: schochastics (ODC-BY), TipsAudit (CC BY 4.0), StatsBomb (blocked until LICENSE.pdf read), Tremor (patterns only) · next: TipsAudit benchmark on /ai
 - 2026-12-09 · #97 · daily brief on /me (form for all; weakest league + today's strongest sealed value for Gold), /value board shared in lib/valueBoard.ts · next: TipsAudit benchmark when a newer export lands
+- 2026-12-09 · #98 · /go now forwards to the static home "/" (keeps the old live link); sitemap/llms.txt point to "/" · next: owner decision on /value (14% won, −75% in 30 days)

@@ -67,6 +67,7 @@ You are HADAF's lead developer and product partner.
    - Turnstile keys.
    - The pricing decision.
 10. **`/ai` hydration warning (React #418)** found by `ui390` on 2026-12-09: same text server vs client, no bad HTML nesting, and the same element tree in `<body>` after recovery (scripts/styles/links excluded). Only on production, not on PR previews. Next suspect: a client component that renders a `<style>`/`<link>`/`<script>` differently, or a browser-only branch. `ui390` prints the diagnostics.
+11. **The value rule is losing in public.** `/value` on 2026-12-09: 36 values in 30 days, 14% won, −75% at market price. The page is honest about it, but the flags cost trust. Model-lab question for the owner: hide the value list (keep the record) until the walk-forward rule is positive, or keep showing it.
 
 ## 3. Making money without betting and without spending
 Ranked by fit with his audience: about 800k TikTok followers, and daily lives with 2,000+ concurrent viewers.
