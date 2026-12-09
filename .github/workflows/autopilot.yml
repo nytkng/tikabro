@@ -12,9 +12,22 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-      - name: Build report
+      - name: Fetch public data
+        run: |
+          D=$(TZ=Africa/Algiers date +%F); F=$(TZ=Africa/Algiers date -d "$D -7 days" +%F); T=$(TZ=Africa/Algiers date -d "$D -1 day" +%F)
+          curl -sf --max-time 60 https://tikabro.thenytkng.workers.dev/api/health -o health.json || echo '{"error":"health fetch failed"}' > health.json
+          curl -sf --max-time 120 "https://tikabro.thenytkng.workers.dev/api/v1/predictions.csv?from=$F&to=$T" -o p.csv || : > p.csv
+          wc -l p.csv
+      - name: Facts
+        run: python3 scripts/autopilot.py facts
+      - name: Ask GitHub Models (free tier)
         env: {GITHUB_TOKEN: "${{ github.token }}"}
-        run: python3 scripts/autopilot.py
+        run: |
+          curl -s --max-time 90 https://models.github.ai/inference/chat/completions \
+            -H "Authorization: Bearer $GITHUB_TOKEN" -H "Content-Type: application/json" -H "Accept: application/json" \
+            --data-binary @prompt.json -o ai.json -w "models HTTP %{http_code}\n" || true
+      - name: Report
+        run: python3 scripts/autopilot.py final
       - name: Post issue
         env: {GH_TOKEN: "${{ github.token }}", REPO: "${{ github.repository }}"}
         run: |
