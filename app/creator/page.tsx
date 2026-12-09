@@ -23,6 +23,7 @@ export default async function Creator(){
     <h1 className="font-display text-3xl text-white mb-2">{T("cr.title")}</h1>
     <p className="text-mute">{T("cr.pitch")}</p>
     <div className="flex flex-wrap gap-3 mt-4">
+     <a href="/stage" target="_blank" className="min-h-11 px-5 inline-flex items-center rounded-xl bg-lime text-[#0B0C09] font-bold">{T("cr.open_stage")}</a>
      <a href="/live/board" target="_blank" className="min-h-11 px-5 inline-flex items-center rounded-xl bg-amber text-[#0B0D14] font-bold">{T("cr.open_board")}</a>
      <CopyButton text={`${SITE}/live/board`} label={T("cr.copy_board")} lang={lang}/>
     </div>
