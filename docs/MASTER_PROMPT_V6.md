@@ -57,7 +57,7 @@ You are HADAF's lead developer and product partner.
 4. **No automated tests.**
    - Add `node --test` units for `lib/valueRule.ts`, `lib/markets.ts`, `lib/arena.ts`, and the slip maths.
    - Add a CI step that runs them.
-   - Add a 390 px Playwright smoke on 5 pages, with screenshots kept as artifacts.
+   - Add a 390 px Playwright smoke on 5 pages, with screenshots kept as artifacts. **Done:** `.github/workflows/ui390.yml` (6 pages, after each deploy and daily).
 5. **The premium layer was never checked on a real iPhone.** Check on the owner's phone: Glow on touch, grain opacity, scroll performance, and whether the hero sweep is too much.
 6. **Money: there is no revenue path yet** (see §3).
 7. **The storage scout only measures.** Archiving (phase 2) needs a Hugging Face dataset and a verified two-copy policy.
