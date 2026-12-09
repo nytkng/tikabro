@@ -15,6 +15,15 @@ for(const [name,path] of PAGES){
     if(w>390)console.log("  wide:",JSON.stringify(await p.evaluate(()=>[...document.querySelectorAll("body *")].map(e=>{const r=e.getBoundingClientRect();return {e,r}}).filter(({e,r})=>{if(!(r.width>0&&(r.right>392||r.left<-2)))return false;for(let x=e.parentElement;x&&x!==document.body;x=x.parentElement){const o=getComputedStyle(x).overflowX;if(o!=="visible")return false}return true}).slice(0,8).map(({e,r})=>`${e.tagName.toLowerCase()}.${String(e.className).slice(0,30)} [${Math.round(r.left)},${Math.round(r.right)}] ${(e.textContent||"").trim().slice(0,40)}`))));
     await p.screenshot({path:`ui390/${name}.png`,fullPage:true});
   }catch(e){errs.push("load: "+String(e.message).slice(0,120))}
+  // خطأ hydration (418): نقارنو النص بلا JavaScript (HTML تاع السيرفر) مع النص بعد React، باش نلقاو وين يختلفو
+  if(errs.some(e=>/#41[89]|#42[35]|ydrat/.test(e))){
+    const c2=await b.newContext({viewport:{width:390,height:844},locale:"ar-DZ",javaScriptEnabled:false});const p2=await c2.newPage();
+    await p2.goto(BASE+path,{waitUntil:"load",timeout:60000});const s1=(await p2.evaluate(()=>document.body.innerText)).split("\n").map(x=>x.trim()).filter(Boolean);await c2.close();
+    const s2=(await p.evaluate(()=>document.body.innerText)).split("\n").map(x=>x.trim()).filter(Boolean);
+    const A=new Set(s1),B=new Set(s2);
+    console.log("  only-server:",JSON.stringify(s1.filter(x=>!B.has(x)).slice(0,10)));
+    console.log("  only-client:",JSON.stringify(s2.filter(x=>!A.has(x)).slice(0,10)));
+  }
   const ok=code===200&&w<=390&&!errs.length;if(!ok)bad++;
   rows.push(`| ${path} | ${code} | ${w}${w>390?" ⚠":""} | ${errs.length?errs.join("; ").replace(/\|/g,"/"):"0"} | ${((Date.now()-t0)/1000).toFixed(1)}s |`);
   console.log(ok?"ok  ":"FAIL",path,code,w,errs.join(" | "));await c.close();
