@@ -16,3 +16,4 @@ One line per session: date (Algiers) · PR · what shipped · next.
 - 2026-12-09 · #90 · static home: ⚡ AI vs the crowd badge, filter and peek box (idea 003 part 2), needs sql/038 · next: Worker requests alarm
 - 2026-12-09 · #91 · ui390 workflow: 6 live pages at 390 px after each deploy (no side scroll, no JS errors, table in the job summary) · next: Worker requests alarm
 - 2026-12-09 · #92 · fixes from the first ui390 run: static home 445 px → 390 px, bottom nav on /home; /ai hydration #418 logged as known · next: find the /ai hydration cause
+- 2026-12-09 · #93 · Worker scout workflow (requests today, errors, CPU p99 every 2 h; alarm at 70k) — waits for owner secret CF_API_TOKEN · next: /ai hydration cause
