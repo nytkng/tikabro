@@ -8,6 +8,7 @@ metadata:
 # Idea engine (tier 2)
 
 ## Signals to read every run
+Visitor wishes first: `rpc/hadaf_wishes` (top topics, 30 days). Then:
 `/api/health` issues; `storage.yml` summary; the nightly `autopilot` issue (GitHub Models report); error ledger and arena on `/ai`; open GitHub issues; what competitors ship (180score.ai and others — read, never copy assets); what the owner's audience does on TikTok lives.
 
 ## Score each idea 0–3 on

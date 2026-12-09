@@ -17,8 +17,10 @@ tier 1  hadaf-ship ............ branch → PR → checks → merge → verify �
         hadaf-premium-ui ...... ticket cards, bento tiles, notch widgets, pitch view (bold moments)
         hadaf-visual-assets ... licence-first images: no unlicensed faces, kit avatars, credits
         hadaf-lineups ......... free line-ups/formations (ESPN, Wikidata) → pitch view
+        hadaf-data-harvest .... licensed open stats for every sport, daily to GitHub Releases
           │
-tier 2  hadaf-idea-engine ..... signals → scored ideas → specs in docs/ideas/
+tier 2  hadaf-evolve ........... never-stop pacing by a 0-100 site score; wishes first
+        hadaf-idea-engine ..... signals → scored ideas → specs in docs/ideas/
         hadaf-autopilot ....... the nightly loop that uses all of the above
 ```
 
@@ -26,6 +28,7 @@ tier 2  hadaf-idea-engine ..... signals → scored ideas → specs in docs/ideas
 | When | Who | What | Cost |
 |---|---|---|---|
 | 02:17 UTC nightly | GitHub Actions `storage.yml` | measures DB size, opens an issue at 70% | free minutes |
+| 01:37 UTC daily | GitHub Actions `harvest.yml` | downloads licensed open sports datasets to the monthly Release | free |
 | every 3 h | GitHub Actions `indexnow.yml` | pushes sitemap URLs to Bing, Yandex, Naver, Seznam, Yep | free |
 | 04:07 UTC nightly | GitHub Actions `autopilot.yml` | reads health + last 7 days of sealed results, asks GitHub Models (free tier, `GITHUB_TOKEN`) for anomalies and 3 ideas, posts the "Autopilot report" issue | free, rate-limited |
 | nightly (Algiers night) | Claude scheduled task | runs `hadaf-autopilot`: fixes, ships one PR, writes one new idea spec, logs, leaves a Darja note | uses the owner's Claude plan, no extra money |

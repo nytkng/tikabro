@@ -49,6 +49,12 @@ if vs:
         return sum((p - (o == s)) ** 2 for p, s in zip(ps, ("home", "draw", "away")))
     mbr = statistics.mean(mb(r) for r in vs); ab = [f(r.get("brier")) for r in vs if f(r.get("brier")) is not None]
     out += [f"- vs bookmakers on {len(vs)} matches: AI Brier {statistics.mean(ab):.4f} vs market {mbr:.4f} (lower is better)" if ab else "", ""]
+try:
+    W = json.loads(read("wishes.json"))
+    if isinstance(W, list) and W:
+        out += ["## Visitor wishes (30 days)"] + [f"- {w['topic']}: {w['n']}" for w in W[:8]] + [""]
+except Exception:
+    pass
 facts = "\n".join(out)
 # الموديل المجاني: شواذ + أفكار، بالقواعد تاع hadaf-core
 rules = open(".claude/skills/hadaf-core/SKILL.md").read()[:3500]

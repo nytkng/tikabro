@@ -32,3 +32,4 @@ One line per session: date (Algiers) · PR · what shipped · next.
 - 2026-12-09 · #107 · match page notch widgets (ref 4): countdown / live score + AI confidence, neon strips, RTL tab · next: /credits page + image allow-list check
 - 2026-12-09 · #108 · /credits page + image host allow-list (Crest falls back to letter crest for unknown hosts) + weekly assets.yml host audit · next: matchday lobby
 - 2026-12-09 · #109 · live ticket: sealed ticket card shows LIVE minute + score during the match (60 s cache) · next: per-tile share cards, matchday lobby
+- 2026-12-09 · #NN · daily open-data harvest (openfootball, Cricsheet, Retrosheet, Lahman → Release data-YYYY-MM); 'what do you want to see?' wishes (sql/039, /api/wish, WishBox on /home) feeding the nightly report; skills hadaf-evolve (0-100 score, pacing) + hadaf-data-harvest · score n/a (first run)

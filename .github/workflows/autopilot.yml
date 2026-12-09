@@ -18,6 +18,7 @@ jobs:
           curl -sf --max-time 60 https://tikabro.thenytkng.workers.dev/api/health -o health.json || echo '{"error":"health fetch failed"}' > health.json
           curl -sf --max-time 120 "https://tikabro.thenytkng.workers.dev/api/v1/predictions.csv?from=$F&to=$T" -o p.csv || : > p.csv
           wc -l p.csv
+          curl -s --max-time 30 -X POST "https://tyhlxkcyyysyabkyyxtb.supabase.co/rest/v1/rpc/hadaf_wishes" -H "apikey: sb_publishable_Xw5FDIZ_M4iWlNu6yYbW4w_BNq_zD_0" -H "Content-Type: application/json" -d '{"p_days":30}' -o wishes.json || echo '[]' > wishes.json
       - name: Facts
         run: python3 scripts/autopilot.py facts
       - name: Ask GitHub Models (free tier)
