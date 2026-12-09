@@ -19,7 +19,7 @@ jobs:
           curl -s -o today.json -X POST -H "apikey: $K" -H "Content-Type: application/json" -d '{}' https://tyhlxkcyyysyabkyyxtb.supabase.co/rest/v1/rpc/hadaf_today || echo '[]' > today.json
           M=$(python3 -c "import json,urllib.parse as u;d=json.load(open('today.json'));m=d[0] if isinstance(d,list) and d else None;print('/match/'+u.quote(m['s']+'-'+(m.get('sl') or 'all')+':'+m['e'],safe='') if m else '')")
           fail=0
-          for p in "/home?all=1" /ai /value /leaders /insights /rankings $M; do
+          for p in /ai /value /leaders /insights /rankings $M; do
             for i in 1 2 3 4 5; do
               r=$(curl -s -o b.html -w '%{http_code} %{time_total}' "$B$p")
               code=${r%% *}

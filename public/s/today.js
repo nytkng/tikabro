@@ -4,28 +4,28 @@
 "use strict";
 var SUPA="https://tyhlxkcyyysyabkyyxtb.supabase.co",KEY="sb_publishable_Xw5FDIZ_M4iWlNu6yYbW4w_BNq_zD_0";
 var TX={
- ar:{receipt:"إيصال الختم: تحقّق بنفسك",dis:"ضد الجمهور",disChip:"الـ AI ضد الجمهور",crowd:"الجمهور",votes:"صوت",crowdPick:"الجمهور اختار",aiPick:"الـ AI اختار",whoWins:"شكون يصيب أكثر كي يختلفو؟",peekFull:"الصفحة الكاملة: التحليل، الأسواق، توقعك ←",close:"سكّر",model:"النموذج",sealedAt:"مختوم قبل البداية وما يتبدلش",notSealed:"مازال ما تختمش: يتختم قبل البداية بـ 10 حتى 45 دقيقة",hit:"صاب ✓",miss:"غلط ✗",home:"فوز",away:"فوز",brand:"هدف",h1:"ماتشات اليوم والتوقعات المختومة",sub:"توقعات الـ AI تتختم قبل البداية وما تتبدلش. النتائج تتجدد وحدها.",
+ ar:{days:["البارح","اليوم","غدوة","بعد غدوة"],allLg:"كل الدوريات",receipt:"إيصال الختم: تحقّق بنفسك",dis:"ضد الجمهور",disChip:"الـ AI ضد الجمهور",crowd:"الجمهور",votes:"صوت",crowdPick:"الجمهور اختار",aiPick:"الـ AI اختار",whoWins:"شكون يصيب أكثر كي يختلفو؟",peekFull:"الصفحة الكاملة: التحليل، الأسواق، توقعك ←",close:"سكّر",model:"النموذج",sealedAt:"مختوم قبل البداية وما يتبدلش",notSealed:"مازال ما تختمش: يتختم قبل البداية بـ 10 حتى 45 دقيقة",hit:"صاب ✓",miss:"غلط ✗",home:"فوز",away:"فوز",brand:"هدف",h1:"ماتشات اليوم والتوقعات المختومة",sub:"توقعات الـ AI تتختم قبل البداية وما تتبدلش. النتائج تتجدد وحدها.",
   trust:"كل توقع مختوم ومسجّل في سلسلة مشفّرة.",verify:"تحقّق بنفسك",login:"دخول",more:"كل الماتشات والأيام الأخرى ←",cta:"ختم توقعك وتحدّى الـ AI ←",
   legal:"للتوقع فقط، بلا مراهنة. ماشي نصيحة مالية.",fl:"الشروط",fd:"البيانات المفتوحة",fv:"التحقق",upd:"آخر تحديث",
-  nav:[["كل الماتشات","/home?all=1"],["سجل الـ AI","/ai"],["قيم اليوم","/value"],["الترتيب","/leaders"],["القسيمة الذكية","/slip"],["للبث","/creator"]],
+  nav:[["سجل الـ AI","/ai"],["قيم اليوم","/value"],["الترتيب","/leaders"],["القسيمة الذكية","/slip"],["للبث","/creator"]],
   all:"الكل",live:"مباشر",sealed:"مختوم",post:"كمل",soon:"يتختم قبل البداية",end:"النهاية",draw:"تعادل",
   aiSealed:"الـ AI ختم",prelim:"التوقع الأولي",changes:"(يتبدل حتى الختم)",
   in:function(h,m){return h?"بعد "+h+"س "+m+"د":"بعد "+m+" دقيقة"},
   empty:"ماكانش ماتشات هنا دركا. جرّب رياضة أخرى ولا شوف",emptyA:"كل الماتشات",err:"ما قدرناش نجيبو الماتشات دركا.",errA:"دخل للنسخة الكاملة",
   sp:{soccer:"⚽ كرة القدم",basketball:"🏀 السلة",hockey:"🏒 الهوكي",football:"🏈 الأمريكية",baseball:"⚾ البيسبول",handball:"🤾 اليد",volleyball:"🏐 الطائرة",rugby:"🏉 الرغبي",lacrosse:"🥍 اللاكروس"}},
- fr:{receipt:"Reçu du scellé : vérifie toi-même",dis:"contre la foule",disChip:"L'IA contre la foule",crowd:"La foule",votes:"votes",crowdPick:"La foule a choisi",aiPick:"L'IA a choisi",whoWins:"Qui a raison le plus souvent quand ils divergent ?",peekFull:"Page complète : analyse, marchés, ton prono →",close:"Fermer",model:"Modèle",sealedAt:"Scellé avant le coup d'envoi, ne change plus",notSealed:"Pas encore scellé : il le sera 10 à 45 min avant le match",hit:"Juste ✓",miss:"Raté ✗",home:"Victoire",away:"Victoire",brand:"HADAF",h1:"Matchs du jour et pronos scellés",sub:"Les pronos de l'IA sont scellés avant le coup d'envoi et ne changent plus. Les scores se mettent à jour seuls.",
+ fr:{days:["Hier","Aujourd'hui","Demain","Après-demain"],allLg:"Toutes les ligues",receipt:"Reçu du scellé : vérifie toi-même",dis:"contre la foule",disChip:"L'IA contre la foule",crowd:"La foule",votes:"votes",crowdPick:"La foule a choisi",aiPick:"L'IA a choisi",whoWins:"Qui a raison le plus souvent quand ils divergent ?",peekFull:"Page complète : analyse, marchés, ton prono →",close:"Fermer",model:"Modèle",sealedAt:"Scellé avant le coup d'envoi, ne change plus",notSealed:"Pas encore scellé : il le sera 10 à 45 min avant le match",hit:"Juste ✓",miss:"Raté ✗",home:"Victoire",away:"Victoire",brand:"HADAF",h1:"Matchs du jour et pronos scellés",sub:"Les pronos de l'IA sont scellés avant le coup d'envoi et ne changent plus. Les scores se mettent à jour seuls.",
   trust:"Chaque prono est scellé et inscrit dans une chaîne chiffrée.",verify:"Vérifie toi-même",login:"Connexion",more:"Tous les matchs et les autres jours →",cta:"Scelle ton prono et défie l'IA →",
   legal:"Pronostics uniquement, sans paris. Pas un conseil financier.",fl:"Conditions",fd:"Données ouvertes",fv:"Vérification",upd:"Mis à jour",
-  nav:[["Tous les matchs","/home?all=1"],["Bilan de l'IA","/ai"],["Values","/value"],["Classement","/leaders"],["Ticket intelligent","/slip"],["Streamers","/creator"]],
+  nav:[["Bilan de l'IA","/ai"],["Values","/value"],["Classement","/leaders"],["Ticket intelligent","/slip"],["Streamers","/creator"]],
   all:"Tout",live:"En direct",sealed:"Scellé",post:"Terminé",soon:"Scellé avant le match",end:"Fin",draw:"Nul",
   aiSealed:"L'IA a scellé",prelim:"Prono provisoire",changes:"(peut changer jusqu'au scellé)",
   in:function(h,m){return h?"dans "+h+" h "+m+" min":"dans "+m+" min"},
   empty:"Aucun match ici pour l'instant. Essaie un autre sport ou vois",emptyA:"tous les matchs",err:"Impossible de charger les matchs pour l'instant.",errA:"Ouvrir la version complète",
   sp:{soccer:"⚽ Football",basketball:"🏀 Basket",hockey:"🏒 Hockey",football:"🏈 Foot US",baseball:"⚾ Baseball",handball:"🤾 Handball",volleyball:"🏐 Volley",rugby:"🏉 Rugby",lacrosse:"🥍 Lacrosse"}},
- en:{receipt:"Seal receipt: verify it yourself",dis:"vs the crowd",disChip:"AI vs the crowd",crowd:"The crowd",votes:"votes",crowdPick:"The crowd picked",aiPick:"The AI picked",whoWins:"Who is right more often when they disagree?",peekFull:"Full page: analysis, markets, your pick →",close:"Close",model:"Model",sealedAt:"Sealed before kick-off, never changes",notSealed:"Not sealed yet: sealed 10 to 45 min before kick-off",hit:"Right ✓",miss:"Wrong ✗",home:"Win",away:"Win",brand:"HADAF",h1:"Today's matches and sealed forecasts",sub:"AI forecasts are sealed before kick-off and never change. Scores update by themselves.",
+ en:{days:["Yesterday","Today","Tomorrow","In 2 days"],allLg:"All leagues",receipt:"Seal receipt: verify it yourself",dis:"vs the crowd",disChip:"AI vs the crowd",crowd:"The crowd",votes:"votes",crowdPick:"The crowd picked",aiPick:"The AI picked",whoWins:"Who is right more often when they disagree?",peekFull:"Full page: analysis, markets, your pick →",close:"Close",model:"Model",sealedAt:"Sealed before kick-off, never changes",notSealed:"Not sealed yet: sealed 10 to 45 min before kick-off",hit:"Right ✓",miss:"Wrong ✗",home:"Win",away:"Win",brand:"HADAF",h1:"Today's matches and sealed forecasts",sub:"AI forecasts are sealed before kick-off and never change. Scores update by themselves.",
   trust:"Every forecast is sealed and written to a hash chain.",verify:"Verify it yourself",login:"Sign in",more:"All matches and other days →",cta:"Seal your pick and take on the AI →",
   legal:"Forecasts only, no betting. Not financial advice.",fl:"Terms",fd:"Open data",fv:"Verify",upd:"Updated",
-  nav:[["All matches","/home?all=1"],["AI track record","/ai"],["Value","/value"],["Leaderboard","/leaders"],["Smart slip","/slip"],["Streamers","/creator"]],
+  nav:[["AI track record","/ai"],["Value","/value"],["Leaderboard","/leaders"],["Smart slip","/slip"],["Streamers","/creator"]],
   all:"All",live:"Live",sealed:"Sealed",post:"Final",soon:"Sealed before kick-off",end:"Full time",draw:"Draw",
   aiSealed:"AI sealed",prelim:"Early forecast",changes:"(may change until sealed)",
   in:function(h,m){return h?"in "+h+"h "+m+"m":"in "+m+" min"},
@@ -42,6 +42,12 @@ function pickLang(){var c=cookie("hadaf_lang");if(c==="ar"||c==="fr"||c==="en")r
 var L=pickLang(),T=TX[L];
 var q=new URLSearchParams(location.search),s0=q.get("s")||"";
 var sport=FROM_SITE[s0]||s0,only="",data=[],loaded=false;
+// الأيام والدوري (كانو في /home السيرفر، دركا هنا في المتصفح): ?d=YYYY-MM-DD ?l=slug ?live=1
+function dz(o){return new Date(Date.now()+o*864e5).toLocaleDateString("en-CA",{timeZone:"Africa/Algiers"})}
+var DOFF=[-1,0,1,2],d0=q.get("d")||"",doff=0;DOFF.forEach(function(o){if(dz(o)===d0)doff=o});
+var league=q.get("l")||"";if(q.get("live"))only="live";
+function sync(){var u=new URLSearchParams();if(sport)u.set("s",sport);if(doff)u.set("d",dz(doff));if(league)u.set("l",league);if(only==="live")u.set("live","1");
+ var t=u.toString();try{history.replaceState(null,"",t?"/?"+t:"/")}catch(e){}}
 function img(u){return u&&/^https:\/\//.test(u)?'<img src="'+esc(u)+'" alt="" loading="lazy" referrerpolicy="no-referrer">':""}
 function rec(s){if(!s||!/^\d+(-\d+){1,2}$/.test(s))return null;var a=s.split("-").map(Number);return a.length===3?{w:a[0],d:a[1],l:a[2]}:{w:a[0],d:0,l:a[1]}}
 function str(r){return (r.w+0.4*r.d+2)/(r.w+r.d+r.l+4)}
@@ -77,6 +83,12 @@ function card(m,i){
   (function(){var V=vd(p,three,m);return '<div class="pick vd-'+V.t+'"><b>'+esc(V.head)+'</b>'+(sealed?"":' <span class="note">⏳ '+T.changes+'</span>')+'<div class="note">'+esc(V.sub)+'</div></div>'})()}
  var key=m.s+":"+m.e;byE[key]=m;return '<a class="card" data-e="'+esc(key)+'" href="'+href+'" style="animation-delay:'+Math.min(i,8)*40+'ms"><div class="top">'+img(m.ll)+'<span class="lg">'+esc(m.l||"")+'</span>'+(dis(m)?'<span class="badge b-dis">⚡ '+T.dis+'</span>':"")+badge+'</div>'+
  '<div class="row"><div class="tm">'+img(m.hl)+'<span>'+esc(m.h)+'</span></div><div class="mid">'+mid+'</div><div class="tm">'+img(m.al)+'<span>'+esc(m.a)+'</span></div></div>'+pr+'</a>'}
+var BIGL=["uefa.champions","eng.1","esp.1","alg.1","ita.1","ger.1","fra.1","caf.champions","uefa.europa","ksa.1","nba"];
+function daysNav(){var el=$("#days");if(!el)return;el.innerHTML=DOFF.map(function(o,i){return '<button class="chip'+(o===doff?" on":"")+'" data-d="'+o+'">'+esc(T.days[i])+'</button>'}).join("")}
+function lgNav(){var el=$("#lgs");if(!el)return;var c={},nm={};data.forEach(function(m){if(sport&&m.s!==sport)return;var k=m.sl||m.l;c[k]=(c[k]||0)+1;nm[k]=m.l});
+ var ks=Object.keys(c).sort(function(a,b){var ia=BIGL.indexOf(a),ib=BIGL.indexOf(b);ia=ia<0?99:ia;ib=ib<0?99:ib;return ia-ib||c[b]-c[a]}).slice(0,14);
+ if(league&&ks.indexOf(league)<0&&c[league])ks.unshift(league);
+ el.innerHTML=ks.length>1?'<button class="chip'+(!league?" on":"")+'" data-lg="">'+esc(T.allLg)+'</button>'+ks.map(function(k){return '<button class="chip'+(k===league?" on":"")+'" data-lg="'+esc(k)+'">'+esc(nm[k]||k)+'<span class="n">'+c[k]+'</span></button>'}).join(""):""}
 function chips(){var n={};data.forEach(function(m){n[m.s]=(n[m.s]||0)+1});
  var ks=Object.keys(T.sp).filter(function(k){return n[k]||k===sport});
  var lv=data.filter(function(m){return m.st==="in"}).length;var nd=data.filter(dis).length;
@@ -85,16 +97,22 @@ function chips(){var n={};data.forEach(function(m){n[m.s]=(n[m.s]||0)+1});
   (lv?'<button class="chip'+(only==="live"?" on":"")+'" data-o="live">🔴 '+T.live+'<span class="n">'+lv+'</span></button>':"")+
   '<button class="chip'+(only==="seal"?" on":"")+'" data-o="seal">🔒 '+T.sealed+'</button>'+
   (nd?'<button class="chip'+(only==="dis"?" on":"")+'" data-o="dis">⚡ '+T.disChip+'<span class="n">'+nd+'</span></button>':"")}
-function render(){if(!loaded)return;chips();
- var l=data.filter(function(m){return !sport||m.s===sport});
+function render(){if(!loaded)return;chips();daysNav();lgNav();sync();
+ var l=data.filter(function(m){return (!sport||m.s===sport)&&(!league||(m.sl||m.l)===league)});
  if(only==="live")l=l.filter(function(m){return m.st==="in"});if(only==="seal")l=l.filter(function(m){return m.p});if(only==="dis")l=l.filter(dis);
- $("#list").innerHTML=l.length?l.map(card).join(""):'<div class="empty">'+T.empty+' <a href="/home?all=1">'+T.emptyA+'</a>.</div>'}
+ $("#list").innerHTML=l.length?l.map(card).join(""):'<div class="empty">'+T.empty+' <a href="/?d='+dz(1)+'">'+T.emptyA+'</a>.</div>'}
 function texts(){document.documentElement.lang=L;document.documentElement.dir=L==="ar"?"rtl":"ltr";
  ["brand","h1","sub","trust","verify","login","more","cta","legal","fl","fd","fv"].forEach(function(k){var e=document.getElementById(k);if(e)e.textContent=T[k]});
+ if(doff!==0&&$("#h1"))$("#h1").textContent=T.days[DOFF.indexOf(doff)]+" · "+new Date(dz(doff)+"T12:00:00Z").toLocaleDateString(LOC[L]||"en-GB",{day:"numeric",month:"long",timeZone:"UTC"});
  $("#nav").innerHTML=T.nav.map(function(x){return '<a href="'+x[1]+'">'+esc(x[0])+'</a>'}).join("");
  Array.prototype.forEach.call(document.querySelectorAll("#langs button"),function(b){b.className=b.getAttribute("data-l")===L?"on":"";b.setAttribute("aria-pressed",b.getAttribute("data-l")===L?"true":"false")})}
 // نظرة سريعة: أول ضغطة على كرت تفتح ورقة من نفس البيانات (بلا طلب للـ Worker)، والزر يفتح الصفحة الكاملة.
 var byE={},opener=null,dlg=$("#peek");
+// الصفحة الثابتة تاع الماتش (scripts/seo_pages.mjs): تتحل في لحظة وبلا سيرفر. نفس الـ slug بالضبط.
+function slug(x){return String(x||"").normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/ß/g,"ss").replace(/ø/g,"o").replace(/æ/g,"ae").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,60)}
+var SEO_SL={nba:1,wnba:1,nfl:1,nhl:1,mlb:1,ufc:1,"college-football":1,"mens-college-basketball":1};
+function stat(m){if(m.s!=="soccer"&&!SEO_SL[m.sl])return null;var h=slug(m.h)||"home",a=slug(m.a)||"away",d=new Date(m.k).toLocaleDateString("en-CA",{timeZone:"Africa/Algiers"});
+ return L==="ar"?"/ar/m/tawaqqu-"+h+"-vs-"+a+"-"+d:L==="fr"?"/fr/m/pronostic-"+h+"-"+a+"-"+d:"/en/m/"+h+"-vs-"+a+"-prediction-"+d}
 function peek(m){var live=m.st==="in",post=m.st==="post",sealed=!!m.p,p=sealed?m.p.map(function(x){return x==null?0:+x}):prelim(m),three=!!THREE[m.s];
  var href="/match/"+encodeURIComponent(m.s+"-"+(m.sl||"all")+":"+m.e),pk=null,res="";
  var score=live||post?'<b dir="ltr" style="font:800 34px/1 \'Barlow Condensed\',Cairo,sans-serif">'+(L==="ar"?esc(m.sa==null?"–":m.sa)+" : "+esc(m.sh==null?"–":m.sh):esc(m.sh==null?"–":m.sh)+" : "+esc(m.sa==null?"–":m.sa))+'</b><div class="note">'+(live?'<span class="dot"></span>'+esc(m.c||T.live):T.end)+'</div>'
@@ -107,26 +125,34 @@ function peek(m){var live=m.st==="in",post=m.st==="post",sealed=!!m.p,p=sealed?m
   '<div class="top">'+img(m.ll)+'<span class="lg" id="pk-t">'+esc(m.l||"")+'</span></div>'+
   '<div class="big"><div>'+img(m.hl)+'<div class="nm">'+esc(m.h)+'</div></div><div>'+score+'</div><div>'+img(m.al)+'<div class="nm">'+esc(m.a)+'</div></div></div>'+rows+
   (dis(m)?'<div class="disbox">⚡ <b>'+T.disChip+'</b><br>'+T.aiPick+': <b>'+esc(side(m,argmax(m.p,three)))+'</b><br>'+T.crowdPick+' (<bdi dir="ltr">'+(+m.cn)+'</bdi> '+T.votes+'): <b>'+esc(side(m,argmax(m.cr,three)))+'</b> <bdi dir="ltr">'+pc(+m.cr[argmax(m.cr,three)])+'%</bdi><br><a href="/ai">'+T.whoWins+'</a></div>':"")+'<ul class="facts"><li>'+(sealed?"🔒 "+T.sealedAt+res:"⏳ "+(post||live?T.prelim:T.notSealed))+'</li>'+(sealed&&m.v?'<li>'+T.model+': <bdi dir="ltr">'+esc(m.v)+'</bdi></li>':"")+(sealed?'<li>🔐 <a href="/verify?q='+encodeURIComponent(m.e)+'" style="color:var(--gold)">'+T.receipt+'</a></li>':"")+'</ul>'+
-  '<a class="go" href="'+href+'">'+T.peekFull+'</a>';
+  '<a class="go" href="'+esc(stat(m)||href)+'" data-alt="'+href+'">'+T.peekFull+'</a>';
  $("#pk-x").addEventListener("click",function(){dlg.close()});
  try{dlg.showModal();history.pushState({peek:1},"")}catch(e){location.href=href}}
 if(dlg&&typeof dlg.showModal==="function"){
  $("#list").addEventListener("click",function(e){var a=e.target.closest("a.card");if(!a||e.ctrlKey||e.metaKey||e.shiftKey||e.button)return;var m=byE[a.getAttribute("data-e")];if(!m)return;e.preventDefault();opener=a;peek(m)});
  dlg.addEventListener("click",function(e){if(e.target===dlg)dlg.close()});
+ // إذا الصفحة الثابتة مازال ما تبناتش (ماتش جديد)، نروحو للصفحة الكاملة
+ dlg.addEventListener("click",function(e){var a=e.target.closest("a.go");if(!a||!a.getAttribute("data-alt")||a.getAttribute("href")===a.getAttribute("data-alt"))return;e.preventDefault();
+  fetch(a.getAttribute("href"),{method:"HEAD"}).then(function(r){location.href=r.ok?a.getAttribute("href"):a.getAttribute("data-alt")}).catch(function(){location.href=a.getAttribute("data-alt")})});
  dlg.addEventListener("close",function(){if(history.state&&history.state.peek)history.back();if(opener)opener.focus()});
  addEventListener("popstate",function(){if(dlg.open)dlg.close()});
 }
 $("#chips").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;var s=b.getAttribute("data-s"),o=b.getAttribute("data-o");if(s!==null)sport=s;if(o)only=only===o?"":o;render()});
+var dn=$("#days");if(dn)dn.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;var o=+b.getAttribute("data-d");if(o===doff)return;doff=o;league="";loaded=false;
+ $("#list").innerHTML='<div class="sk"></div><div class="sk"></div><div class="sk"></div>';daysNav();texts();load()});
+var lgn=$("#lgs");if(lgn)lgn.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;league=b.getAttribute("data-lg")||"";render();window.scrollTo({top:$("#list").offsetTop-120,behavior:"smooth"})});
 $("#langs").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;L=b.getAttribute("data-l");T=TX[L];
  document.cookie="hadaf_lang="+L+"; path=/; max-age=31536000; samesite=lax; secure";texts();render();stamp()});
 var last=Date.now(),at=null;
 ["pointerdown","keydown","scroll","visibilitychange"].forEach(function(e){document.addEventListener(e,function(){last=Date.now()},{passive:true})});
 function stamp(){if(at)$("#upd").textContent=T.upd+" "+tm(at)}
 function load(){
- return fetch(SUPA+"/rest/v1/rpc/hadaf_today",{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:"{}"})
+ // اليوم: hadaf_today (المباشر أولا، يتجدد). الأيام الأخرى: hadaf_day (sql/048)
+ var fn=doff===0?"hadaf_today":"hadaf_day",body=doff===0?"{}":JSON.stringify({p_date:dz(doff)});
+ return fetch(SUPA+"/rest/v1/rpc/"+fn,{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:body})
   .then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})
   .then(function(j){data=Array.isArray(j)?j:[];loaded=true;render();at=new Date().toISOString();stamp()})
-  .catch(function(){if(!loaded)$("#list").innerHTML='<div class="err">'+T.err+' <a href="/home?all=1">'+T.errA+'</a></div>'})}
+  .catch(function(){if(!loaded)$("#list").innerHTML='<div class="err">'+T.err+'</div>'})}
 function tick(){var live=data.some(function(m){return m.st==="in"}),wait=live?60000:300000;
  setTimeout(function(){if(!document.hidden&&Date.now()-last<1200000)load().then(tick);else tick()},wait)}
 document.addEventListener("visibilitychange",function(){if(!document.hidden&&at&&Date.now()-Date.parse(at)>60000)load()});
