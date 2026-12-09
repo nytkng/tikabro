@@ -42,3 +42,9 @@ test("static home: نظرة سريعة على الماتش بلا طلب جدي�
   assert.match(today,/showModal\(\)/);assert.match(today,/e\.ctrlKey\|\|e\.metaKey/); // ctrl/cmd يفتح الصفحة الكاملة عادي
   assert.equal((today.match(/fetch\(/g)||[]).length,1,"طلب بيانات واحد برك (hadaf_today)");
 });
+
+test("static home: الخلاف يحتاج رأي الجمهور المختوم (sql/038)، وبلاه ما يبان والو", ()=>{
+  assert.match(today,/m\.p&&m\.cr&&m\.cn>=3/);
+  const sql=readFileSync(new URL("../sql/038_today_crowd.sql",import.meta.url),"utf8");
+  assert.match(sql,/'cr', case when coalesce\(p\.crowd_n, 0\) >= 3/);assert.doesNotMatch(sql,/\b(delete|drop|truncate|insert|update)\b/i);
+});

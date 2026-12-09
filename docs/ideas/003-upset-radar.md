@@ -7,3 +7,5 @@ Data / free limits: existing crowd_* and mkt_* columns; add `disagree` to `hadaf
 Proof: the tally with n on /ai.
 First PR: compute in SQL function, show on /go, tally on /ai.
 Done when: shown at 390 px with live data.
+
+Status 2026-12-09: part 1 tally on /ai (#84). Part 2: the static home "/" shows a "⚡ vs the crowd" badge, a filter chip and a details box in the match peek, from `cr`/`cn` added to `hadaf_today` by `sql/038_today_crowd.sql` (owner runs it).

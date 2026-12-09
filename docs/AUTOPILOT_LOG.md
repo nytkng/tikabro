@@ -13,3 +13,4 @@ One line per session: date (Algiers) · PR · what shipped · next.
 - 2026-12-09 · #87 · "/" is a static page (0 Worker requests, Cloudflare static assets); full home at /home; signed-in players go straight to /home · next: /live and /creator shells
 - 2026-12-09 · #88 · gold quest bar on /me (how far from earning Gold free this month) · idea 006 match peek on static home
 - 2026-12-09 · #89 · match peek on the static home: first tap opens a sheet (sealed %, score, model, right/wrong) from data already loaded, 0 Worker requests; second tap opens /match · next: Worker requests alarm
+- 2026-12-09 · #90 · static home: ⚡ AI vs the crowd badge, filter and peek box (idea 003 part 2), needs sql/038 · next: Worker requests alarm
