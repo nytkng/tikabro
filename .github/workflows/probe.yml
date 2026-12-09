@@ -27,3 +27,22 @@ jobs:
           print("total",B(s),"| inline scripts",sum(map(B,sc)),"| flight (RSC)",sum(map(B,fl)))
           for n,r in [("svg",r"<svg.*?</svg>"),("style=",r'style="[^"]*"'),("class=",r'class="[^"]*"'),("img",r"<img[^>]*>"),("a /match",r'<a[^>]*href="/match/[^>]*>')]:
             m=re.findall(r,s,re.S);print(n,len(m),sum(map(B,m)))
+          # تداخل HTML غالط (المتصفح يصلّحو ويخلّي React يغلط في hydration: خطأ 418)
+          from html.parser import HTMLParser
+          BLOCK={"div","section","ul","ol","table","h1","h2","h3","h4","h5","h6","p","figure","details","header","footer","nav","form","aside","dl","pre","blockquote","hr","main","article"}
+          VOID={"area","base","br","col","embed","hr","img","input","link","meta","source","track","wbr","path","circle","rect","line","stop","polyline","polygon","ellipse","use"}
+          class C(HTMLParser):
+            def __init__(s):super().__init__();s.st=[];s.bad=[]
+            def handle_starttag(s,t,a):
+              if t in ("a","button","form") and t in s.st:s.bad.append(f"<{t}> inside <{t}> after {s.st[-4:]}")
+              if t in BLOCK and "p" in s.st:s.bad.append(f"<{t}> inside <p> after {s.st[-4:]}")
+              if s.st and s.st[-1] in ("table","tbody","thead","tfoot","tr") and t not in ("caption","colgroup","col","thead","tbody","tfoot","tr","td","th","script","template","style"):s.bad.append(f"<{t}> directly in <{s.st[-1]}> after {s.st[-4:]}")
+              if t not in VOID and not t.endswith("/"):s.st.append(t)
+            def handle_startendtag(s,t,a):pass
+            def handle_endtag(s,t):
+              if t in s.st:
+                while s.st and s.st.pop()!=t:pass
+            def handle_data(s,d):
+              if d.strip() and s.st and s.st[-1] in ("table","tbody","thead","tr"):s.bad.append(f"text {d.strip()[:30]!r} in <{s.st[-1]}>")
+          c=C();c.feed(s.split("<script")[0] if False else re.sub(r"<script[^>]*>.*?</script>","",s,flags=re.S))
+          print("nesting issues",len(c.bad));[print(" ",x) for x in c.bad[:12]]

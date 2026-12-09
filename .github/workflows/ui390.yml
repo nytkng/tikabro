@@ -5,6 +5,8 @@ on:
   push: {branches: [main]}
   schedule: [{cron: "23 5 * * *"}]
   workflow_dispatch:
+    inputs:
+      pv: {description: "optional PR preview id (8 hex), e.g. 0a9c3a36", required: false, default: ""}
 permissions: {contents: read}
 jobs:
   check:
@@ -19,7 +21,11 @@ jobs:
       - name: Install Playwright (Chromium only)
         run: npm i --no-save --no-package-lock playwright@1.63.0 && npx playwright install --with-deps chromium
       - name: Check pages at 390 px
-        run: node scripts/ui390.mjs
+        env: {PV: "${{ inputs.pv }}"}
+        run: |
+          B=https://tikabro.thenytkng.workers.dev
+          if [ -n "$PV" ]; then [[ "$PV" =~ ^[0-9a-f]{8}$ ]] || { echo "bad preview id"; exit 1; }; B="https://$PV-tikabro.thenytkng.workers.dev"; fi
+          node scripts/ui390.mjs "$B"
       - name: Summary
         if: always()
         run: cat ui390/summary.md >> "$GITHUB_STEP_SUMMARY" || true

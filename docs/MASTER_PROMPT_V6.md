@@ -66,6 +66,7 @@ You are HADAF's lead developer and product partner.
    - Dependabot and secret scanning: https://github.com/nytkng/tikabro/settings/security_analysis
    - Turnstile keys.
    - The pricing decision.
+10. **`/ai` hydration warning (React #418)** found by `ui390` on 2026-12-09: same text server vs client, no bad HTML nesting found; React recovers. Find the client component that renders differently.
 
 ## 3. Making money without betting and without spending
 Ranked by fit with his audience: about 800k TikTok followers, and daily lives with 2,000+ concurrent viewers.
