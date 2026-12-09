@@ -22,3 +22,4 @@ One line per session: date (Algiers) · PR · what shipped · next.
 - 2026-12-09 · #97 · daily brief on /me (form for all; weakest league + today's strongest sealed value for Gold), /value board shared in lib/valueBoard.ts · next: TipsAudit benchmark when a newer export lands
 - 2026-12-09 · #98 · /go now forwards to the static home "/" (keeps the old live link); sitemap/llms.txt point to "/" · next: owner decision on /value (14% won, −75% in 30 days)
 - 2026-12-09 · #99 · seal receipt link in the static peek (/verify?q=<match>) · next: owner answer on /value
+- 2026-12-09 · #PR · quality: tests for the comment filter and saved slips (+9); comment filter now blocks "الرهان/والرهان/بالرهان" and spaced brands ("1 x bet"), stops flagging dates like 09.12.2026 as phones; tests can import lib files with extensionless imports (tests/_load.ts) · idea 007 offline today · next: idea 007
