@@ -2,11 +2,14 @@ export const dynamic = "force-dynamic";
 import {db} from "@/lib/db";
 import {getLang} from "@/lib/lang";
 import {t} from "@/lib/i18n";
+import {currentPlayer} from "@/lib/auth";
 export async function generateMetadata(){return {title:t(await getLang(),"ld.title")}}
 type Row={nick:string;n:number;hits:number;points:number};
 type Ai={n:number;hits:number;points:number};
-export default async function Leaders({searchParams}:{searchParams:Promise<{r?:string}>}){
-  const {r}=await searchParams;const all=r==="all";const lang=await getLang();
+export default async function Leaders({searchParams}:{searchParams:Promise<{r?:string;s?:string}>}){
+  const {r,s:sc}=await searchParams;const all=r==="all";const lang=await getLang();
+  const me=await currentPlayer().catch(()=>null);const fr=sc==="friends"&&!!me;
+  const L3=(ar:string,f:string,en:string)=>lang==="fr"?f:lang==="en"?en:ar;
   const since=all?"2020-01-01T00:00:00Z":new Date(Date.now()-7*864e5).toISOString();
   const post=(b:object)=>({method:"POST",body:JSON.stringify(b)});
   const [rows,ai]=await Promise.all([
@@ -19,10 +22,26 @@ export default async function Leaders({searchParams}:{searchParams:Promise<{r?:s
   const list:(Row&{ai?:boolean})[]=[...(rows||[])];
   if(a&&a.n>0)list.push({nick:t(lang,"ld.ai"),n:a.n,hits:a.hits,points:a.points,ai:true});
   list.sort((x,y)=>y.points-x.points);
+  // نطاق "أصحابي" (V7 #5): أعضاء المجموعات اللي راك فيهم + أنت + الـ AI. بلا SQL جديدة (group_members موجود).
+  let friends:Set<string>|null=null;
+  if(fr&&me){const gs=(await db<{group_id:string}[]>(`group_members?player_id=eq.${me.id}&select=group_id&limit=50`).catch(()=>null))??[];
+    const ids=gs.map(g=>g.group_id).filter(x=>/^[0-9a-f-]{36}$/i.test(x));
+    const mem=ids.length?(await db<{players:{nick:string}|null}[]>(`group_members?group_id=in.(${ids.join(",")})&select=players(nick)&limit=2000`).catch(()=>null))??[]:[];
+    friends=new Set([me.nick,...mem.map(m=>m.players?.nick).filter((x):x is string=>!!x)])}
+  if(friends){const keep=list.filter(x=>x.ai||friends!.has(x.nick));list.length=0;list.push(...keep)}
+  const myRank=me?list.findIndex(x=>!x.ai&&x.nick===me.nick)+1:0;const humans=list.filter(x=>!x.ai).length;
+  const topPct=myRank&&humans?Math.max(1,Math.ceil(100*myRank/humans)):null;
   const top3=list.slice(0,3),rest=list.slice(3);
   const med=["#FFC857","#C9CCE0","#D08B5B"];
   const nameEl=(x:typeof list[0])=>x.ai?<bdi>{x.nick}</bdi>:<a href={`/u/${encodeURIComponent(x.nick)}`} className="hover:text-violet"><bdi>{x.nick}</bdi></a>;
-  const tabs=<div className="seg mb-1">{[["/leaders",t(lang,"ld.week"),!all],["/leaders?r=all",t(lang,"ld.all"),all]].map(([h,l,on])=><a key={String(h)} href={String(h)} aria-current={on?"page":undefined} className={"flex-1 h-11 rounded-[10px] grid place-items-center text-sm "+(on?"bg-[var(--surface-2)] text-white font-semibold shadow-[inset_0_0_0_1px_rgba(255,176,32,.45)]":"text-[#C9CCE0] hover:bg-hover")}>{l}</a>)}</div>;
+  const q=(o:{r?:string;s?:string})=>{const u=new URLSearchParams();const rr=o.r??(all?"all":"");const ss=o.s??(fr?"friends":"");if(rr)u.set("r",rr);if(ss)u.set("s",ss);const x=u.toString();return "/leaders"+(x?"?"+x:"")};
+  const scope=me?<div className="seg mb-1">{[[q({s:""}),L3("العالم","Monde","Global"),!fr],[q({s:"friends"}),L3("أصحابي","Mes amis","Friends"),fr]].map(([h,l,on])=><a key={String(h)} href={String(h)} aria-current={on?"page":undefined} style={on?{color:"#0B0C09",background:"#C6F432"}:undefined} className={"flex-1 h-11 rounded-[10px] grid place-items-center text-sm font-semibold "+(on?"":"text-mute")}>{l}</a>)}</div>:null;
+  const mine=me&&myRank>0?<section className="rounded-[22px] p-4 flex items-center gap-4 text-[#0B0C09]" style={{background:"linear-gradient(120deg,#E9FFB0,#B9F0FF 55%,#FFE3A3)",boxShadow:"inset 0 1px 0 rgba(255,255,255,.6),0 18px 36px -22px rgba(198,244,50,.5)"}}>
+    <div className="flex-1 min-w-0"><div className="text-[11px] font-bold uppercase tracking-wider opacity-70">{L3("ترتيبك","Ton rang","Your rank")}</div>
+      <b className="font-display text-4xl leading-none tabular-nums" dir="ltr">#{myRank}</b><div className="text-xs opacity-75 mt-1">{L3(`من ${humans} لاعب`,`sur ${humans} joueurs`,`of ${humans} players`)}</div></div>
+    {topPct!==null&&<div className="text-end"><div className="text-[11px] font-bold uppercase tracking-wider opacity-70">{L3("من أحسن","Dans le top","Top")}</div><b className="font-display text-4xl leading-none tabular-nums" dir="ltr">{topPct}%</b></div>}
+  </section>:null;
+  const tabs=<div className="seg mb-1">{[[q({r:""}),t(lang,"ld.week"),!all],[q({r:"all"}),t(lang,"ld.all"),all]].map(([h,l,on])=><a key={String(h)} href={String(h)} aria-current={on?"page":undefined} className={"flex-1 h-11 rounded-[10px] grid place-items-center text-sm "+(on?"bg-[var(--surface-2)] text-white font-semibold shadow-[inset_0_0_0_1px_rgba(255,176,32,.45)]":"text-[#C9CCE0] hover:bg-hover")}>{l}</a>)}</div>;
   // ترتيب البوديوم: الثاني، الأول، الثالث
   const pod=[top3[1],top3[0],top3[2]].map((x,k)=>x?{x,r:[2,1,3][k]}:null);
   return(<div className="flex flex-col gap-5">
@@ -34,7 +53,9 @@ export default async function Leaders({searchParams}:{searchParams:Promise<{r?:s
       <div className={"w-full rounded-t-xl border border-b-0 grid place-items-center pt-2 "+(o.x.ai?"border-amber/50 bg-amber/10":"border-[var(--edge)] bg-white/[.04]")} style={{height:o.r===1?96:o.r===2?72:56}}>
        <span><b className="font-display text-2xl text-white tabular-nums block leading-none">{o.x.points}</b><span className="text-[10px] text-mute">{t(lang,"ld.pts")}</span></span></div></div>:<div key={k}/>)}</div>}
    </div></header>
+   {scope}
    {tabs}
+   {mine}
    {rows===null?<p className="panel p-5 text-mute leading-7">{t(lang,"ld.db")}</p>
    :list.length?(rest.length>0&&<ol className="panel p-2" start={4}>{rest.map((x,i)=><li key={x.nick} className={"flex items-center gap-3 min-h-[56px] px-3 rounded-xl "+(x.ai?"bg-amber/10 "+(lang==="ar"?"shadow-[inset_-3px_0_0_#FFB020]":"shadow-[inset_3px_0_0_#FFB020]")+"":"")+(i?" border-t border-[var(--edge)]":"")}>
      <b className="w-7 text-center tabular-nums text-mute">{i+4}</b>

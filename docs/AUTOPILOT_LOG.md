@@ -28,3 +28,4 @@ One line per session: date (Algiers) · PR · what shipped · next.
 - 2026-12-09 · #103 · line-up pitch: kit avatars in real team colours (ESPN color/alternateColor, contrast + clash checks, gold GK, name pills) · owner kept /value visible; next: ticket wallet /me/tickets
 - 2026-12-09 · #104 · ticket wallet /me/tickets: every sealed pick as a ticket (open / won holo / lost), you vs the AI, story link; link from /me · next: bento cockpit tiles
 - 2026-12-09 · #105 · /me bento tiles (Level + progress, hit rate, streak, points, peer) in colour, ref 3 · next: rankings tabs Friends/Club/Global
+- 2026-12-09 · #NN · /leaders: Global / Friends scope (members of your groups) + holo 'your rank · top x%' card · next: notch-tab widgets (countdown, live strip)
