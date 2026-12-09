@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; connect-src https://tyhlxkcyyysyabkyyxtb.supabase.co; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0B0C09">
+<title>هدف · Stage</title>
+<link rel="icon" href="/icons/icon-192.png">
+<style>
+/* /stage: شاشة اللايف تاع Tikabro (OBS ولا تيليفون). ملف ثابت: 0 طلبات Worker مهما كان عدد المتفرجين. البيانات من rpc/hadaf_today مباشرة. */
+:root{--bg:#0B0C09;--s1:#151618;--s2:#1C1D20;--ink:#F5F6F2;--mute:#A3A6A0;--lime:#C6F432;--gold:#FFB020;--live:#FF4D4D;--edge:rgba(255,255,255,.1)}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Cairo","IBM Plex Sans Arabic",system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums;overflow:hidden}
+body::before{content:"";position:fixed;inset:-20vmax;z-index:-1;background:radial-gradient(40vmax 32vmax at 80% 8%,rgba(198,244,50,.13),transparent 70%),radial-gradient(36vmax 30vmax at 10% 90%,rgba(255,176,32,.08),transparent 70%);animation:drift 40s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate3d(-4vmax,3vmax,0)}}
+.st{height:100vh;height:100dvh;display:grid;gap:2vmin;padding:2.4vmin;grid-template-columns:1.35fr 1fr;grid-template-rows:auto 1fr auto;grid-template-areas:"top top" "spot list" "cta cta"}
+@media (max-aspect-ratio:1/1){.st{grid-template-columns:1fr;grid-template-rows:auto auto 1fr auto;grid-template-areas:"top" "spot" "list" "cta"}}
+.top{grid-area:top;display:flex;align-items:center;gap:2vmin}
+.logo{width:6vmin;height:6vmin;min-width:34px;min-height:34px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:3vmin;color:var(--gold);box-shadow:inset 0 0 0 .35vmin var(--gold),inset 0 0 0 .7vmin var(--bg),inset 0 0 0 .9vmin rgba(255,176,32,.55);transform:rotate(-6deg)}
+.brand{font:800 5vmin/1 "Cairo",sans-serif}
+.tag{font-size:2.2vmin;color:var(--mute)}
+.sp{flex:1}
+.onair{display:inline-flex;align-items:center;gap:1vmin;padding:.8vmin 2vmin;border-radius:999px;background:rgba(255,77,77,.14);color:#FFB3B3;font-weight:800;font-size:2.2vmin}
+.dot{width:1.4vmin;height:1.4vmin;border-radius:50%;background:var(--live);box-shadow:0 0 0 0 rgba(255,77,77,.7);animation:pulse 1.6s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 1.6vmin rgba(255,77,77,0)}100%{box-shadow:0 0 0 0 rgba(255,77,77,0)}}
+.clock{font:800 3.4vmin/1 "Barlow Condensed","Cairo",sans-serif;color:var(--mute)}
+.card{border-radius:3vmin;border:1px solid transparent;background:linear-gradient(180deg,var(--s2),var(--s1)) padding-box,linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.03) 45%) border-box;box-shadow:0 3vmin 6vmin -4vmin rgba(0,0,0,.9)}
+.spot{grid-area:spot;padding:3vmin;display:flex;flex-direction:column;gap:2vmin;position:relative;overflow:hidden;min-height:0}
+.spot::after{content:"";position:absolute;inset:auto -10% -40% -10%;height:60%;background:radial-gradient(closest-side,rgba(198,244,50,.12),transparent);pointer-events:none}
+.lg{display:flex;align-items:center;gap:1.2vmin;color:var(--mute);font-size:2.2vmin;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lg img{width:3vmin;height:3vmin;object-fit:contain}
+.badge{margin-inline-start:auto;flex-shrink:0;padding:.5vmin 1.6vmin;border-radius:999px;font-size:2vmin;font-weight:800}
+.b-seal{background:rgba(255,176,32,.14);color:var(--gold)}
+.b-pre{background:rgba(255,255,255,.07);color:var(--mute)}
+.b-live{background:rgba(255,77,77,.16);color:#FFB3B3}
+.vs{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:2vmin;text-align:center}
+.tm img{width:11vmin;height:11vmin;object-fit:contain;display:block;margin:0 auto 1vmin}
+.tm .ph{width:11vmin;height:11vmin;border-radius:50%;margin:0 auto 1vmin;display:grid;place-items:center;font:800 5vmin/1 "Cairo";background:rgba(255,255,255,.06);color:var(--mute)}
+.tm b{display:block;font:800 3.6vmin/1.15 "Cairo",sans-serif;overflow-wrap:anywhere}
+.mid b{display:block;font:800 7vmin/1 "Barlow Condensed","Cairo",sans-serif}
+.mid small{display:block;color:var(--mute);font-size:2.2vmin;margin-top:.6vmin}
+.pick{display:flex;align-items:baseline;justify-content:center;gap:2vmin;flex-wrap:wrap;text-align:center}
+.pick .k{font-size:2.6vmin;color:var(--mute)}
+.pick .v{font:800 6vmin/1 "Cairo",sans-serif;color:var(--lime)}
+.pick .p{font:800 6vmin/1 "Barlow Condensed",sans-serif;color:var(--lime)}
+.bar{display:flex;height:2vmin;border-radius:999px;overflow:hidden;background:rgba(255,255,255,.06);gap:.3vmin}
+.bar i{display:block;height:100%;transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.ih{background:var(--lime)}.id{background:#6B6F66}.ia{background:var(--live)}
+.lab{display:flex;justify-content:space-between;font-size:2.2vmin;color:var(--mute);margin-top:-1vmin}
+.duel{display:grid;grid-template-columns:1fr 1fr;gap:1.6vmin}
+.duel div{border-radius:2vmin;padding:1.6vmin 2vmin;background:rgba(255,255,255,.04);text-align:center}
+.duel small{display:block;color:var(--mute);font-size:2vmin}
+.duel b{font:800 3.2vmin/1.2 "Cairo",sans-serif}
+.duel .ai b{color:var(--lime)}.duel .cr b{color:var(--gold)}
+.dots{display:flex;gap:1vmin;justify-content:center;margin-top:auto}
+.dots i{width:1.2vmin;height:1.2vmin;border-radius:50%;background:rgba(255,255,255,.18)}
+.dots i.on{background:var(--lime);width:3.6vmin;border-radius:999px;transition:width .3s}
+.list{grid-area:list;display:flex;flex-direction:column;gap:1.2vmin;min-height:0;overflow:hidden}
+.score{flex-shrink:0;padding:1.6vmin 2.4vmin;display:flex;align-items:center;gap:2vmin}
+.score b{font:800 5vmin/1 "Barlow Condensed",sans-serif;color:var(--lime)}
+.score span{font-size:2.2vmin;color:var(--mute)}
+.row{flex:0 1 auto;min-height:0;padding:1.4vmin 2.2vmin;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:1.6vmin;cursor:pointer;transition:transform .2s,border-color .2s}
+.row.on{transform:scale(1.02);background:linear-gradient(180deg,#24261F,var(--s1)) padding-box,linear-gradient(180deg,rgba(198,244,50,.6),rgba(198,244,50,.1)) border-box}
+.row .n{font:800 3vmin/1 "Barlow Condensed",sans-serif;color:var(--mute);width:3vmin;text-align:center}
+.row .t{min-width:0}
+.row .t b{display:block;font-size:2.4vmin;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .t small{color:var(--mute);font-size:1.9vmin;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .c{font:800 3.4vmin/1 "Barlow Condensed",sans-serif;color:var(--lime)}
+.cta{grid-area:cta;display:flex;align-items:center;gap:3vmin;padding:2vmin 3vmin;background:linear-gradient(90deg,rgba(198,244,50,.16),rgba(198,244,50,.04)) padding-box,linear-gradient(90deg,rgba(198,244,50,.7),rgba(198,244,50,.12)) border-box}
+.cta .qr{width:14vmin;height:14vmin;min-width:72px;min-height:72px;background:#fff;border-radius:1.6vmin;padding:.8vmin;flex-shrink:0}
+.cta .qr img{width:100%;height:100%;display:block;image-rendering:pixelated}
+.cta .go small{display:block;font-size:2.4vmin;color:#E6F5B8}
+.cta .go b{display:block;font:800 7vmin/1.05 "Barlow Condensed","Cairo",sans-serif;letter-spacing:.02em;color:var(--lime)}
+.cta .legal{margin-inline-start:auto;font-size:1.8vmin;color:#C9CCC4;max-width:30vmin;text-align:end}
+@media (max-aspect-ratio:1/1){.cta{flex-wrap:wrap}.cta .legal{max-width:none;margin:0;text-align:start;width:100%}.cta .go b{font-size:6.4vmin}}
+.empty{padding:4vmin;text-align:center;color:var(--mute);font-size:2.6vmin}
+.fade{animation:fade .6s ease both}
+@keyframes fade{from{opacity:0;transform:translateY(1vmin)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="st">
+ <header class="top">
+  <div class="logo">هـ</div>
+  <div><div class="brand" id="brand">هدف</div><div class="tag" id="tag">توقعات الـ AI المختومة قبل البداية</div></div>
+  <div class="sp"></div>
+  <span class="onair"><span class="dot"></span><span id="onair">LIVE مع Tikabro</span></span>
+  <span class="clock" id="clock" dir="ltr">--:--</span>
+ </header>
+ <section class="spot card" id="spot" aria-live="polite"><div class="empty" id="wait">…</div></section>
+ <section class="list" id="list"></section>
+ <footer class="cta card">
+  <div class="qr"><img src="/stage/qr.svg" alt="QR hadafbro.pages.dev"></div>
+  <div class="go"><small id="ctaTxt">ادخل من تيليفونك، ختم توقعك قبل البداية وتحدّى الـ AI</small><b dir="ltr">hadafbro.pages.dev</b></div>
+  <div class="legal" id="legal">للتوقع فقط، بلا مراهنة. مجاني 100%.</div>
+ </footer>
+</main>
+<script src="/s/stage.js"></script>
+</body>
+</html>

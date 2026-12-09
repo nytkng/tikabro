@@ -752,6 +752,7 @@ const D={
  "cr.s6":{ar:"التصويت السريع (لازم تكون مسجّل): اضغط «ابدا تصويت» على ماتش، قول الكود في اللايف، والناس يصوتو بلا تسجيل.",fr:"Vote express (connexion requise) : touchez « Lancer un vote » sur un match, annoncez le code en live, et le public vote sans inscription.",en:"Quick poll (you must be logged in): tap \"Start a poll\" on a match, say the code on stream, and viewers vote without signing up."},
  "cr.s7":{ar:"انسخ نص الدعوة وحطو في التعليقات ولا في البايو باش الناس يدخلو يتوقعو.",fr:"Copiez le texte d'invitation et mettez-le en commentaire ou dans votre bio pour que les gens viennent pronostiquer.",en:"Copy the invite text and put it in the comments or your bio so people come and predict."},
  "cr.pitch":{ar:"ديرو لايف مع جمهوركم: الناس يتوقعو، والتوب 10 يبان مباشرة في البث.",fr:"Faites un live avec votre public : les gens pronostiquent et le top 10 s'affiche en direct dans le stream.",en:"Go live with your audience: people predict, and the top 10 shows up live on stream."},
+ "cr.open_stage":{ar:"شاشة اللايف /stage (OBS ولا تيليفون)",fr:"Écran live /stage (OBS ou téléphone)",en:"Live screen /stage (OBS or phone)"},
  "cr.open_board":{ar:"افتح لوحة اللايف",fr:"Ouvrir le tableau live",en:"Open the live board"},
  "cr.copy_board":{ar:"انسخ رابط اللوحة",fr:"Copier le lien du tableau",en:"Copy board link"},
  "cr.group":{ar:"عندك دوري أصحاب؟ زيد الكود:",fr:"Vous avez une ligue entre amis ? Ajoutez le code :",en:"Got a friends league? Add the code:"},
