@@ -7,7 +7,7 @@ metadata:
 ---
 # Autopilot (tier 2, the loop)
 
-Run this loop once per session. Load `hadaf-core` first.
+Run this loop once per session. Load `hadaf-core` first, then `hadaf-evolve` (score the site, pick the pace).
 
 1. **Read state (10 min max)**: latest `main`; `docs/AUTOPILOT_LOG.md` last entry; open PRs (`gh api repos/nytkng/tikabro/pulls`); the newest `Autopilot report` and `Storage at` issues; last runs of `smoke`, `storage`, `autopilot`, `tests`.
 2. **Triage**: red check on main or health issue → fix first. Owner-blocked items (SQL, secrets, merges) → don't redo; mention once.

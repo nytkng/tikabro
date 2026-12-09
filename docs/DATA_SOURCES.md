@@ -47,3 +47,13 @@ None of these is fetched by the site at request time. They are for offline train
 | **Tremor / Tremor Blocks** (tremor.so) | React dashboard components and blocks | Licence **not verified** this session (earlier docs say MIT/Apache). | Patterns only: we copy the idea into our own CSS/SVG, never their code or Recharts (JS budget). | Check the LICENSE in the official repo before copying any code verbatim. |
 
 Rule (from `hadaf-data-sources`): a source goes live only after its licence is read in full and recorded here, with the credit line shown where the data is used.
+
+## 5. Daily harvest (2026-12-09, `harvest.yml` → GitHub Release `data-YYYY-MM`)
+| Source | Licence | Commercial | Notes |
+|---|---|---|---|
+| openfootball football.json / worldcup.json | Public domain | yes | fixtures and results |
+| Cricsheet all_json | ODC-BY (re-check wording on cricsheet.org) | yes, with attribution | ball-by-ball |
+| Retrosheet game logs (last season) | Retrosheet notice | yes, with the notice (on /credits) | MLB games |
+| Lahman / Chadwick baseballdatabank | CC BY-SA 3.0 | yes, share-alike for derived DBs | seasons since 1871 |
+| nflverse | per dataset (FTN participation CC BY-SA 4.0) | check before adding | not harvested yet |
+| **Excluded**: Jeff Sackmann tennis | CC BY-NC-SA 4.0 | **no** | non-commercial only |

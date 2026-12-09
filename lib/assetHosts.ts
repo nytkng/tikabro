@@ -9,7 +9,8 @@ export const OUR_ART=[
   "Sealed ticket cards, share cards and OG images: drawn by HADAF with next/og (CSS only).",
   "Kit avatars on line-ups: SVG jerseys drawn by HADAF in each team's colours. No player photos are used (image rights).",
   "Fonts: Cairo (SIL Open Font License), Barlow Condensed (SIL OFL), IBM Plex Sans Arabic (SIL OFL).",
-  "Data: ESPN public JSON, TheSportsDB, openfootball (public domain), schochastics/football-data (ODC-BY), TipsAudit (CC BY 4.0). Full list: docs/DATA_SOURCES.md.",
+  "Data: ESPN public JSON, TheSportsDB, openfootball (public domain), schochastics/football-data (ODC-BY), TipsAudit (CC BY 4.0), Cricsheet (ODC-BY), Lahman baseball database (CC BY-SA 3.0).",
+  "The information used here was obtained free of charge from and is copyrighted by Retrosheet. Interested parties may contact Retrosheet at www.retrosheet.org.",
 ];
 // نقبلو الهوست بالضبط ولا أي هوست فرعي تاع نفس الشركة (a1.espncdn.com، r2.thesportsdb.com…)
 const BASES=["espncdn.com","espn.com","thesportsdb.com","wikimedia.org"];

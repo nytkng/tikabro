@@ -1,0 +1,30 @@
+# جامع البيانات 24/7 (مجاني): كل نهار الساعة 01:37 UTC ينزّل مصادر رياضية مفتوحة (رخصتها تسمح بالتجاري)
+# ويحطهم في GitHub Release تاع الشهر (data-YYYY-MM). كل ملف حتى 2 GB، بلا حد للعدد المعقول، بلا دورو.
+# التخزين: سلّم V5 (Supabase للسخون، Releases/Hugging Face للأرشيف). ما يمسح والو.
+name: harvest
+on:
+  schedule: [{cron: "37 1 * * *"}]
+  workflow_dispatch:
+permissions: {contents: write}
+concurrency: {group: harvest, cancel-in-progress: false}
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Download
+        run: |
+          mkdir -p harvest
+          python3 scripts/harvest.py plan | while read -r name url; do
+            echo "::group::$name"; curl -sfL --retry 2 --max-time 600 -A "HADAF-harvest (+https://github.com/nytkng/tikabro)" "$url" -o "harvest/$name" || { echo "failed: $name"; rm -f "harvest/$name"; }; ls -la "harvest/$name" 2>/dev/null || true; echo "::endgroup::"
+          done
+      - name: Manifest
+        run: python3 scripts/harvest.py manifest
+      - name: Upload to the month's release
+        env: {GH_TOKEN: "${{ github.token }}", REPO: "${{ github.repository }}"}
+        run: |
+          set -e
+          TAG="data-$(date -u +%Y-%m)"
+          gh release view "$TAG" -R "$REPO" >/dev/null 2>&1 || gh release create "$TAG" -R "$REPO" --title "Open sports data $(date -u +%Y-%m)" --notes "Raw open datasets collected daily by .github/workflows/harvest.yml. Each file keeps its own licence (manifest.json). Not HADAF predictions: those are at /api/v1/predictions.csv." --latest=false
+          for f in harvest/*; do [ -s "$f" ] && gh release upload "$TAG" "$f" -R "$REPO" --clobber; done

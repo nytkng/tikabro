@@ -1,6 +1,7 @@
 import TrustLine from "@/components/ledger/TrustLine";
 import {leagueHref} from "@/lib/leagueHref";
 import KpiTracker from "@/components/home/KpiTracker";
+import WishBox from "@/components/WishBox";
 import {getDay,isDate} from "@/lib/day";
 import {dayFast} from "@/lib/feed";
 import {memo} from "@/lib/memo";
@@ -196,6 +197,7 @@ export default async function Home({searchParams}:{searchParams:Promise<{s?:stri
      </a>
     </aside>
    </div>
+   <WishBox lang={lang}/>
   </>);
 }
 
