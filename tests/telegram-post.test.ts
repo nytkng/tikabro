@@ -29,3 +29,13 @@ test("nothing to post returns null", ()=>{
 test("page url matches the static page slug", ()=>{
   assert.equal(pageUrl(rows[0]),"https://tikabro.thenytkng.workers.dev/ar/m/tawaqqu-arsenal-vs-real-b-madrid-2026-12-09");
 });
+test("bluesky: fits 300 graphemes, card link, honest record", async ()=>{
+  const {bskyMorning,bskyEvening}=await import("../scripts/telegram_post.mjs");
+  const many=Array.from({length:12},(_,i)=>({e:"m"+i,s:"soccer",sl:"uefa.champions",l:"UCL",k:"2026-12-09T20:00:00+00:00",st:"pre",h:"Borussia Mönchengladbach "+i,a:"Internazionale Milano",p:[0.4,0.3,0.3]}));
+  const m=bskyMorning(many,NOW)!;
+  assert.ok([...new Intl.Segmenter().segment(m.text)].length<=300);
+  assert.match(m.card.uri,/\/ar\/m\/$/);
+  assert.match(m.text,/بلا مراهنة/);
+  const e=bskyEvening(rows,NOW)!;
+  assert.match(e.text,/صاب 1 من 2/);
+});
