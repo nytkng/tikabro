@@ -30,4 +30,4 @@ One line per session: date (Algiers) · PR · what shipped · next.
 - 2026-12-09 · #105 · /me bento tiles (Level + progress, hit rate, streak, points, peer) in colour, ref 3 · next: rankings tabs Friends/Club/Global
 - 2026-12-09 · #106 · /leaders: Global / Friends scope (members of your groups) + holo 'your rank · top x%' card · next: notch-tab widgets (countdown, live strip)
 - 2026-12-09 · #107 · match page notch widgets (ref 4): countdown / live score + AI confidence, neon strips, RTL tab · next: /credits page + image allow-list check
-- 2026-12-09 · #NN · /credits page + image host allow-list (Crest falls back to letter crest for unknown hosts) + weekly assets.yml host audit · next: matchday lobby
+- 2026-12-09 · #108 · /credits page + image host allow-list (Crest falls back to letter crest for unknown hosts) + weekly assets.yml host audit · next: matchday lobby
