@@ -18,6 +18,12 @@ jobs:
           curl -s -o body.txt -w 'HTTP %{http_code} in %{time_total}s size %{size_download}\n' "$U"
           grep -c "Application error" body.txt || true
           if [ -n "$G" ]; then grep -oE ".{0,80}$G.{0,80}" body.txt | head -20 || echo "no match"; else head -c 20000 body.txt; fi
-      - name: Keep the page (for size checks)
-        uses: actions/upload-artifact@v4
-        with: {name: body, path: body.txt, retention-days: 3}
+      - name: Page weight (where the bytes go)
+        shell: python3 {0}
+        run: |
+          import re
+          s=open("body.txt",encoding="utf-8",errors="replace").read();B=lambda x:len(x.encode())
+          sc=re.findall(r"<script[^>]*>(.*?)</script>",s,re.S);fl=[x for x in sc if "__next_f" in x]
+          print("total",B(s),"| inline scripts",sum(map(B,sc)),"| flight (RSC)",sum(map(B,fl)))
+          for n,r in [("svg",r"<svg.*?</svg>"),("style=",r'style="[^"]*"'),("class=",r'class="[^"]*"'),("img",r"<img[^>]*>"),("a /match",r'<a[^>]*href="/match/[^>]*>')]:
+            m=re.findall(r,s,re.S);print(n,len(m),sum(map(B,m)))
