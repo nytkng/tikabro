@@ -97,7 +97,7 @@ Tokens: lime `#C6F432` (active), gold `#FFB020` (sealed/premium), red `#FF4D4D` 
 3. ✅ Kit avatars on the existing pitch view (`components/viz/Pitch.tsx`): jerseys in ESPN team colours, contrast-safe, gold goalkeeper, name pills.
 4. ✅ Bento tiles on `/me` (Level with progress, Hit rate, Streak, Points, Peer score). Next: per-tile share cards.
 5. ✅ Leaders: Global / Friends (your groups) scope + holo "Your rank · Top x%" card (`/leaders`).
-6. Notch-tab widgets: countdown, live strip, confidence strip.
+6. ✅ Notch-tab widgets on the match page (`components/ui/NotchWidgets.tsx`): kick-off countdown or live/full-time score, AI confidence with strip.
 7. `/credits` + `hadaf-visual-assets` enforcement (CI check: no external image hosts outside the allow-list).
 8. Matchday lobby for the top 5 matches of the day.
 9. Season pass (earned only), SQL by the owner.

@@ -29,3 +29,4 @@ One line per session: date (Algiers) · PR · what shipped · next.
 - 2026-12-09 · #104 · ticket wallet /me/tickets: every sealed pick as a ticket (open / won holo / lost), you vs the AI, story link; link from /me · next: bento cockpit tiles
 - 2026-12-09 · #105 · /me bento tiles (Level + progress, hit rate, streak, points, peer) in colour, ref 3 · next: rankings tabs Friends/Club/Global
 - 2026-12-09 · #106 · /leaders: Global / Friends scope (members of your groups) + holo 'your rank · top x%' card · next: notch-tab widgets (countdown, live strip)
+- 2026-12-09 · #NN · match page notch widgets (ref 4): countdown / live score + AI confidence, neon strips, RTL tab · next: /credits page + image allow-list check
