@@ -17,11 +17,11 @@ jobs:
           set -e
           B=https://tikabro.thenytkng.workers.dev
           fail=0
-          for p in / /home /ai /rankings /leaders /search?q=real /insights /verify /data /learn /api/health; do
+          for p in / "/home?all=1" /ai /rankings /leaders /search?q=real /insights /verify /data /learn /api/health; do
             code=$(curl -s -o body.html -w '%{http_code}' "$B$p")
             if [ "$code" != "200" ] || grep -q "Application error" body.html; then echo "FAIL $p -> $code"; fail=1; else echo "ok $p"; fi
           done
-          curl -sI "$B/home" | grep -qi "content-security-policy: .*nonce-" || { echo "FAIL CSP nonce missing"; fail=1; }
+          curl -sI "$B/home?all=1" | grep -qi "content-security-policy: .*nonce-" || { echo "FAIL CSP nonce missing"; fail=1; }
           # "/" لازم تبقى ملف ثابت (بلا Worker): فيها السكريبت الثابت وما فيهاش بيانات React
           curl -s "$B/" > root.html; grep -q '/s/today.js' root.html && ! grep -q '__next_f' root.html || { echo "FAIL / is not the static shell"; fail=1; }
           exit $fail
