@@ -166,7 +166,8 @@ export default async function MatchPage({params,searchParams}:{params:Promise<{i
    :<section className="panel p-5 text-mute text-sm leading-7">{t(lang,"m.no_pred")}</section>}
    <section className="panel p-5 sm:p-6"><H2 c="bg-violet">{t(lang,"m.your_pick")}</H2>
     {m.sample?<p className="text-sm text-mute">{t(lang,"m.sample")}</p>
-    :!open?<p className="text-sm text-mute leading-7">{mine?<>{t(lang,"m.your_sealed")} <b className="text-white"><bdi>{mine==="home"?W(m.home):mine==="away"?W(m.away):DR}</bdi></b>. </>:""}{t(lang,"m.closed")}</p>
+    :!open?<><p className="text-sm text-mute leading-7">{mine?<>{t(lang,"m.your_sealed")} <b className="text-white"><bdi>{mine==="home"?W(m.home):mine==="away"?W(m.away):DR}</bdi></b>. </>:""}{t(lang,"m.closed")}</p>
+     <a href={`/?s=${encodeURIComponent(m.sport)}`} className="mt-3 inline-flex items-center min-h-11 px-4 rounded-xl bg-[#C6F432] text-[#0B0C09] font-bold text-sm">{t(lang,"m.closed_go")}</a></>
     :me?<><p className="text-sm text-mute mb-4 leading-7">{t(lang,"m.choose")} <b className="text-white"><bdi>{me.nick}</bdi></b> {t(lang,"m.change")}</p><PickButtons lang={lang} matchId={key} home={m.home} away={m.away} hasDraw={hasDraw} current={mine} conf={myConf}/>
       {mine&&<div className="mt-4"><ShareCard lang={lang} nick={me.nick} home={m.home} away={m.away} mine={mine==="home"?W(m.home):mine==="away"?W(m.away):DR} ai={aiK==="home"?W(m.home):aiK==="away"?W(m.away):aiK==="draw"?DR:null} aiPct={pp?(aiK==="home"?pp.h:aiK==="away"?pp.a:pp.d):null} kickoff={m.kickoff} url={url}/></div>}</>
     :<><p className="text-sm text-mute mb-4">{t(lang,"m.login_to")}</p><a href="/login" className="btn cta inline-flex items-center px-6 rounded-xl font-semibold">{t(lang,"m.login_cta")}</a></>}
