@@ -27,8 +27,6 @@ var q=new URLSearchParams(location.search);
 var L=TX[q.get("lang")]?q.get("lang"):"ar",T=TX[L];
 var ONLY=q.get("s")||"",N=Math.min(8,Math.max(3,+q.get("n")||5)),SEC=Math.min(30,Math.max(6,+q.get("t")||9));
 function $(s){return document.querySelector(s)}
-function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
-function img(u,n){return u&&/^https:\/\//.test(u)?'<img src="'+esc(u)+'" alt="" referrerpolicy="no-referrer">':'<div class="ph">'+esc(String(n||"?").charAt(0))+'</div>'}
 function pc(x){return Math.round((+x||0)*100)}
 function am(v,three){var h=+v[0]||0,d=three?+v[1]||0:-1,a=+v[2]||0;return h>=a&&h>=d?0:a>=d?2:1}
 function side(m,i){return i===0?m.h:i===2?m.a:T.draw}
@@ -49,32 +47,43 @@ function choose(data){var now=Date.now();
 // سجل اليوم الصادق: كل ماتش كمل، فيه توقع مختوم ونتيجة
 function record(data){var n=0,w=0;data.forEach(function(m){if(m.st==="post"&&m.p&&m.o&&m.sealed!==false){var i=am(m.p,!!THREE[m.s]),k=["home","draw","away"][i];n++;if(m.o===k)w++}});return {n:n,w:w}}
 var picks=[],cur=0,timer=null,data=[];
-function spot(){var el=$("#spot");if(!picks.length){el.innerHTML='<div class="empty">'+T.none+'</div>';return}
- var x=picks[cur%picks.length],m=x.m,three=!!THREE[m.s],live=m.st==="in",sealed=m.sealed;
- var sh=esc(m.sh==null?"–":m.sh),sa=esc(m.sa==null?"–":m.sa);
+// بناء الـ DOM بلا HTML نصّي: كل نص يدخل بـ textContent، إذن ماكانش XSS حتى لو جا اسم فريق غريب من المصدر
+function el(t,a){var e=document.createElement(t),k;if(a)for(k in a){if(a[k]==null||a[k]===false)continue;if(k==="cls")e.className=a[k];else if(k==="css")e.style.cssText=a[k];else e.setAttribute(k,a[k])}
+ for(var i=2;i<arguments.length;i++){var c=arguments[i];if(c==null||c===false)continue;if(Array.isArray(c))c.forEach(function(x){if(x)e.appendChild(typeof x==="object"?x:document.createTextNode(String(x)))});else e.appendChild(typeof c==="object"?c:document.createTextNode(String(c)))}return e}
+function num(v){return el("bdi",{dir:"ltr"},v)}
+function logo(u,n){return u&&/^https:\/\//.test(u)?el("img",{src:u,alt:"",referrerpolicy:"no-referrer"}):el("div",{cls:"ph"},String(n||"?").charAt(0))}
+function put(box,node){box.replaceChildren(node)}
+function spot(){var box=$("#spot");if(!picks.length){put(box,el("div",{cls:"empty"},T.none));return}
+ var x=picks[cur%picks.length],m=x.m,three=!!THREE[m.s],live=m.st==="in";
+ var sh=m.sh==null?"–":m.sh,sa=m.sa==null?"–":m.sa;
  // في العربية المضيف على اليمين، إذن النتيجة تتقرا من اليمين كيما "/"
- var mid=live?'<b dir="ltr">'+(L==="ar"?sa+" - "+sh:sh+" - "+sa)+'</b><small>'+esc(m.c||T.live)+'</small>':'<b dir="ltr">'+tm(m.k)+'</b><small>'+left(m.k)+'</small>';
- var h=pc(m.p[0]),d=three?pc(m.p[1]):0,a=pc(m.p[2]);
- var duel="";if(m.cr&&m.cn>=3){var ci=am(m.cr,three);duel='<div class="duel"><div class="ai"><small>'+T.ai+'</small><b>'+esc(side(m,x.i))+'</b></div><div class="cr"><small>'+T.crowd+' · <bdi dir="ltr">'+(+m.cn)+'</bdi> '+T.votes+'</small><b>'+esc(side(m,ci))+' <bdi dir="ltr">'+pc(m.cr[ci])+'%</bdi></b></div></div>'}
- el.innerHTML='<div class="fade" style="display:flex;flex-direction:column;gap:2vmin;flex:1">'+
-  '<div class="lg">'+(m.ll?'<img src="'+esc(m.ll)+'" alt="" referrerpolicy="no-referrer">':"")+'<span>'+esc(m.l||"")+'</span>'+
-  (live?'<span class="badge b-live">● '+T.live+'</span>':sealed?'<span class="badge b-seal">'+T.sealed+'</span>':'<span class="badge b-pre">'+T.prelim+'</span>')+'</div>'+
-  '<div class="vs"><div class="tm">'+img(m.hl,m.h)+'<b>'+esc(m.h)+'</b></div><div class="mid">'+mid+'</div><div class="tm">'+img(m.al,m.a)+'<b>'+esc(m.a)+'</b></div></div>'+
-  '<div class="pick"><span class="k">'+T.pick+'</span><span class="v">'+esc(side(m,x.i))+'</span><span class="p" dir="ltr">'+pc(x.c)+'%</span></div>'+
-  '<div class="bar"><i class="ih" style="width:'+h+'%"></i>'+(d?'<i class="id" style="width:'+d+'%"></i>':"")+'<i class="ia" style="width:'+a+'%"></i></div>'+
-  '<div class="lab"><span><bdi dir="ltr">'+h+'%</bdi></span>'+(d?'<span>'+T.draw+' <bdi dir="ltr">'+d+'%</bdi></span>':"")+'<span><bdi dir="ltr">'+a+'%</bdi></span></div>'+duel+
-  '<div class="dots">'+picks.map(function(_,i){return '<i class="'+(i===cur%picks.length?"on":"")+'"></i>'}).join("")+'</div></div>';
+ var mid=live?[el("b",{dir:"ltr"},L==="ar"?sa+" - "+sh:sh+" - "+sa),el("small",null,m.c||T.live)]:[el("b",{dir:"ltr"},tm(m.k)),el("small",null,left(m.k))];
+ var h=pc(m.p[0]),d=three?pc(m.p[1]):0,a=pc(m.p[2]),duel=null;
+ if(m.cr&&m.cn>=3){var ci=am(m.cr,three);duel=el("div",{cls:"duel"},
+  el("div",{cls:"ai"},el("small",null,T.ai),el("b",null,side(m,x.i))),
+  el("div",{cls:"cr"},el("small",null,T.crowd+" · ",num(+m.cn)," "+T.votes),el("b",null,side(m,ci)+" ",num(pc(m.cr[ci])+"%"))))}
+ var badge=live?el("span",{cls:"badge b-live"},"● "+T.live):m.sealed?el("span",{cls:"badge b-seal"},T.sealed):el("span",{cls:"badge b-pre"},T.prelim);
+ put(box,el("div",{cls:"fade",css:"display:flex;flex-direction:column;gap:2vmin;flex:1"},
+  el("div",{cls:"lg"},m.ll&&/^https:\/\//.test(m.ll)?el("img",{src:m.ll,alt:"",referrerpolicy:"no-referrer"}):null,el("span",null,m.l||""),badge),
+  el("div",{cls:"vs"},el("div",{cls:"tm"},logo(m.hl,m.h),el("b",null,m.h)),el("div",{cls:"mid"},mid),el("div",{cls:"tm"},logo(m.al,m.a),el("b",null,m.a))),
+  el("div",{cls:"pick"},el("span",{cls:"k"},T.pick),el("span",{cls:"v"},side(m,x.i)),el("span",{cls:"p"},num(pc(x.c)+"%"))),
+  el("div",{cls:"bar"},el("i",{cls:"ih",css:"width:"+h+"%"}),d?el("i",{cls:"id",css:"width:"+d+"%"}):null,el("i",{cls:"ia",css:"width:"+a+"%"})),
+  el("div",{cls:"lab"},el("span",null,num(h+"%")),d?el("span",null,T.draw+" ",num(d+"%")):null,el("span",null,num(a+"%"))),
+  duel,
+  el("div",{cls:"dots"},picks.map(function(_,i){return el("i",{cls:i===cur%picks.length?"on":""})}))));
  Array.prototype.forEach.call(document.querySelectorAll(".row"),function(r,i){r.className="row card"+(i===cur%picks.length?" on":"")})}
-function list(){var r=record(data);
- $("#list").innerHTML=(r.n?'<div class="score card"><b dir="ltr">'+r.w+"/"+r.n+'</b><span>'+T.today+' · '+T.hits+' <bdi dir="ltr">'+Math.round(r.w*100/r.n)+'%</bdi></span></div>':"")+
-  picks.map(function(x,i){var m=x.m;return '<div class="row card" data-i="'+i+'"><span class="n">'+(i+1)+'</span><span class="t"><b>'+esc(m.h)+" × "+esc(m.a)+'</b><small>'+(m.st==="in"?"● "+T.live:tm(m.k))+" · "+esc(side(m,x.i))+'</small></span><span class="c" dir="ltr">'+pc(x.c)+'%</span></div>'}).join("")}
+function list(){var r=record(data),f=document.createDocumentFragment();
+ if(r.n)f.appendChild(el("div",{cls:"score card"},el("b",{dir:"ltr"},r.w+"/"+r.n),el("span",null,T.today+" · "+T.hits+" ",num(Math.round(r.w*100/r.n)+"%"))));
+ picks.forEach(function(x,i){var m=x.m;f.appendChild(el("div",{cls:"row card","data-i":i},el("span",{cls:"n"},i+1),
+  el("span",{cls:"t"},el("b",null,m.h+" × "+m.a),el("small",null,(m.st==="in"?"● "+T.live:tm(m.k))+" · "+side(m,x.i))),el("span",{cls:"c",dir:"ltr"},pc(x.c)+"%")))});
+ $("#list").replaceChildren(f)}
 function go(i){cur=i;spot();clearInterval(timer);timer=setInterval(function(){cur++;spot()},SEC*1000)}
 $("#list").addEventListener("click",function(e){var r=e.target.closest(".row");if(r)go(+r.getAttribute("data-i"))});
 function load(){return fetch(SUPA+"/rest/v1/rpc/hadaf_today",{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:"{}"})
  .then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})
  .then(function(j){data=Array.isArray(j)?j:[];var keep=picks[cur%Math.max(1,picks.length)];picks=choose(data);
   var at=keep?picks.findIndex(function(x){return x.m.e===keep.m.e}):-1;list();go(at<0?0:at)})
- .catch(function(){if(!picks.length)$("#spot").innerHTML='<div class="empty">'+T.err+'</div>'})}
+ .catch(function(){if(!picks.length)put($("#spot"),el("div",{cls:"empty"},T.err))})}
 function clock(){$("#clock").textContent=new Date().toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit",timeZone:"Africa/Algiers"})}
 document.documentElement.lang=L;document.documentElement.dir=L==="ar"?"rtl":"ltr";
 $("#tag").textContent=T.tag;$("#onair").textContent=T.onair;$("#ctaTxt").textContent=T.cta;$("#legal").textContent=T.legal;
