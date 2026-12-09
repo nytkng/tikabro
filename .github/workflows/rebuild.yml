@@ -1,0 +1,19 @@
+# يعاود يبني الموقع كل 3 سوايع عبر Deploy Hook تاع Cloudflare Workers Builds، باش الـ 11,000 صفحة ثابتة (/xx/m/…)
+# يبيّنو الختم والنتائج الجديدة بلا ما نستنّاو دمج PR. الرابط سر (DEPLOY_HOOK_URL في GitHub Secrets)؛ بلاه الخطوة ما تدير والو.
+# ~8 builds/نهار، داخل الحد المجاني تاع Workers Builds.
+name: rebuild
+on:
+  schedule: [{cron: "17 */3 * * *"}]
+  workflow_dispatch:
+permissions: {contents: read}
+jobs:
+  hook:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Trigger Workers Build
+        env: {HOOK: "${{ secrets.DEPLOY_HOOK_URL }}"}
+        run: |
+          if [ -z "$HOOK" ]; then echo "DEPLOY_HOOK_URL not set yet: skipping"; exit 0; fi
+          case "$HOOK" in https://api.cloudflare.com/*) ;; *) echo "unexpected hook host"; exit 1;; esac
+          code=$(curl -s -o /dev/null -w '%{http_code}' -X POST "$HOOK"); echo "deploy hook HTTP $code"; [ "$code" -lt 300 ]
