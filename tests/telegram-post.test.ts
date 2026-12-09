@@ -39,3 +39,11 @@ test("bluesky: fits 300 graphemes, card link, honest record", async ()=>{
   const e=bskyEvening(rows,NOW)!;
   assert.match(e.text,/صاب 1 من 2/);
 });
+test("mastodon: under 500 chars with link and hashtags", async ()=>{
+  const {masto}=await import("../scripts/telegram_post.mjs");
+  const many=Array.from({length:15},(_,i)=>({e:"m"+i,s:"soccer",sl:"uefa.champions",l:"UCL",k:"2026-12-09T20:00:00+00:00",st:"pre",h:"Borussia Mönchengladbach "+i,a:"Internazionale Milano",p:[0.4,0.3,0.3]}));
+  const t=masto("morning",many,NOW)!;
+  assert.ok([...t].length<=500,String([...t].length));
+  assert.match(t,/https:\/\/tikabro\.thenytkng\.workers\.dev\/ar\/m\//);
+  assert.match(t,/#football/);
+});
