@@ -229,3 +229,14 @@ html.lite .panel{background:#17181A;border-color:#FFFFFF14}
 .bento{box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -14px 28px -18px rgba(0,0,0,.35),0 18px 36px -24px rgba(0,0,0,.9);animation:hd-rise .5s cubic-bezier(.2,.8,.2,1) both}
 .bento:nth-child(2){animation-delay:.05s}.bento:nth-child(3){animation-delay:.1s}.bento:nth-child(4){animation-delay:.15s}.bento:nth-child(5){animation-delay:.2s}
 html.lite .bento{animation:none}
+
+/* ويدجات النوتش (V7 #6): لسان فوق يسار، جسم أسود عميق، شريط نيون تحت */
+.notch-w{display:flex;flex-direction:column}
+.notch-tab{align-self:flex-start;width:58%;height:22px;background:#151614;border-radius:16px 16px 0 0;position:relative;padding:5px 12px 0;margin-bottom:-1px}
+.notch-tab::after{content:"";position:absolute;bottom:0;inset-inline-end:-16px;width:16px;height:16px;background:radial-gradient(circle at 100% 0,transparent 15.5px,#151614 16px)}
+[dir=rtl] .notch-tab::after{background:radial-gradient(circle at 0 0,transparent 15.5px,#151614 16px)}
+.notch-tab span{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#A3A6A0;white-space:nowrap}
+.notch-body{flex:1;background:#151614;border-radius:0 22px 22px 22px;padding:10px 12px 12px;box-shadow:0 22px 40px -26px rgba(0,0,0,1)}
+[dir=rtl] .notch-body{border-radius:22px 0 22px 22px}
+.notch-num{font-family:var(--font-display,inherit);font-weight:300;font-size:40px;line-height:1;color:#E9EAE6;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.notch-strip{margin-top:12px;border-radius:12px;padding:7px 10px;color:#0B0C09;font-size:11px;font-weight:700;display:flex;align-items:center;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 10px 22px -12px currentColor}
