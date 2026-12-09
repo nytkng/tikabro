@@ -1,0 +1,33 @@
+# HADAF skills: the backbone
+
+HADAF does not run a swarm of agents. It runs **one general agent (Claude) with skills**: folders with a `SKILL.md` that package our rules and know-how and load only when the task needs them. Format: the open Agent Skills standard (agentskills.io); they live in `.claude/skills/` so any Claude Code session on this repo picks them up.
+
+```
+tier 0  hadaf-core ............ constitution: seal, proof, zero cost, legal, secrets, owner language
+          │
+tier 1  hadaf-ship ............ branch → PR → checks → merge → verify → log
+        hadaf-model-lab ....... walk-forward, gates, shadow mode, experiments log
+        hadaf-data-sources .... licence-first data intake
+        hadaf-free-infra ...... free tiers, limits, surge mode, storage ladder, GitHub Models
+        hadaf-design-mood ..... calm premium UI, motion, RTL, 390 px check
+        hadaf-owner-steps ..... Darja, one step, deep links, screenshots
+          │
+tier 2  hadaf-idea-engine ..... signals → scored ideas → specs in docs/ideas/
+        hadaf-autopilot ....... the nightly loop that uses all of the above
+```
+
+## How it runs by itself (all free)
+| When | Who | What | Cost |
+|---|---|---|---|
+| 02:17 UTC nightly | GitHub Actions `storage.yml` | measures DB size, opens an issue at 70% | free minutes |
+| 04:07 UTC nightly | GitHub Actions `autopilot.yml` | reads health + last 7 days of sealed results, asks GitHub Models (free tier, `GITHUB_TOKEN`) for anomalies and 3 ideas, posts the "Autopilot report" issue | free, rate-limited |
+| nightly (Algiers night) | Claude scheduled task | runs `hadaf-autopilot`: fixes, ships one PR, writes one new idea spec, logs, leaves a Darja note | uses the owner's Claude plan, no extra money |
+| every PR | `tests.yml`, `security.yml`, Workers Builds | gates | free |
+
+What still needs a human: merging when the session may not merge, running SQL in Supabase, adding secrets. The loop prepares these as one-tap steps.
+
+## Adding a skill
+Copy any folder, keep `name` = folder name, write a `description` that says *when* to use it, keep the body short (< 5k tokens) and move long material to `references/`. Add it to the tree above.
+
+## Where skills are discussed and shared (open)
+agentskills.io (spec + validator `skills-ref`), github.com/agentskills/agentskills, github.com/anthropics/skills (reference skills), skills.sh and skillmd.com (registries), community lists such as VoltAgent/awesome-agent-skills. Read others for patterns; don't import a skill that runs remote code without reading it.
