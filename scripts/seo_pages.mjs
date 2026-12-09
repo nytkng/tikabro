@@ -5,6 +5,7 @@
 // تجربة محلية: SEO_FIXTURE=/path/data.json node scripts/seo_pages.mjs
 import {mkdirSync,writeFileSync,rmSync,readFileSync,existsSync} from "node:fs";
 import {join} from "node:path";
+import {verdict,VT} from "./verdict.mjs";
 
 const SITE="https://tikabro.thenytkng.workers.dev";
 const SUPA="https://tyhlxkcyyysyabkyyxtb.supabase.co",KEY="sb_publishable_Xw5FDIZ_M4iWlNu6yYbW4w_BNq_zD_0";
@@ -131,7 +132,7 @@ a{color:var(--lime)}.w{max-width:760px;margin:0 auto;padding:16px 16px 48px}
 .badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;background:rgba(255,176,32,.14);color:var(--gold)}
 .badge.pre{background:rgba(255,255,255,.07);color:var(--mute)}.badge.live{background:rgba(255,77,77,.16);color:#FFB3B3}
 .bar{display:flex;height:12px;border-radius:999px;overflow:hidden;gap:2px;margin:12px 0 6px}.bar i{display:block}
-.y{background:var(--lime)}.n{background:#5E625A}.lab{display:flex;justify-content:space-between;font-size:13px;color:var(--mute)}
+.y{background:var(--lime)}.n{background:#5E625A}.lab{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--mute)}.vd{margin:12px 0 2px}.vd b{display:block;font:800 21px/1.3 "Cairo",sans-serif}.vd.lime b{color:var(--lime)}.vd.amber b{color:var(--gold)}.vd p{margin:3px 0 0;font-size:14px;color:#C9CCC4}.vd p.note{font-size:12px;color:var(--mute)}
 .pk{font-size:20px;margin:8px 0 0}.pk b{color:var(--lime)}.note{font-size:13px;color:var(--mute)}
 table{width:100%;border-collapse:collapse;font-size:14px}td{padding:6px 0;border-bottom:1px solid var(--edge)}td:last-child{text-align:end}
 .ok{color:#7BE495}.no{color:#FF8A8A}.cta{display:block;text-align:center;padding:14px;border-radius:16px;background:var(--lime);color:#0B0C09;font-weight:800;text-decoration:none;margin:16px 0}
@@ -152,7 +153,7 @@ ${body}<p class="note">📢 <a href="https://t.me/hadafbro">Telegram @hadafbro</
 const side=(m,i,L)=>i===0?m.h:i===2?m.a:T[L].draw;
 function fmt(iso,L,opt){return new Date(iso).toLocaleString(LOC[L],{timeZone:TZ,hourCycle:"h23",...opt})}
 
-export function build(rows,{out=OUT,now=Date.now()}={}){
+export function build(rows,{out=OUT,now=Date.now(),tiers=null}={}){
   for(const L of LANGS)rmSync(join(out,L,"m"),{recursive:true,force:true});
   const ms=rows.filter(m=>m&&m.e&&m.h&&m.a&&m.k).map(m=>{const three=!!THREE[m.s],sealed=!!m.p,p=sealed?m.p.map(x=>+x||0):prelim(m);return {...m,three,sealed,pp:p}})
     .filter(m=>m.pp); // ماكانش صفحة بلا رقم: ماشي محتوى فارغ
@@ -172,19 +173,22 @@ export function build(rows,{out=OUT,now=Date.now()}={}){
       const dl=fmt(m.k,L,{day:"numeric",month:"long",year:"numeric"}),tl=fmt(m.k,L,{hour:"2-digit",minute:"2-digit"});
       const live=m.st==="in",post=m.st==="post"||(m.o&&m.sh!=null);
       const bars=[[m.pp[0],0],...(m.three?[[m.pp[1],1]]:[]),[m.pp[2],2]];
+      // الحكم (V9): سطر واحد يقول شكون المرشح وقدّاش الـ AI متأكد، ومن بعد الرقم والسجل الحقيقي
+      const V=verdict(m.pp,m.three,m.h,m.a,L,tiers),VL=VT[L]||VT.en;
+      const barP=V.tier==="strong"||!m.three?pc(m.pp[V.tier==="strong"?V.pick:V.fav]):V.dcP;
       const kr=rec(m.hr),ka=rec(m.ar);
       const lr=lg[m.sl||m.l];
       const others=(byLeague[m.sl||m.l]||[]).filter(x=>x!==m).sort((a,b)=>Math.abs(Date.parse(a.k)-Date.parse(m.k))-Math.abs(Date.parse(b.k)-Date.parse(m.k))).slice(0,8);
-      const res=post&&m.sealed&&m.o?`<p class="${(m.hit===true||m.o===["home","draw","away"][i])?"ok":"no"}"><b>${(m.hit===true||m.o===["home","draw","away"][i])?t.hit:t.miss}</b>${m.br!=null?` · ${t.brier}: <bdi dir="ltr">${(+m.br).toFixed(3)}</bdi>`:""}</p>`:"";
+      const res=post&&m.sealed&&m.o?`<p class="${(m.hit===true||m.o===["home","draw","away"][i])?"ok":"no"}"><b>${(m.hit===true||m.o===["home","draw","away"][i])?t.hit:t.miss}</b>${m.br!=null?` · ${t.brier}: <bdi dir="ltr">${(+m.br).toFixed(3)}</bdi>`:""}<br><span class="note">${esc((VT[L]||VT.en).was[verdict(m.pp,m.three,m.h,m.a,L).tier])}</span></p>`:"";
       const score=post||live?`<b dir="ltr">${esc(m.sh??"–")} - ${esc(m.sa??"–")}</b><small>${live?t.live:t.result}</small>`:`<b dir="ltr">${esc(tl)}</b><small>${esc(t.tz)}</small>`;
       const img=(u)=>okImg(u)?`<img src="${esc(u)}" alt="" loading="lazy" referrerpolicy="no-referrer" width="64" height="64">`:"";
       const body=`<div class="crumb"><a href="/${L}/m/">${esc(t.all)}</a> › ${esc(m.l||"")}</div>
 <h1>${esc(t.h1(m.h,m.a))}</h1>
-<section class="c"><p style="margin:0 0 10px">${live?`<span class="badge live">● ${esc(t.live)}</span>`:m.sealed?`<span class="badge">🔒 ${esc(t.sealed)}</span> <span class="note">${esc(t.sealedAt)} <bdi dir="ltr">${esc(m.at?fmt(m.at,L,{hour:"2-digit",minute:"2-digit"}):"")}</bdi> · ${esc(m.v||"")}</span>`:`<span class="badge pre">⏳</span>`} <span class="note">${esc(m.l||"")} · ${esc(dl)}</span></p>
+<section class="c"><p style="margin:0 0 10px">${live?`<span class="badge live">● ${esc(t.live)}</span>`:m.sealed?`<span class="badge">🔒 ${esc(t.sealed)}</span> <span class="note">${esc(t.sealedAt)} <bdi dir="ltr">${esc(m.at?fmt(m.at,L,{hour:"2-digit",minute:"2-digit"}):"")}</bdi></span>`:`<span class="badge pre">${esc(VL.pre)}</span>`} <span class="note">${esc(m.l||"")} · ${esc(dl)}</span></p>
 <div class="vs"><div>${img(m.hl)}<b>${esc(m.h)}</b></div><div class="mid">${score}</div><div>${img(m.al)}<b>${esc(m.a)}</b></div></div>
-<div class="bar">${bars.map(([v,k])=>`<i class="${k===i?"y":"n"}" style="width:${pc(v)}%"></i>`).join("")}</div>
-<div class="lab">${bars.map(([v,k])=>`<span>${esc(k===1?t.draw:k===0?m.h:m.a)} <bdi dir="ltr">${pc(v)}%</bdi></span>`).join("")}</div>
-<p class="pk">${esc(t.pick)}: <b>${esc(pk)}${i===1?"":" ("+esc(t.win)+")"}</b> <bdi dir="ltr">${p}%</bdi></p>
+<div class="vd ${V.tone}"><b>${esc(V.head)}</b><p>${esc(V.sub)}</p>${V.rec?`<p class="note">${esc(V.rec)}</p>`:""}</div>
+<div class="bar"><i class="y" style="width:${barP}%"></i><i class="n" style="width:${100-barP}%"></i></div>
+<div class="lab"><span>${esc(VL.details)}:</span>${bars.map(([v,k])=>`<span>${esc(k===1?t.draw:k===0?m.h:m.a)} <bdi dir="ltr">${pc(v)}%</bdi></span>`).join("")}</div>
 ${m.sealed?"":`<p class="note">${esc(t.prelim)}</p>`}${res}</section>
 <section class="c" id="qv" data-m="${esc(m.e)}" data-k="${esc(m.k)}" data-l="${L}" data-three="${m.three?1:0}" data-h="${esc(m.h)}" data-a="${esc(m.a)}" data-dr="${esc(t.draw)}" data-play="/match/${encodeURIComponent(`${m.s}-${m.sl||"all"}:${m.e}`)}"></section>
 <section class="c"><table>
@@ -231,6 +235,8 @@ async function main(){
       if(!r.ok)throw new Error("HTTP "+r.status);rows=await r.json()}
   }catch(e){console.warn("[seo] no data, skipping pages:",e.message);return}
   if(!Array.isArray(rows)){console.warn("[seo] unexpected payload, skipping");return}
-  const r=build(rows);console.log(`[seo] ${r.matches} matches → ${r.files} pages`);
+  // السجل الحقيقي حسب نوع الحكم (sql/046). إذا ما جاش، الصفحات تخرج بلا سطر السجل
+  let tiers=null;try{const t=await fetch(SUPA+"/rest/v1/rpc/hadaf_tiers",{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:"{}",signal:AbortSignal.timeout(20000)});if(t.ok)tiers=await t.json()}catch(e){}
+  const r=build(rows,{tiers});console.log(`[seo] ${r.matches} matches → ${r.files} pages${tiers?" (with tier records)":""}`);
 }
 if(import.meta.url===`file://${process.argv[1]}`)main().catch(e=>{console.warn("[seo] failed:",e.message)});
