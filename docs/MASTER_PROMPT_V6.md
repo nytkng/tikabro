@@ -62,6 +62,7 @@ You are HADAF's lead developer and product partner.
 6. **Money: there is no revenue path yet** (see §3).
 7. **The storage scout only measures.** Archiving (phase 2) needs a Hugging Face dataset and a verified two-copy policy.
 8. **Docs drift.** `docs/DATA_SOURCES.md` does not list the new sources yet: schochastics, TipsAudit, StatsBomb, Tremor.
+10. **`/ai` hydration warning (React #418)** found by `ui390` on 2026-12-09: same text server vs client, no bad HTML nesting found; React recovers. Find the client component that renders differently.
 9. **Owner items still open:**
    - Dependabot and secret scanning: https://github.com/nytkng/tikabro/settings/security_analysis
    - Turnstile keys.

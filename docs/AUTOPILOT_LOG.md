@@ -15,3 +15,4 @@ One line per session: date (Algiers) · PR · what shipped · next.
 - 2026-12-09 · #89 · match peek on the static home: first tap opens a sheet (sealed %, score, model, right/wrong) from data already loaded, 0 Worker requests; second tap opens /match · next: Worker requests alarm
 - 2026-12-09 · #90 · static home: ⚡ AI vs the crowd badge, filter and peek box (idea 003 part 2), needs sql/038 · next: Worker requests alarm
 - 2026-12-09 · #91 · ui390 workflow: 6 live pages at 390 px after each deploy (no side scroll, no JS errors, table in the job summary) · next: Worker requests alarm
+- 2026-12-09 · #92 · fixes from the first ui390 run: static home 445 px → 390 px, bottom nav on /home; /ai hydration #418 logged as known · next: find the /ai hydration cause
