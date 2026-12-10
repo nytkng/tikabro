@@ -3,6 +3,7 @@
 // كل شي بـ textContent (بلا HTML نصّي). معرّف الجهاز عشوائي في localStorage، ماشي بيانات شخصية.
 (function(){
 "use strict";
+var PUBLIC_MIN=30;
 var SUPA="https://tyhlxkcyyysyabkyyxtb.supabase.co",KEY="sb_publishable_Xw5FDIZ_M4iWlNu6yYbW4w_BNq_zD_0";
 var TX={
  en:{q:"Who wins? Vote in one tap",vis:"Visitors",votes:"votes",ok:"Saved. You can change it until kick-off.",closed:"Voting closed at kick-off.",cta:"Want points and a rank? Seal your pick →",err:"Couldn't save, try again."},
@@ -28,7 +29,8 @@ function show(c){res.replaceChildren();if(!c||!c.n){return}
  sides.forEach(function(s){var p=n?Math.round(val[s[0]]*100/n):0,row=el("div","qvrow");
   row.appendChild(el("span",null,s[1]));var bar=el("i");bar.style.width=p+"%";if(s[0]===mine)bar.className="me";
   var tr=el("span","qvt");tr.appendChild(bar);row.appendChild(tr);var b=el("b");b.appendChild(el("bdi",null,p+"%"));row.appendChild(b);res.appendChild(row)});
- var cnt=el("p","note");cnt.appendChild(el("bdi",null,String(n)));cnt.appendChild(document.createTextNode(" "+T.votes));res.appendChild(cnt)}
+ // العدد يبان غير من PUBLIC_MIN (lib/social.ts)؛ النسب تبقى
+ if(n>=PUBLIC_MIN){var cnt=el("p","note");cnt.appendChild(el("bdi",null,String(n)));cnt.appendChild(document.createTextNode(" "+T.votes));res.appendChild(cnt)}}
 function paint(){btns.replaceChildren();sides.forEach(function(s){var b=el("button",s[0]===mine?"on":null,s[1]);b.type="button";
  b.addEventListener("click",function(){vote(s[0])});btns.appendChild(b)})}
 function vote(p){if(!open)return;var prev=mine;mine=p;paint();note.textContent="…";

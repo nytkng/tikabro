@@ -32,6 +32,8 @@ var TX={
   empty:"No matches here right now. Try another sport or see",emptyA:"all matches",err:"Couldn't load the matches right now.",errA:"Open the full version",
   sp:{soccer:"⚽ Football",basketball:"🏀 Basketball",hockey:"🏒 Hockey",football:"🏈 American football",baseball:"⚾ Baseball",handball:"🤾 Handball",volleyball:"🏐 Volleyball",rugby:"🏉 Rugby",lacrosse:"🥍 Lacrosse"}}};
 var LOC={ar:"ar-DZ",fr:"fr-FR",en:"en-GB"};
+// عدد الناس يبان غير من PUBLIC_MIN (lib/social.ts)
+var PUBLIC_MIN=30;
 var THREE={soccer:1,rugby:1,"rugby-league":1};
 // روابط الموقع تستعمل "football" لكرة القدم و "american" للأمريكية
 var FROM_SITE={football:"soccer",american:"football"};
@@ -92,9 +94,10 @@ function lgNav(){var el=$("#lgs");if(!el)return;var c={},nm={};data.forEach(func
 function chips(){var n={};data.forEach(function(m){n[m.s]=(n[m.s]||0)+1});
  var ks=Object.keys(T.sp).filter(function(k){return n[k]||k===sport});
  var lv=data.filter(function(m){return m.st==="in"}).length;var nd=data.filter(dis).length;
+ // 🔴 مباشر ثاني زر بعد «الكل»: في 390 px كان في الآخر ومخبّي برّا الشاشة
  $("#chips").innerHTML='<button class="chip'+(!sport?" on":"")+'" data-s="">'+T.all+'<span class="n">'+data.length+'</span></button>'+
-  ks.map(function(k){return '<button class="chip'+(k===sport?" on":"")+'" data-s="'+k+'">'+T.sp[k]+'<span class="n">'+(n[k]||0)+'</span></button>'}).join("")+
   (lv?'<button class="chip'+(only==="live"?" on":"")+'" data-o="live">🔴 '+T.live+'<span class="n">'+lv+'</span></button>':"")+
+  ks.map(function(k){return '<button class="chip'+(k===sport?" on":"")+'" data-s="'+k+'">'+T.sp[k]+'<span class="n">'+(n[k]||0)+'</span></button>'}).join("")+
   '<button class="chip'+(only==="seal"?" on":"")+'" data-o="seal">🔒 '+T.sealed+'</button>'+
   (nd?'<button class="chip'+(only==="dis"?" on":"")+'" data-o="dis">⚡ '+T.disChip+'<span class="n">'+nd+'</span></button>':"")}
 function render(){if(!loaded)return;chips();daysNav();lgNav();sync();
@@ -124,7 +127,7 @@ function peek(m){var live=m.st==="in",post=m.st==="post",sealed=!!m.p,p=sealed?m
  $("#pk").innerHTML='<div class="grab"></div><button class="x" id="pk-x" aria-label="'+T.close+'">✕</button>'+
   '<div class="top">'+img(m.ll)+'<span class="lg" id="pk-t">'+esc(m.l||"")+'</span></div>'+
   '<div class="big"><div>'+img(m.hl)+'<div class="nm">'+esc(m.h)+'</div></div><div>'+score+'</div><div>'+img(m.al)+'<div class="nm">'+esc(m.a)+'</div></div></div>'+rows+
-  (dis(m)?'<div class="disbox">⚡ <b>'+T.disChip+'</b><br>'+T.aiPick+': <b>'+esc(side(m,argmax(m.p,three)))+'</b><br>'+T.crowdPick+' (<bdi dir="ltr">'+(+m.cn)+'</bdi> '+T.votes+'): <b>'+esc(side(m,argmax(m.cr,three)))+'</b> <bdi dir="ltr">'+pc(+m.cr[argmax(m.cr,three)])+'%</bdi><br><a href="/ai">'+T.whoWins+'</a></div>':"")+'<ul class="facts"><li>'+(sealed?"🔒 "+T.sealedAt+res:"⏳ "+(post||live?T.prelim:T.notSealed))+'</li>'+(sealed&&m.v?'<li>'+T.model+': <bdi dir="ltr">'+esc(m.v)+'</bdi></li>':"")+(sealed?'<li>🔐 <a href="/verify?q='+encodeURIComponent(m.e)+'" style="color:var(--gold)">'+T.receipt+'</a></li>':"")+'</ul>'+
+  (dis(m)?'<div class="disbox">⚡ <b>'+T.disChip+'</b><br>'+T.aiPick+': <b>'+esc(side(m,argmax(m.p,three)))+'</b><br>'+T.crowdPick+(+m.cn>=PUBLIC_MIN?' (<bdi dir="ltr">'+(+m.cn)+'</bdi> '+T.votes+')':'')+': <b>'+esc(side(m,argmax(m.cr,three)))+'</b> <bdi dir="ltr">'+pc(+m.cr[argmax(m.cr,three)])+'%</bdi><br><a href="/ai">'+T.whoWins+'</a></div>':"")+'<ul class="facts"><li>'+(sealed?"🔒 "+T.sealedAt+res:"⏳ "+(post||live?T.prelim:T.notSealed))+'</li>'+(sealed&&m.v?'<li>'+T.model+': <bdi dir="ltr">'+esc(m.v)+'</bdi></li>':"")+(sealed?'<li>🔐 <a href="/verify?q='+encodeURIComponent(m.e)+'" style="color:var(--gold)">'+T.receipt+'</a></li>':"")+'</ul>'+
   '<a class="go" href="'+esc(stat(m)||href)+'" data-alt="'+href+'">'+T.peekFull+'</a>';
  $("#pk-x").addEventListener("click",function(){dlg.close()});
  try{dlg.showModal();history.pushState({peek:1},"")}catch(e){location.href=href}}
@@ -137,7 +140,7 @@ if(dlg&&typeof dlg.showModal==="function"){
  dlg.addEventListener("close",function(){if(history.state&&history.state.peek)history.back();if(opener)opener.focus()});
  addEventListener("popstate",function(){if(dlg.open)dlg.close()});
 }
-$("#chips").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;var s=b.getAttribute("data-s"),o=b.getAttribute("data-o");if(s!==null)sport=s;if(o)only=only===o?"":o;render()});
+$("#chips").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;var s=b.getAttribute("data-s"),o=b.getAttribute("data-o");if(s!==null)sport=s;if(o)only=only===o?"":o;if(o==="live"&&only==="live"){sport="";league=""}render()});
 var dn=$("#days");if(dn)dn.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;var o=+b.getAttribute("data-d");if(o===doff)return;doff=o;league="";loaded=false;
  $("#list").innerHTML='<div class="sk"></div><div class="sk"></div><div class="sk"></div>';daysNav();texts();load()});
 var lgn=$("#lgs");if(lgn)lgn.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;league=b.getAttribute("data-lg")||"";render();window.scrollTo({top:$("#list").offsetTop-120,behavior:"smooth"})});

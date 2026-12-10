@@ -1,5 +1,6 @@
 // الجمهور ضد الـ AI: يتخبى الجمهور حتى تختم توقعك، باش يبقى توقعك مستقل (ماشي تقليد).
 import {t,type Lang} from "@/lib/i18n";
+import {showCount} from "@/lib/social";
 type K="home"|"draw"|"away";
 export default function CrowdVsAI({home,away,hasDraw,counts,ai,mine,revealed,outcome,lang="ar"}:{lang?:Lang;home:string;away:string;hasDraw:boolean;counts:Record<K,number>;ai:K|null;mine:K|null;revealed:boolean;outcome:K|null}){
   const n=counts.home+counts.draw+counts.away;
@@ -16,10 +17,10 @@ export default function CrowdVsAI({home,away,hasDraw,counts,ai,mine,revealed,out
     <h2 className="font-display text-xl text-white mb-1 flex items-center gap-2"><i aria-hidden className="w-1.5 h-5 rounded-full bg-pink"/>{t(lang,"c.title")}</h2>
     {!revealed?<div className="relative mt-3 rounded-2xl border border-dashed border-line p-4 overflow-hidden">
       <div aria-hidden className="grid grid-cols-3 gap-2 blur-[6px] opacity-50 select-none">{["؟","؟","؟"].map((x,i)=><div key={i} className="h-16 rounded-xl bg-white/5 grid place-items-center font-display text-2xl">{x}</div>)}</div>
-      <p className="relative text-sm text-[#C9CCE0] mt-3 leading-7 text-center">{n?<><b className="text-white tabular-nums">{n}</b> {t(lang,"c.sealed_n")}</>:""}{t(lang,"c.hidden")}</p></div>
+      <p className="relative text-sm text-[#C9CCE0] mt-3 leading-7 text-center">{showCount(n)?<><b className="text-white tabular-nums">{n}</b> {t(lang,"c.sealed_n")}</>:""}{t(lang,"c.hidden")}</p></div>
     :n===0?<p className="text-sm text-mute">{t(lang,"c.none")}</p>
     :<>
-      <p className="text-sm text-mute mb-4"><b className="text-white tabular-nums">{n}</b> {t(lang,"c.players")}{outcome?t(lang,"c.out"):""}.</p>
+      {showCount(n)&&<p className="text-sm text-mute mb-4"><b className="text-white tabular-nums">{n}</b> {t(lang,"c.players")}{outcome?t(lang,"c.out"):""}.</p>}
       <dl className="grid grid-cols-3 gap-2.5 items-end">
         {col(t(lang,"c.ai"),ai,"border-violet/50 bg-violet/[.06]",true)}
         {col(t(lang,"c.crowd"),top,"border-pink/40 bg-pink/[.05]")}
