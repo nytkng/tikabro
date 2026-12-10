@@ -1,5 +1,6 @@
 import type {Match,Sport} from "./types";
 import {predict,predictDCFull,predictTwoWay,type Rec,type TeamGoals,type Ext} from "./model";
+import {memo} from "./memo";
 const FEEDS:{sport:Sport;path:string}[]=[
  {sport:"football",path:"soccer/eng.1"},{sport:"football",path:"soccer/esp.1"},{sport:"football",path:"soccer/ger.1"},
  {sport:"football",path:"soccer/ita.1"},{sport:"football",path:"soccer/fra.1"},{sport:"football",path:"soccer/uefa.champions"},
@@ -14,34 +15,37 @@ function recs(c:any){
   const by=(t:string)=>parse(list.find(x=>x.type===t||x.name?.toLowerCase()===t)?.summary);
   return {all:parse(list[0]?.summary),home:by("home"),road:by("road")||by("away")};
 }
-// أهداف الفريق من جدول الترتيب (مرة كل 6 ساعات)
-export async function goalsMap(path:string):Promise<{map:Map<string,TeamGoals>;avg:number}|null>{
-  try{
-    const r=await fetch(`https://site.api.espn.com/apis/v2/sports/${path}/standings`,{next:{revalidate:21600}} as any);
-    if(!r.ok)return null;
-    const j:any=await r.json();
-    const entries:any[]=[];
-    const walk=(n:any)=>{if(!n)return;if(n.standings?.entries)entries.push(...n.standings.entries);(n.children||[]).forEach(walk)};
-    walk(j);
-    const map=new Map<string,TeamGoals>();let gf=0,gp=0;
-    for(const e of entries){
+// جدول ترتيب ESPN: نجيبوه ونفكّوه مرة وحدة كل 6 ساعات في نفس الـ isolate، ونخزنو غير اللي نحتاجو (id، لعب، سجل، عليه، المرتبة).
+// قبل: goalsMap و rankMap كانو يجيبو ويفكّو نفس الـ JSON الكبير (مئات KB) جوج مرات في كل صفحة ماتش → Error 1102 (حد المعالج 10ms).
+type Row={id:string;gp:number;gf:number;ga:number;rank:number};
+type Table={rows:Row[];groups:number};
+export function compactStandings(j:any):Table{
+  const rows:Row[]=[];let groups=0;
+  const walk=(n:any)=>{if(!n)return;const en:any[]=n.standings?.entries;
+    if(en?.length){groups++;en.forEach((e:any,i:number)=>{if(!e?.team?.id)return;
       const st=(k:string)=>Number((e.stats||[]).find((s:any)=>s.name===k)?.value);
-      const g=st("gamesPlayed"),f=st("pointsFor"),a=st("pointsAgainst");
-      if(!e.team?.id||![g,f,a].every(x=>isFinite(x))||g<=0)continue;
-      map.set(String(e.team.id),{gp:g,gf:f,ga:a});gf+=f;gp+=g;
-    }
-    return map.size>=4&&gp>0?{map,avg:gf/gp}:null;
-  }catch{return null}
+      const rk=st("rank");rows.push({id:String(e.team.id),gp:st("gamesPlayed"),gf:st("pointsFor"),ga:st("pointsAgainst"),rank:isFinite(rk)&&rk>0?rk:i+1})})}
+    (n.children||[]).forEach(walk)};
+  walk(j);return {rows,groups};
 }
-// ترتيب الفرق من جدول ESPN (team id → المرتبة)
-export async function rankMap(path:string):Promise<Map<string,number>|null>{
-  try{
+async function standings(path:string):Promise<Table|null>{
+  // فشل (شبكة ولا HTTP) يرمي → memo ما يحفظوش، والطلب الجاي يعاود يجرّب
+  try{return await memo("standings:"+path,6*3600e3,async()=>{
     const r=await fetch(`https://site.api.espn.com/apis/v2/sports/${path}/standings`,{next:{revalidate:21600}} as any);
-    if(!r.ok)return null;const j:any=await r.json();const map=new Map<string,number>();let groups=0;
-    const walk=(n:any)=>{if(!n)return;const en:any[]=n.standings?.entries;if(en?.length){groups++;en.forEach((e:any,i:number)=>{const v=Number((e.stats||[]).find((s:any)=>s.name==="rank")?.value);if(e.team?.id)map.set(String(e.team.id),isFinite(v)&&v>0?v:i+1)})}(n.children||[]).forEach(walk)};
-    walk(j);return groups===1&&map.size>=4?map:null;
-  }catch{return null}
+    if(!r.ok)throw new Error("HTTP "+r.status);return compactStandings(await r.json())})}catch{return null}
 }
+export function goalsFrom(t:Table|null):{map:Map<string,TeamGoals>;avg:number}|null{
+  if(!t)return null;const map=new Map<string,TeamGoals>();let gf=0,gp=0;
+  for(const e of t.rows){if(![e.gp,e.gf,e.ga].every(x=>isFinite(x))||e.gp<=0)continue;map.set(e.id,{gp:e.gp,gf:e.gf,ga:e.ga});gf+=e.gf;gp+=e.gp}
+  return map.size>=4&&gp>0?{map,avg:gf/gp}:null;
+}
+export function ranksFrom(t:Table|null):Map<string,number>|null{
+  if(!t||t.groups!==1)return null;const map=new Map<string,number>();for(const e of t.rows)map.set(e.id,e.rank);return map.size>=4?map:null;
+}
+// أهداف الفريق من جدول الترتيب (مرة كل 6 ساعات)
+export async function goalsMap(path:string){return goalsFrom(await standings(path))}
+// ترتيب الفرق من جدول ESPN (team id → المرتبة)
+export async function rankMap(path:string){return ranksFrom(await standings(path))}
 export async function fetchDay(date:string):Promise<Match[]>{
   const ymd=date.replace(/-/g,"");
   const out:Match[]=[];
