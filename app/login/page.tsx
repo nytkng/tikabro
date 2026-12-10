@@ -2,12 +2,16 @@ import AuthForm from "@/components/AuthForm";
 import Seal from "@/components/ui/Seal";
 export const metadata={title:"الدخول"};
 import {googleOn} from "@/lib/google";
+import {currentPlayer} from "@/lib/auth";
+import {redirect} from "next/navigation";
 import {getLang} from "@/lib/lang";
 import {t} from "@/lib/i18n";
 export const dynamic="force-dynamic";
 export default async function Login({searchParams}:{searchParams:Promise<{g?:string}>}){
   const g=(await searchParams).g;const lang=await getLang();
-  const msg=g==="fail"?t(lang,"l.gfail"):g==="off"?t(lang,"l.goff"):"";
+  // داخل من قبل؟ ما نعاودوش نوريو "دخول" (كانت حلقة: جوجل → "/" → "دخول" → جوجل…)
+  if(await currentPlayer())redirect("/me");
+  const msg=g==="state"?t(lang,"l.gstate"):g==="fail"?t(lang,"l.gfail"):g==="off"?t(lang,"l.goff"):"";
   return(<section className="mx-auto w-full min-w-0 max-w-3xl mt-4 grid md:grid-cols-[1fr_1.1fr] overflow-hidden rounded-[22px] border border-[var(--edge)]">
    <div className="stage relative overflow-hidden p-6 sm:p-8 !border-0 !rounded-none">
     <div className="relative flex flex-col gap-4">

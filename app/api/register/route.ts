@@ -4,7 +4,7 @@ import {t} from "@/lib/i18n";
 import {langOf} from "@/lib/apiLang";
 import {dbRaw} from "@/lib/db";
 import {cookies} from "next/headers";
-import {COOKIE,cookieOpts,cookieValue,newCode,nickOk,sha256,turnstileOk,unsignVal} from "@/lib/auth";
+import {COOKIE,MARK,markOpts,cookieOpts,cookieValue,newCode,nickOk,sha256,turnstileOk,unsignVal} from "@/lib/auth";
 import {limit,ipKey,TOO_MANY} from "@/lib/ratelimit";
 import {GP} from "@/lib/google";
 export async function POST(req:Request){const L=langOf(req);
@@ -28,6 +28,6 @@ export async function POST(req:Request){const L=langOf(req);
   if(!r.ok||!id)return NextResponse.json({error:"server",msg:t(L,"api.register_fail")},{status:500});
   const res=NextResponse.json({ok:true,nick,code,google:!!gh});
   if(gh)res.cookies.delete(GP);
-  res.cookies.set(COOKIE,await cookieValue(id),cookieOpts);
+  res.cookies.set(COOKIE,await cookieValue(id),cookieOpts);res.cookies.set(MARK,"1",markOpts);
   return res;
 }
