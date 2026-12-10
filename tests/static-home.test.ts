@@ -79,3 +79,18 @@ test("offline today: service worker keeps / and /s/today.js", ()=>{
   assert.doesNotMatch(sw,/c\.addAll\(SHELL\)/,"ملف واحد طاح ما يطيّحش الحفظ كامل");
   assert.match(today,/serviceWorker\.register\("\/sw\.js"\)/);
 });
+
+// عدد الناس ما يبانش للعموم تحت PUBLIC_MIN (طلب المالك 2026-12-10)، نفس الرقم في كل بلاصة
+test("small user counts stay hidden (same PUBLIC_MIN everywhere)", async ()=>{
+  const {PUBLIC_MIN,showCount}=await import("../lib/social.ts");
+  assert.ok(PUBLIC_MIN>=30);assert.equal(showCount(PUBLIC_MIN-1),false);assert.equal(showCount(PUBLIC_MIN),true);assert.equal(showCount(null),false);
+  const vote=readFileSync(new URL("../public/s/vote.js",import.meta.url),"utf8");
+  for(const s of [vote,today])assert.match(s,new RegExp(`var PUBLIC_MIN=${PUBLIC_MIN};`));
+  assert.match(vote,/if\(n>=PUBLIC_MIN\)\{var cnt=/);assert.match(today,/\+m\.cn>=PUBLIC_MIN\?/);
+  const cv=readFileSync(new URL("../components/CrowdVsAI.tsx",import.meta.url),"utf8");
+  assert.doesNotMatch(cv,/\{n\?<>/,"العدد يمر بـ showCount");
+});
+test("live chip comes right after All (visible at 390 px)", ()=>{
+  const i=today.indexOf("data-s=\"\">'+T.all"),j=today.indexOf("data-o=\"live\""),k=today.indexOf("ks.map(function(k){return '<button",i);
+  assert.ok(i>0&&j>i&&k>j);
+});

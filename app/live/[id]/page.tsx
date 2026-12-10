@@ -1,5 +1,6 @@
 // وضع اللايف: شاشة نظيفة للبث في TikTok/OBS. نسبة الجمهور ضد الـ AI تتحدث كل 20 ثانية.
 export const dynamic="force-dynamic";
+import {showCount} from "@/lib/social";
 import {matchFromDB} from "@/lib/feed";
 import {db} from "@/lib/db";
 import {pickOf} from "@/lib/model";
@@ -42,7 +43,7 @@ export default async function Live({params,searchParams}:{params:Promise<{id:str
     <div className="flex flex-col items-center gap-3 w-36 text-center"><Crest name={m.away} size={88} logo={m.awayLogo}/><b className="text-white text-xl">{m.away}</b></div>
    </div>
    <div className="w-full max-w-3xl rounded-3xl bg-card border border-line p-6">
-    <div className="text-center text-mute mb-4">{n>0?<>{t(lang,"lv.crowd",{n})}</>:<b className="text-amber text-xl">{t(lang,"lv.first")}</b>}</div>
+    <div className="text-center text-mute mb-4">{showCount(n)?<>{t(lang,"lv.crowd",{n})}</>:n>0?<>{t(lang,"c.crowd")}</>:<b className="text-amber text-xl">{t(lang,"lv.first")}</b>}</div>
     <div className="flex gap-2 sm:gap-4">{col(t(lang,"lv.win",{t:m.home}),pc("home"),"text-violet",ai==="h"?t(lang,"ai_pick"):undefined,ap("h"))}{draw&&col(t(lang,"draw"),pc("draw"),"text-[#9AA1B5]",ai==="d"?t(lang,"ai_pick"):undefined,ap("d"))}{col(t(lang,"lv.win",{t:m.away}),pc("away"),"text-pink",ai==="a"?t(lang,"ai_pick"):undefined,ap("a"))}</div>
    </div>
    {poll&&pv&&<div className="w-full max-w-3xl rounded-3xl border-2 border-amber bg-amber/10 p-5 text-center">
