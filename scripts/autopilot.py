@@ -21,7 +21,8 @@ issues = health.get("issues") if isinstance(health, dict) else None
 herr = health.get("error") if isinstance(health, dict) else None
 out += ["## Health", f"- health endpoint failed: {herr}" if herr else f"- issues: {issues if issues else 'none'}", ""]
 rows = []
-rows = list(csv.DictReader(io.StringIO(read("p.csv"))))
+# الـ CSV يبدا بسطر "# license: …" (وممكن "# error: …"): قبل كان DictReader ياخذو header والتقرير يقول "matches: 0" كل ليلة
+rows = list(csv.DictReader(io.StringIO("".join(l for l in io.StringIO(read("p.csv")) if not l.startswith("#")))))
 if not rows:
     out.append("- open-data CSV empty or not fetched")
 def f(x):
