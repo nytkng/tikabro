@@ -104,7 +104,9 @@ function render(){if(!loaded)return;chips();daysNav();lgNav();sync();
  var l=data.filter(function(m){return (!sport||m.s===sport)&&(!league||(m.sl||m.l)===league)});
  if(only==="live")l=l.filter(function(m){return m.st==="in"});if(only==="seal")l=l.filter(function(m){return m.p});if(only==="dis")l=l.filter(dis);
  $("#list").innerHTML=l.length?l.map(card).join(""):'<div class="empty">'+T.empty+' <a href="/?d='+dz(1)+'">'+T.emptyA+'</a>.</div>'}
-function texts(){document.documentElement.lang=L;document.documentElement.dir=L==="ar"?"rtl":"ltr";
+// لوحة "صاب / غلط" (public/s/board.js) تتبع اللغة والنهار
+function ctx(){try{document.dispatchEvent(new CustomEvent("hadaf:ctx",{detail:{lang:L,doff:doff}}))}catch(e){}}
+function texts(){document.documentElement.lang=L;document.documentElement.dir=L==="ar"?"rtl":"ltr";ctx();
  ["brand","h1","sub","trust","verify","login","more","cta","legal","fl","fd","fv"].forEach(function(k){var e=document.getElementById(k);if(e)e.textContent=T[k]});
  if(doff!==0&&$("#h1"))$("#h1").textContent=T.days[DOFF.indexOf(doff)]+" · "+new Date(dz(doff)+"T12:00:00Z").toLocaleDateString(LOC[L]||"en-GB",{day:"numeric",month:"long",timeZone:"UTC"});
  $("#nav").innerHTML=T.nav.map(function(x){return '<a href="'+x[1]+'">'+esc(x[0])+'</a>'}).join("");
