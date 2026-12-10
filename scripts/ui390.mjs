@@ -15,6 +15,21 @@ for(const [name,path] of PAGES){
     if(w>390)console.log("  wide:",JSON.stringify(await p.evaluate(()=>[...document.querySelectorAll("body *")].map(e=>{const r=e.getBoundingClientRect();return {e,r}}).filter(({e,r})=>{if(!(r.width>0&&(r.right>392||r.left<-2)))return false;for(let x=e.parentElement;x&&x!==document.body;x=x.parentElement){const o=getComputedStyle(x).overflowX;if(o!=="visible")return false}return true}).slice(0,8).map(({e,r})=>`${e.tagName.toLowerCase()}.${String(e.className).slice(0,30)} [${Math.round(r.left)},${Math.round(r.right)}] ${(e.textContent||"").trim().slice(0,40)}`))));
     await p.screenshot({path:`ui390/${name}.png`,fullPage:true});
   }catch(e){errs.push("load: "+String(e.message).slice(0,120))}
+  // بلا انترنت (idea 007): "/" تتحل مرة، من بعد نقطعو الشبكة ونعاودو: لازم الكروت + الـ banner، بلا سكرول للجنب.
+  // إذا النسخة الحية مازال ما فيهاش الميزة (deploy قديم) نكتبو skip بلاصة ما نطيّحو.
+  if(name==="home-static"&&!errs.length){
+    const has=await p.evaluate(()=>fetch("/s/today.js",{cache:"no-store"}).then(r=>r.text()).then(t=>t.includes("hadaf_today_v1")).catch(()=>false));
+    if(!has){rows.push("| / offline | skip (old build) | | | |");console.log("skip / offline (old build)")}
+    else{let ok2=false,info="";
+      try{await p.evaluate(()=>navigator.serviceWorker&&Promise.race([navigator.serviceWorker.ready,new Promise(r=>setTimeout(r,8000))]));await p.waitForTimeout(800);
+        await c.setOffline(true);await p.reload({waitUntil:"load",timeout:30000});await p.waitForTimeout(2000);
+        const n=await p.locator("a.card").count(),ban=await p.locator("#offb").count(),w2=await p.evaluate(()=>document.documentElement.scrollWidth);
+        info=`cards ${n}, banner ${ban}, width ${w2}`;ok2=n>0&&ban===1&&w2<=390;
+        await p.screenshot({path:"ui390/home-offline.png"});
+      }catch(e){info="error: "+String(e.message).slice(0,100)}
+      await c.setOffline(false);if(!ok2)bad++;
+      rows.push(`| / offline | ${ok2?"ok":"FAIL"} | ${info.replace(/\|/g,"/")} | | |`);console.log(ok2?"ok  ":"FAIL","/ offline",info);}
+  }
   // خطأ hydration (418): نقارنو النص بلا JavaScript (HTML تاع السيرفر) مع النص بعد React، باش نلقاو وين يختلفو
   if(errs.some(e=>/#41[89]|#42[35]|ydrat/.test(e))){
     const c2=await b.newContext({viewport:{width:390,height:844},locale:"ar-DZ",javaScriptEnabled:false});const p2=await c2.newPage();

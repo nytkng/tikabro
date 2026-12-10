@@ -133,7 +133,8 @@ Ranked by fit with his audience: about 800k TikTok followers, and daily lives wi
 - **Teacher mode for his lives:** a `/learn` page that explains, in Darja, how the AI works, with the real numbers. It turns the audience into believers.
 - **Gold quest** (**bar on /me shipped**, `docs/ideas/005-gold-quest.md`, 15/15): a bar on /me showing how far you are from earning Gold for free (picks this month, mean peer score), plus "n players earned Gold this month" on /pricing.
 - **Match peek on the static home** (**shipped**, `docs/ideas/006-inline-match-peek.md`, 14/15): first tap on a card on "/" opens an inline sheet from data already loaded; only the second tap costs a Worker request.
-- **Offline today** (`docs/ideas/007-offline-today.md`, 13/15): "/" keeps the last sealed `hadaf_today` answer on the device and shows it with a "no network, last sealed copy at HH:MM" banner when the fetch fails; live scores hidden offline.
+- **Offline today** (**shipped 2026-12-10**, `docs/ideas/007-offline-today.md`, 13/15): "/" keeps the last sealed `hadaf_today` answer on the device and shows it with a "no network, last sealed copy at HH:MM" banner when the fetch fails; live scores hidden offline.
+- **Remind me at kick-off** (`docs/ideas/011-kickoff-calendar.md`, 13/15): one-tap `.ics` built in the browser from the static match page (sealed verdict + link back to check the result); return visits without sign-up, zero Worker requests.
 
 ## 6. Free infrastructure map (verify the limits before relying on them)
 | Need | Free option | Limit to watch |

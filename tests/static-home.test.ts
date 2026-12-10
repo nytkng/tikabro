@@ -60,3 +60,22 @@ test("static home: match link slug equals the static page slug (scripts/seo_page
 test("static home: days and leagues handled in the page, other days from hadaf_day", ()=>{
   assert.match(today,/hadaf_day/);assert.match(html,/id="days"/);assert.match(html,/id="lgs"/);
 });
+
+// بلا انترنت (idea 007): آخر جواب يتحفظ في الجهاز بلا لوغوهات وبحد، وعامل الخدمة يحفظ "/" والسكريبت
+test("offline today: saved copy is capped, logo-free and guarded", ()=>{
+  assert.match(today,/var CK="hadaf_today_v1",CMAX=(\d+)/);
+  const cap=Number(today.match(/CMAX=(\d+)/)![1]);assert.ok(cap>0&&cap<=400000,"≤ 400k chars (localStorage ~5 MB)");
+  const src=today.match(/function slim\(j\)\{[^\n]+\}/)![0];
+  const slim=new Function(src+";return slim")();
+  assert.deepEqual(slim([{h:"MCA",hl:"https://x/a.png",al:"https://x/b.png",ll:"https://x/l.png",p:[.5,.3,.2]}]),[{h:"MCA",p:[.5,.3,.2]}]);
+  for(const f of ["function save(","function saved("]){const i=today.indexOf(f);assert.ok(i>0);assert.match(today.slice(i,i+260),/try\{[\s\S]*\}catch\(e\)/,f+" لازم try/catch");}
+  assert.match(today,/live&&off\?/,"السكور المباشر يتخبّى بلا شبكة");
+  assert.match(today,/addEventListener\("online"/);
+});
+test("offline today: service worker keeps / and /s/today.js", ()=>{
+  const sw=readFileSync(new URL("../public/sw.js",import.meta.url),"utf8");
+  assert.match(sw,/SHELL=\[[^\]]*"\/s\/today\.js"/);
+  assert.match(sw,/u\.pathname==="\/"\?caches\.match\("\/"\)/,"/?s=… بلا شبكة يرجع لنسخة /");
+  assert.doesNotMatch(sw,/c\.addAll\(SHELL\)/,"ملف واحد طاح ما يطيّحش الحفظ كامل");
+  assert.match(today,/serviceWorker\.register\("\/sw\.js"\)/);
+});
