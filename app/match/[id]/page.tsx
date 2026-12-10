@@ -53,7 +53,8 @@ export default async function MatchPage({params,searchParams}:{params:Promise<{i
   let m=/^\d{3,12}$/.test(eid0)?await matchFromDB(eid0).catch(()=>null):null;
   if(!m)m=(await getDay(date)).find(x=>x.id===key)??null;
   // الدوريات اللي عندها جدول ترتيب: Dixon-Coles كامل مع الأسواق
-  if(m&&m.sport==="football"&&!m.ext){let done=false;
+  // غير قبل البداية: بعد الانطلاق ما نعاودوش نحسبو توقعات جديدة (الختم هو المرجع، وهاد الحساب + جدول ESPN كانو يطيّحو الصفحة بـ Error 1102)
+  if(m&&m.sport==="football"&&!m.ext&&m.state==="pre"){let done=false;
     if(m.slug&&m.slug!=="all"){try{const gm=await goalsMap("soccer/"+m.slug);
       if(gm){const raw=await teamIds(eid0);const hg=raw&&gm.map.get(raw.h),ag=raw&&gm.map.get(raw.a);
         if(hg&&ag&&hg.gp>=3&&ag.gp>=3){const f=predictDCFull(hg,ag,{avg:gm.avg});m={...m,probs:f.p,ext:f.ext};done=true}}}catch{}}

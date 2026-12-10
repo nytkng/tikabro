@@ -55,12 +55,17 @@ function T(){return TX[L]||TX.en}
 function tm(iso){return new Date(iso).toLocaleTimeString(L==="en"?"en-GB":"fr-FR",{hour:"2-digit",minute:"2-digit",timeZone:"Africa/Algiers"})}
 function score(m){var h=m.sh==null?"–":m.sh,a=m.sa==null?"–":m.sa;return '<b class="sc" dir="ltr">'+esc(L==="ar"?a+" : "+h:h+" : "+a)+'</b>'}
 function href(m){return "/match/"+encodeURIComponent(m.s+"-"+(m.sl||"all")+":"+m.e)}
+// الصفحة الثابتة تاع الماتش (scripts/seo_pages.mjs، نفس slug تاع today.js): تتحل في لحظة بلا Worker، بلا Error 1102
+function slug(x){return String(x||"").normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/ß/g,"ss").replace(/ø/g,"o").replace(/æ/g,"ae").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,60)}
+var SEO_SL={nba:1,wnba:1,nfl:1,nhl:1,mlb:1,ufc:1,"college-football":1,"mens-college-basketball":1};
+function stat(m){if(m.s!=="soccer"&&!SEO_SL[m.sl])return null;var h=slug(m.h)||"home",a=slug(m.a)||"away",d=new Date(m.k).toLocaleDateString("en-CA",{timeZone:"Africa/Algiers"});
+ return L==="ar"?"/ar/m/tawaqqu-"+h+"-vs-"+a+"-"+d:L==="fr"?"/fr/m/pronostic-"+h+"-"+a+"-"+d:"/en/m/"+h+"-vs-"+a+"-prediction-"+d}
 function row(m){var t=T(),s=state(m),pick=m.pk==="away"?m.a:m.h,pp=m.pp!=null?Math.round(+m.pp*100):null;
  var mark=s==="hit"?'<span class="res ok">✓ '+t.hit+'</span>':s==="miss"?'<span class="res no">✗ '+t.miss+'</span>':
   s==="live"?(function(){var o=onTrack(m);return '<span class="res lv"><span class="dot"></span>'+esc(m.c||t.live)+'</span>'+(o===null?"":'<span class="trk '+(o?"ok":"no")+'">'+t.now+": "+(o?t.with:t.against)+'</span>')})():
   '<span class="res wt">'+t.kick+' <bdi dir="ltr">'+tm(m.k)+'</bdi></span>';
  var mid=s==="wait"?'<b class="sc">vs</b>':score(m);
- return '<a class="sbr '+s+'" href="'+href(m)+'"><div class="sbl"><span>'+(ICON[m.s]||"🏅")+(m.w?" 👩":"")+'</span> '+esc(m.l||"")+'</div>'+
+ var st=stat(m);return '<a class="sbr '+s+'" href="'+esc(st||href(m))+'"'+(st?' data-alt="'+href(m)+'"':'')+'><div class="sbl"><span>'+(ICON[m.s]||"🏅")+(m.w?" 👩":"")+'</span> '+esc(m.l||"")+'</div>'+
   '<div class="sbm"><span class="tn">'+img(m.hl)+'<span>'+esc(m.h)+'</span></span>'+mid+'<span class="tn">'+img(m.al)+'<span>'+esc(m.a)+'</span></span></div>'+
   '<div class="sbp">'+t.ai+': <b>'+esc(pick)+'</b>'+(pp?' <bdi dir="ltr">'+pp+'%</bdi>':"")+mark+'</div></a>'}
 function filt(m){return !fs||(fs==="w"?!!m.w:m.s===fs)}
@@ -96,6 +101,9 @@ function load(){if(doff>0||busy)return Promise.resolve();busy=true;var me=day;
   .catch(function(){busy=false;if(!rows.length)el.hidden=true})}
 function tick(){clearTimeout(timer);var hot=rows.some(function(m){return m.st==="in"||(m.hit==null&&Date.parse(m.k)<Date.now())});
  timer=setTimeout(function(){if(!D.hidden&&Date.now()-last<1200000)load().then(tick);else tick()},hot?60000:300000)}
+// الصفحة الثابتة مازال ما تبناتش (ماتش جديد)؟ نروحو للصفحة الكاملة
+el.addEventListener("click",function(e){var a=e.target.closest("a.sbr[data-alt]");if(!a||e.ctrlKey||e.metaKey||e.shiftKey||e.button)return;e.preventDefault();
+ fetch(a.getAttribute("href"),{method:"HEAD"}).then(function(r){location.href=r.ok?a.getAttribute("href"):a.getAttribute("data-alt")}).catch(function(){location.href=a.getAttribute("data-alt")})});
 el.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;
  if(b.hasAttribute("data-t")){tab=b.getAttribute("data-t");open=false}else if(b.hasAttribute("data-f")){fs=b.getAttribute("data-f");open=false}else if(b.hasAttribute("data-x"))open=!open;render()});
 ["pointerdown","keydown","scroll","visibilitychange"].forEach(function(e){D.addEventListener(e,function(){last=Date.now()},{passive:true})});

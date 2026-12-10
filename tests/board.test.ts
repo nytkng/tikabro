@@ -73,3 +73,15 @@ test("sql/050: read-only, sealed rows only, official hit, bounded", ()=>{
   assert.match(sql,/'hit', p\.hit/);assert.match(sql,/limit 600/);
   assert.match(sql,/grant execute on function public\.hadaf_scoreboard\(date\) to anon/);
 });
+
+test("board rows open the static match page (no Worker, no 1102), same slug as seo_pages", async ()=>{
+  const {slugify}=await import("../scripts/seo_pages.mjs");
+  const fn=src.match(/function slug\(x\)\{[^\n]+\}/)![0];
+  const slug=new Function(fn+";return slug")();
+  for(const n of ["Atlético Madrid","Bodø/Glimt","Radnički 1923","Johor Darul Ta'zim","  "])assert.equal(slug(n),slugify(n),n);
+  assert.match(src,/data-alt="'\+href\(m\)/);assert.match(src,/method:"HEAD"/);
+});
+test("match page never recomputes a forecast after kick-off (honesty + CPU)", ()=>{
+  const pg=readFileSync(new URL("../app/match/[id]/page.tsx",import.meta.url),"utf8");
+  assert.match(pg,/m\.sport==="football"&&!m\.ext&&m\.state==="pre"\)/);
+});
