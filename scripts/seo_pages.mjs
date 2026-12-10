@@ -210,7 +210,9 @@ ${others.length?`<h2>${esc(t.more)} ${esc(m.l||"")}</h2><ul class="l">${others.m
           {"@type":"Question",name:t.faq2,acceptedAnswer:{"@type":"Answer",text:t.faq2a}}]}];
       const f=join(out,m.u[L].slice(1)+".html");mkdirSync(join(f,".."),{recursive:true});
       writeFileSync(f,shell(L,{title:t.title(m.h,m.a,m.l||"",dl),desc:t.desc(m.h,m.a,m.l||"",dl,pk,p,m.sealed),canon:alts[L],alts,body,ld}));files++}
-    urls.push({u:m.u,k:m.k})}
+    // lastmod صادق: ماتش كمل = وقت النتيجة تقريبا (الانطلاق + 3 سوايع)، غير هكا = وقت هاد الـ build (الصفحة تبدلت)
+    const done=m.st==="post"||(m.o&&m.sh!=null),ko=Date.parse(m.k);
+    urls.push({u:m.u,k:m.k,lm:done&&Number.isFinite(ko)?Math.min(now,ko+3*3600e3):now})}
   // صفحة الفهرس لكل لغة: اليوم أولا، ثم الأيام الجاية، ثم اللي فاتو
   const today=dayDZ(new Date(now).toISOString());
   for(const L of LANGS){const t=T[L],days={};for(const m of ms)(days[m.d]??=[]).push(m);
@@ -220,10 +222,11 @@ ${others.length?`<h2>${esc(t.more)} ${esc(m.l||"")}</h2><ul class="l">${others.m
     const alts=Object.fromEntries(LANGS.map(x=>[x,`${SITE}/${x}/m/`]));
     mkdirSync(join(out,L,"m"),{recursive:true});writeFileSync(join(out,L,"m","index.html"),shell(L,{title:t.idxT,desc:t.idxD,canon:alts[L],alts,body}));files++}
   // sitemap خاصة بالصفحات (مع hreflang)
-  const x=[...LANGS.map(L=>({loc:`${SITE}/${L}/m/`,alts:Object.fromEntries(LANGS.map(y=>[y,`${SITE}/${y}/m/`]))})),
-    ...urls.flatMap(r=>LANGS.map(L=>({loc:SITE+r.u[L],alts:Object.fromEntries(LANGS.map(y=>[y,SITE+r.u[y]])),lm:r.k})))];
+  // الأجدد أولا: أي قارئ يحبس عند حد (IndexNow 10,000) ياخذ اللي تبدل قبل
+  const x=[...LANGS.map(L=>({loc:`${SITE}/${L}/m/`,alts:Object.fromEntries(LANGS.map(y=>[y,`${SITE}/${y}/m/`])),lm:now})),
+    ...[...urls].sort((a,b)=>b.lm-a.lm).flatMap(r=>LANGS.map(L=>({loc:SITE+r.u[L],alts:Object.fromEntries(LANGS.map(y=>[y,SITE+r.u[y]])),lm:r.lm})))];
   writeFileSync(join(out,"sitemap-m.xml"),`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n`+
-    x.map(e=>`<url><loc>${esc(e.loc)}</loc>${LANGS.map(y=>`<xhtml:link rel="alternate" hreflang="${y}" href="${esc(e.alts[y])}"/>`).join("")}</url>`).join("\n")+`\n</urlset>\n`);
+    x.map(e=>`<url><loc>${esc(e.loc)}</loc><lastmod>${new Date(e.lm).toISOString()}</lastmod>${LANGS.map(y=>`<xhtml:link rel="alternate" hreflang="${y}" href="${esc(e.alts[y])}"/>`).join("")}</url>`).join("\n")+`\n</urlset>\n`);
   return {matches:ms.length,files};
 }
 
