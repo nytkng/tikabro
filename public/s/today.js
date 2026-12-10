@@ -5,7 +5,7 @@
 var SUPA="https://tyhlxkcyyysyabkyyxtb.supabase.co",KEY="sb_publishable_Xw5FDIZ_M4iWlNu6yYbW4w_BNq_zD_0";
 var TX={
  ar:{days:["البارح","اليوم","غدوة","بعد غدوة"],allLg:"كل الدوريات",receipt:"إيصال الختم: تحقّق بنفسك",dis:"ضد الجمهور",disChip:"الـ AI ضد الجمهور",crowd:"الجمهور",votes:"صوت",crowdPick:"الجمهور اختار",aiPick:"الـ AI اختار",whoWins:"شكون يصيب أكثر كي يختلفو؟",peekFull:"الصفحة الكاملة: التحليل، الأسواق، توقعك ←",close:"سكّر",model:"النموذج",sealedAt:"مختوم قبل البداية وما يتبدلش",notSealed:"مازال ما تختمش: يتختم قبل البداية بـ 2 حتى 45 دقيقة",hit:"صاب ✓",miss:"غلط ✗",home:"فوز",away:"فوز",brand:"هدف",h1:"ماتشات اليوم والتوقعات المختومة",sub:"توقعات الـ AI تتختم قبل البداية وما تتبدلش. النتائج تتجدد وحدها.",
-  trust:"كل توقع مختوم ومسجّل في سلسلة مشفّرة.",verify:"تحقّق بنفسك",login:"دخول",more:"كل الماتشات والأيام الأخرى ←",cta:"ختم توقعك وتحدّى الـ AI ←",
+  trust:"كل توقع مختوم ومسجّل في سلسلة مشفّرة.",verify:"تحقّق بنفسك",login:"دخول",me:"حسابي",hi:"✅ راك داخل بحسابك. التوقعات اللي تختمها تتسجل باسمك.",ctaIn:"ختار ماتش وختم توقعك ↓",more:"كل الماتشات والأيام الأخرى ←",cta:"ختم توقعك وتحدّى الـ AI ←",
   legal:"للتوقع فقط، بلا مراهنة. ماشي نصيحة مالية.",fl:"الشروط",fd:"البيانات المفتوحة",fv:"التحقق",upd:"آخر تحديث",off:"📴 بلا انترنت: آخر نسخة مختومة على ",offNote:"التوقعات المختومة ما تتبدلش، كي ترجع الشبكة تتجدد وحدها.",offLive:"السكور كي ترجع الشبكة",
   nav:[["سجل الـ AI","/ai"],["قيم اليوم","/value"],["الترتيب","/leaders"],["القسيمة الذكية","/slip"],["للبث","/creator"]],
   all:"الكل",live:"مباشر",sealed:"مختوم",post:"كمل",soon:"يتختم قبل البداية",end:"النهاية",draw:"تعادل",
@@ -14,7 +14,7 @@ var TX={
   empty:"ماكانش ماتشات هنا دركا. جرّب رياضة أخرى ولا شوف",emptyA:"كل الماتشات",err:"ما قدرناش نجيبو الماتشات دركا.",errA:"دخل للنسخة الكاملة",
   sp:{soccer:"⚽ كرة القدم",basketball:"🏀 السلة",hockey:"🏒 الهوكي",football:"🏈 الأمريكية",baseball:"⚾ البيسبول",handball:"🤾 اليد",volleyball:"🏐 الطائرة",rugby:"🏉 الرغبي",lacrosse:"🥍 اللاكروس"}},
  fr:{days:["Hier","Aujourd'hui","Demain","Après-demain"],allLg:"Toutes les ligues",receipt:"Reçu du scellé : vérifie toi-même",dis:"contre la foule",disChip:"L'IA contre la foule",crowd:"La foule",votes:"votes",crowdPick:"La foule a choisi",aiPick:"L'IA a choisi",whoWins:"Qui a raison le plus souvent quand ils divergent ?",peekFull:"Page complète : analyse, marchés, ton prono →",close:"Fermer",model:"Modèle",sealedAt:"Scellé avant le coup d'envoi, ne change plus",notSealed:"Pas encore scellé : il le sera 2 à 45 min avant le match",hit:"Juste ✓",miss:"Raté ✗",home:"Victoire",away:"Victoire",brand:"HADAF",h1:"Matchs du jour et pronos scellés",sub:"Les pronos de l'IA sont scellés avant le coup d'envoi et ne changent plus. Les scores se mettent à jour seuls.",
-  trust:"Chaque prono est scellé et inscrit dans une chaîne chiffrée.",verify:"Vérifie toi-même",login:"Connexion",more:"Tous les matchs et les autres jours →",cta:"Scelle ton prono et défie l'IA →",
+  trust:"Chaque prono est scellé et inscrit dans une chaîne chiffrée.",verify:"Vérifie toi-même",login:"Connexion",me:"Mon compte",hi:"✅ Tu es connecté. Tes pronos scellés sont enregistrés à ton nom.",ctaIn:"Choisis un match et scelle ton prono ↓",more:"Tous les matchs et les autres jours →",cta:"Scelle ton prono et défie l'IA →",
   legal:"Pronostics uniquement, sans paris. Pas un conseil financier.",fl:"Conditions",fd:"Données ouvertes",fv:"Vérification",upd:"Mis à jour",off:"📴 Hors ligne : dernière copie scellée à ",offNote:"Les pronos scellés ne changent pas ; tout se met à jour au retour du réseau.",offLive:"score au retour du réseau",
   nav:[["Bilan de l'IA","/ai"],["Values","/value"],["Classement","/leaders"],["Ticket intelligent","/slip"],["Streamers","/creator"]],
   all:"Tout",live:"En direct",sealed:"Scellé",post:"Terminé",soon:"Scellé avant le match",end:"Fin",draw:"Nul",
@@ -23,7 +23,7 @@ var TX={
   empty:"Aucun match ici pour l'instant. Essaie un autre sport ou vois",emptyA:"tous les matchs",err:"Impossible de charger les matchs pour l'instant.",errA:"Ouvrir la version complète",
   sp:{soccer:"⚽ Football",basketball:"🏀 Basket",hockey:"🏒 Hockey",football:"🏈 Foot US",baseball:"⚾ Baseball",handball:"🤾 Handball",volleyball:"🏐 Volley",rugby:"🏉 Rugby",lacrosse:"🥍 Lacrosse"}},
  en:{days:["Yesterday","Today","Tomorrow","In 2 days"],allLg:"All leagues",receipt:"Seal receipt: verify it yourself",dis:"vs the crowd",disChip:"AI vs the crowd",crowd:"The crowd",votes:"votes",crowdPick:"The crowd picked",aiPick:"The AI picked",whoWins:"Who is right more often when they disagree?",peekFull:"Full page: analysis, markets, your pick →",close:"Close",model:"Model",sealedAt:"Sealed before kick-off, never changes",notSealed:"Not sealed yet: sealed 2 to 45 min before kick-off",hit:"Right ✓",miss:"Wrong ✗",home:"Win",away:"Win",brand:"HADAF",h1:"Today's matches and sealed forecasts",sub:"AI forecasts are sealed before kick-off and never change. Scores update by themselves.",
-  trust:"Every forecast is sealed and written to a hash chain.",verify:"Verify it yourself",login:"Sign in",more:"All matches and other days →",cta:"Seal your pick and take on the AI →",
+  trust:"Every forecast is sealed and written to a hash chain.",verify:"Verify it yourself",login:"Sign in",me:"My account",hi:"✅ You're signed in. The picks you seal are saved to your name.",ctaIn:"Pick a match and seal your forecast ↓",more:"All matches and other days →",cta:"Seal your pick and take on the AI →",
   legal:"Forecasts only, no betting. Not financial advice.",fl:"Terms",fd:"Open data",fv:"Verify",upd:"Updated",off:"📴 Offline: last sealed copy at ",offNote:"Sealed forecasts never change; everything refreshes when the network is back.",offLive:"score when back online",
   nav:[["AI track record","/ai"],["Value","/value"],["Leaderboard","/leaders"],["Smart slip","/slip"],["Streamers","/creator"]],
   all:"All",live:"Live",sealed:"Sealed",post:"Final",soon:"Sealed before kick-off",end:"Full time",draw:"Draw",
@@ -42,6 +42,8 @@ function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){retur
 function cookie(n){var m=new RegExp("(?:^|;\\s*)"+n+"=([^;]+)").exec(document.cookie);return m?decodeURIComponent(m[1]):null}
 function pickLang(){var c=cookie("hadaf_lang");if(c==="ar"||c==="fr"||c==="en")return c;var n=(navigator.language||"").slice(0,2).toLowerCase();return n==="fr"?"fr":n==="en"?"en":"ar"}
 var L=pickLang(),T=TX[L];
+// الدخول: hadaf_in=1 (ماشي سر، الهوية في hadaf_p httpOnly). ?in=1 = راهو جا من الدخول دركا
+var IN=cookie("hadaf_in")==="1",HI=IN&&new URLSearchParams(location.search).get("in")==="1";
 var q=new URLSearchParams(location.search),s0=q.get("s")||"";
 var sport=FROM_SITE[s0]||s0,only="",data=[],loaded=false;
 // الأيام والدوري (كانو في /home السيرفر، دركا هنا في المتصفح): ?d=YYYY-MM-DD ?l=slug ?live=1
@@ -108,6 +110,9 @@ function render(){if(!loaded)return;chips();daysNav();lgNav();sync();
 function ctx(){try{document.dispatchEvent(new CustomEvent("hadaf:ctx",{detail:{lang:L,doff:doff}}))}catch(e){}}
 function texts(){document.documentElement.lang=L;document.documentElement.dir=L==="ar"?"rtl":"ltr";ctx();
  ["brand","h1","sub","trust","verify","login","more","cta","legal","fl","fd","fv"].forEach(function(k){var e=document.getElementById(k);if(e)e.textContent=T[k]});
+ // داخل (علامة hadaf_in من الـ middleware/الدخول): "حسابي" بلاصة "دخول"، والزر الكبير يهبط للماتشات بلاصة ما يرجع للدخول
+ if(IN){var lg=$("#login"),ct=$("#cta");if(lg){lg.textContent=T.me;lg.setAttribute("href","/me")}if(ct){ct.textContent=T.ctaIn;ct.setAttribute("href","#list")}}
+ if(HI){var hb=$("#hib");if(!hb){hb=document.createElement("p");hb.id="hib";hb.className="hib";hb.setAttribute("role","status");var tr=document.querySelector(".trust");if(tr)tr.parentNode.insertBefore(hb,tr.nextSibling)}hb.textContent=T.hi}
  if(doff!==0&&$("#h1"))$("#h1").textContent=T.days[DOFF.indexOf(doff)]+" · "+new Date(dz(doff)+"T12:00:00Z").toLocaleDateString(LOC[L]||"en-GB",{day:"numeric",month:"long",timeZone:"UTC"});
  $("#nav").innerHTML=T.nav.map(function(x){return '<a href="'+x[1]+'">'+esc(x[0])+'</a>'}).join("");
  Array.prototype.forEach.call(document.querySelectorAll("#langs button"),function(b){b.className=b.getAttribute("data-l")===L?"on":"";b.setAttribute("aria-pressed",b.getAttribute("data-l")===L?"true":"false")})}

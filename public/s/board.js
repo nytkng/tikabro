@@ -72,6 +72,8 @@ function render(){var t=T();if(doff>0){el.hidden=true;return}el.hidden=false;
  var big='<div class="sbn"><div class="k ok"><b dir="ltr">'+S.hit+'</b><span>✓ '+t.hit+'</span></div><div class="k no"><b dir="ltr">'+S.miss+'</b><span>✗ '+t.miss+'</span></div><div class="k wt"><b dir="ltr">'+(S.live+S.wait)+'</b><span>'+(S.live?'<span class="dot"></span>':"⏳ ")+t.pend+'</span></div></div>';
  var bar=S.n?'<div class="sbb" aria-hidden="true"><i class="ok" style="width:'+(S.hit*100/S.n)+'%"></i><i class="no" style="width:'+(S.miss*100/S.n)+'%"></i><i class="wt" style="width:'+((S.live+S.wait)*100/S.n)+'%"></i></div>':"";
  var line=S.done?'<p class="sbs">'+esc(t.of(S.hit,S.done))+' · <bdi dir="ltr">'+S.pct+'%</bdi>'+(S.strongN?' · '+esc(t.strong(S.strongHit,S.strongN)):"")+'</p>':'<p class="sbs">'+t.none+'</p>';
+ // نهار بلا حتى توقع مختوم مازال: سطر واحد برك، بلا خانات فارغة
+ if(!all.n){el.innerHTML=head+'<p class="sbs">'+t.none+'</p>';return}
  var chips='<div class="sbf">'+chip("",t.allS,null)+sp.map(function(k){return chip(k,ICON[k]||"🏅",all.by[k])}).join("")+(all.women.n?chip("w",t.women,all.women):"")+'</div>';
  var tabs='<div class="sbt" role="tablist">'+[["hit","✓ "+t.hit,S.hit],["miss","✗ "+t.miss,S.miss],["pend",(S.live?"🔴 ":"⏳ ")+t.pend,S.live+S.wait]].map(function(x){
   return '<button role="tab" aria-selected="'+(tab===x[0])+'" class="'+(tab===x[0]?"on ":"")+x[0]+'" data-t="'+x[0]+'">'+x[1]+' <bdi dir="ltr">'+x[2]+'</bdi></button>'}).join("")+'</div>';

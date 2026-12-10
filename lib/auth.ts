@@ -14,6 +14,10 @@ export const COOKIE="hadaf_p";
 // علامة "داخل" بلا أي معلومة (ماشي httpOnly): الصفحة الثابتة "/" تقراها وتبعث اللاعبين المسجلين لـ /home.
 // الهوية الحقيقية تبقى في hadaf_p (httpOnly وموقّع). الـ middleware يصلّح العلامة في كل طلب.
 export const MARK="hadaf_in";
+// تتحط مع hadaf_p في كل دخول (جوجل، تسجيل، استرجاع): "/" ملف ثابت ما يمرّش على الـ middleware، وبلاها يبقى يقول "دخول" (عطب 2026-12-10)
+export const markOpts={secure:true,sameSite:"lax" as const,path:"/",maxAge:60*60*24*365};
+// بعد الدخول نرجعو لـ "/" (الـ dashboard) مع ?in=1 باش يبان "راك داخل"
+export const AFTER_LOGIN="/?in=1";
 // توقيع قيمة عامة (للكوكي المؤقت تاع جوجل)
 export const signVal=async(v:string)=>`${v}.${await hmac("v:"+v)}`;
 export async function unsignVal(s?:string){

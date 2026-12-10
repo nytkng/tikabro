@@ -266,6 +266,7 @@ const D={
  "l.b2":{ar:"نجوم تتحسب من النتائج برك",fr:"Des étoiles calculées uniquement sur les résultats",en:"Stars earned from results only"},
  "l.b3":{ar:"بلا مراهنة وبلا دراهم",fr:"Sans paris et sans argent",en:"No betting, no money"},
  "l.gfail":{ar:"تعذّر الدخول بجوجل، حاول مرة أخرى.",fr:"Connexion Google impossible, réessaie.",en:"Google sign-in failed, please try again."},
+ "l.gstate":{ar:"الدخول بجوجل رجع في متصفح آخر (تطبيق ولا نافذة أخرى). حلّ الموقع في Safari ولا Chrome مباشرة وعاود اضغط «الدخول بجوجل».",fr:"Google t'a renvoyé dans un autre navigateur (appli ou autre fenêtre). Ouvre le site directement dans Safari ou Chrome et réessaie.",en:"Google sent you back to a different browser (an app or another window). Open the site directly in Safari or Chrome and try again."},
  "l.goff":{ar:"الدخول بجوجل مازال ما تفعّلش.",fr:"La connexion Google n'est pas encore activée.",en:"Google sign-in isn't enabled yet."},
  "a.err":{ar:"صار خطأ، حاول مرة أخرى.",fr:"Une erreur est survenue, réessaie.",en:"Something went wrong, please try again."},
  "a.conn":{ar:"تعذّر الاتصال، تأكد من الإنترنت.",fr:"Connexion impossible, vérifie ton internet.",en:"Couldn't connect, check your internet."},
