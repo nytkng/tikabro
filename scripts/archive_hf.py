@@ -15,10 +15,13 @@ def main(out):
         print("::warning::HF_TOKEN missing: only the GitHub Release copy was made (public files). Add the secret for the 2nd copy.")
         return 0
     api = HfApi(token=tok)
+    # تشخيص بلا ما نطبعو المفتاح: الشكل برك (البداية hf_ والطول)
+    print(f"HF_TOKEN shape: starts_with_hf_={tok.startswith('hf_')} length={len(tok)} (a real token is hf_ + 34 = 37)")
     try:
         who = api.whoami()["name"]
-    except Exception:
-        raise SystemExit("::error::HF_TOKEN is not accepted by Hugging Face (401). Make a new token of type Write at https://huggingface.co/settings/tokens and paste it again in the GitHub secret HF_TOKEN.")
+    except Exception as e:
+        code = getattr(getattr(e, "response", None), "status_code", None)
+        raise SystemExit(f"::error::Hugging Face refused HF_TOKEN: {type(e).__name__} HTTP {code}. If 401: the value in the GitHub secret is not a live token; paste it again from the token's Copy button.")
     print(f"hugging face user: {who}")
     api.create_repo(PRIV, repo_type="dataset", private=True, exist_ok=True)
     man = [json.loads(x) for x in open(os.path.join(out, "manifest.jsonl"), encoding="utf-8")]
