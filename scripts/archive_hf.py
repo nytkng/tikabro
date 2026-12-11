@@ -3,14 +3,18 @@
 # الخاص   -> tikabro/hadaf-archive-private (dataset خاص، يتخلق وحدو؛ الحساب المجاني عندو 100 GB خاص)
 # المفتاح: HF_TOKEN من أسرار GitHub برك. ما يتطبعش أبدا.
 #   python3 scripts/archive_hf.py OUT
-import hashlib, json, os, sys
+import hashlib, json, os, re, sys, unicodedata
 from huggingface_hub import HfApi, hf_hub_download
 
 PUB, PRIV = "tikabro/hadaf-predictions", "tikabro/hadaf-archive-private"
 
 
 def main(out):
-    tok = os.environ.get("HF_TOKEN", "").strip()  # سطر فارغ ولا فراغ ملصوق مع المفتاح
+    raw = os.environ.get("HF_TOKEN", "")
+    # التيليفون يزيد ساعات حروف مخفية (علامة اتجاه RTL، فراغ، حروف "عريضة"): المفتاح الحقيقي فيه غير A-Z a-z 0-9 _
+    tok = re.sub(r"[^A-Za-z0-9_]", "", unicodedata.normalize("NFKC", raw))
+    if tok != raw:
+        print(f"HF_TOKEN cleaned: removed {len(raw) - len(tok)} hidden/invalid character(s) (the value is never printed)")
     if not tok:
         print("::warning::HF_TOKEN missing: only the GitHub Release copy was made (public files). Add the secret for the 2nd copy.")
         return 0
