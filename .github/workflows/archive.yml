@@ -1,0 +1,82 @@
+# الأرشيف الدائم (سلّم التخزين، مرحلة 2). كل ليلة: نسخة من نهار قبل البارح، برّا Supabase، بلاش وللأبد.
+#   عمومي (بياناتنا، CC BY 4.0): التوقعات + تاريخ الاحتمالات -> GitHub Release "archive-YYYY-MM" + Hugging Face (tikabro/hadaf-predictions)
+#   خاص (حقائق ESPN، ما نعاودوش ننشروها): الماتشات -> Hugging Face dataset خاص
+# كل نسخة تتنزّل من جديد وتتقارن بالبصمة (sha256). ما يمسح والو من Supabase.
+# prob_history يتمسح وحدو بعد 30 يوم (sql/016): هاد الأرشيف هو اللي يخليه للأبد.
+# يدوي (backfill): from/to بـ YYYY-MM-DD، أقصى 200 يوم.
+name: archive
+on:
+  schedule: [{cron: "41 1 * * *"}]
+  workflow_dispatch:
+    inputs:
+      from: {description: "YYYY-MM-DD (empty = 2 days ago)", required: false}
+      to: {description: "YYYY-MM-DD (empty = same as from)", required: false}
+permissions: {contents: write}
+concurrency: {group: archive, cancel-in-progress: false}
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Export from Supabase (paged, read only)
+        env:
+          KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          URL: https://tyhlxkcyyysyabkyyxtb.supabase.co
+          SITE: https://tikabro.thenytkng.workers.dev
+          IN_FROM: ${{ inputs.from }}
+          IN_TO: ${{ inputs.to }}
+        run: |
+          set -euo pipefail
+          [ -n "${KEY:-}" ] || { echo "::error::secret SUPABASE_SERVICE_KEY is missing"; exit 1; }
+          FROM="${IN_FROM:-$(date -u -d '2 days ago' +%F)}"; TO="${IN_TO:-$FROM}"
+          python3 scripts/archive.py days "$FROM" "$TO" > days.txt
+          H=(-H "apikey: $KEY")
+          case "$KEY" in sb_*) ;; *) H+=(-H "Authorization: Bearer $KEY");; esac
+          mkdir -p raw
+          page(){ # $1 = prefix, $2 = path?query
+            local i=0 a b code n
+            while :; do
+              a=$((i*5000)); b=$((a+4999))
+              code=$(curl -s -o "raw/$1-$i.json" -w '%{http_code}' --retry 2 --max-time 120 "${H[@]}" -H "Range-Unit: items" -H "Range: $a-$b" "$URL/rest/v1/$2")
+              if [ "$code" = 416 ]; then echo '[]' > "raw/$1-$i.json"; break; fi
+              [ "$code" = 200 ] || [ "$code" = 206 ] || { echo "::error::$1 page $i HTTP $code"; exit 1; }
+              n=$(python3 -c 'import json,sys;print(len(json.load(open(sys.argv[1]))))' "raw/$1-$i.json")
+              [ "$n" -lt 5000 ] && break
+              i=$((i+1))
+            done
+          }
+          while read -r D; do
+            N=$(date -u -d "$D + 1 day" +%F)
+            page "ph-$D" "prob_history?select=match_id,at,ph,pd,pa&at=gte.${D}T00:00:00Z&at=lt.${N}T00:00:00Z&order=match_id.asc,at.asc"
+            page "m-$D" "matches?select=id,eid,sport,slug,league_name,kickoff,state,home,away,home_id,away_id,score_h,score_a&kickoff=gte.${D}T00:00:00Z&kickoff=lt.${N}T00:00:00Z&order=id.asc"
+            curl -sf --retry 2 --max-time 120 "$SITE/api/v1/predictions.csv?from=$D&to=$D" -o "raw/pred-$D.csv" || { echo "::error::predictions.csv $D failed"; exit 1; }
+            sleep 1  # الـ API العمومي: 60 طلب/دقيقة
+          done < days.txt
+      - name: Build files + manifest
+        run: |
+          set -euo pipefail
+          while read -r D; do python3 scripts/archive.py build "$D" raw out; done < days.txt
+          python3 scripts/archive.py summary out >> "$GITHUB_STEP_SUMMARY"
+      - name: Copy 1 — GitHub Release (public files) + verify
+        env: {GH_TOKEN: "${{ github.token }}", REPO: "${{ github.repository }}"}
+        run: |
+          set -euo pipefail
+          mkdir -p up check
+          python3 -c 'import json
+          for l in open("out/manifest.jsonl"):
+              e=json.loads(l)
+              if e["visibility"]=="public": print("archive-"+e["day"][:7], "out/pub/"+e["path"], e["asset"])' > assets.txt
+          while read -r TAG SRC NAME; do
+            gh release view "$TAG" -R "$REPO" >/dev/null 2>&1 || gh release create "$TAG" -R "$REPO" --title "HADAF archive ${TAG#archive-}" --notes "Daily archive of HADAF's own open data (CC BY 4.0, attribution: HADAF (هدف)): sealed predictions and the hourly probability history. Made by .github/workflows/archive.yml; every file is checked by sha256 against the manifest. Second copy: https://huggingface.co/datasets/tikabro/hadaf-predictions (archive/)." --latest=false
+            cp "$SRC" "up/$NAME"
+            gh release upload "$TAG" "up/$NAME" -R "$REPO" --clobber
+            gh release download "$TAG" -R "$REPO" -D check --clobber -p "$NAME"
+          done < assets.txt
+          python3 scripts/archive.py verify out check
+      - name: Copy 2 — Hugging Face (public + private) + verify
+        env: {HF_TOKEN: "${{ secrets.HF_TOKEN }}"}
+        run: |
+          set -euo pipefail
+          python3 -m pip install --quiet --disable-pip-version-check "huggingface_hub==0.26.2"
+          python3 scripts/archive_hf.py out
