@@ -1,7 +1,29 @@
-# HADAF: handoff for a new Claude session
+# HADAF: handoff for a new agent session (Claude, Antigravity or any other)
 
-**Paste or upload this file at the start of a new session, then say "كمل".** Last updated 2026-12-09 (after PR #116).
-The new session must: load skill `hadaf-core` first (`CLAUDE.md`), then the matching skill (`docs/SKILLS.md`), and follow `hadaf-autopilot` for "keep working".
+**Paste or upload this file at the start of a new session, then say "كمل".** Last updated 2026-12-11 (after PR #158).
+The new session must load skill `hadaf-core` first, then the matching skill (`docs/SKILLS.md`), and follow `hadaf-autopilot` for "keep working". Entry files: `CLAUDE.md` (Claude Code), `GEMINI.md` + `.agents/rules/` (Google Antigravity). Both point to the same skills in `.claude/skills/`.
+
+## 0. State on 2026-12-11 (read this first)
+**Shipped 2026-12-10 → 12-11 (#141–#158):** offline "/" (#141), live chip + hidden small counts (#142), V10 dashboard plan (#143), IndexNow fix (#144), V11 "AI right or wrong" scoreboard on "/" (#147), Google sign-in loop fix (#148), unreadable lime buttons fix (#149), Error 1102 on match pages fix (#150), rolling 24 h scoreboard (#151), bars for every match before the seal (#152), **league week recap pages** `/{lang}/w/{league}-{yyyy}-w{ww}` in 7 languages (#153, idea 012 part 1), **permanent archive** (#155–#158).
+
+**Supabase Disk IO (owner got the "Disk IO Budget" email, 2026-12-11):**
+- Measured: reads are 99.99% cache hits. The IO came from writes: 9.7 GB of temp files because `work_mem` was 2 MB and the parse functions sort big ESPN JSON, plus `cron.job_run_details` (133k rows, 38 MB, never cleaned) and 1.77M upserts on 34k `matches` rows (mostly unchanged rows rewritten).
+- **Applied live (owner approved):** `work_mem = 32MB` on `hadaf_parse`, `hadaf_parse_ind`, `hadaf_parse_tsdb`, `hadaf_tsdb_parse_disc`, `hadaf_logo_parse`. Checked one hour later: 78 parse calls, 0 temp blocks.
+- **Still open:** the cron-log cleanup in `sql/053_disk_io.sql` (PR #154, a daily job that keeps 2 days of `cron.job_run_details`). It contains a DELETE of operational logs, so it needs the owner's explicit yes. Next fix: skip no-op upserts in `hadaf_parse`, but keep the `/api/health` freshness signal (it reads `matches.updated_at`).
+- **Never tell the owner to press "Upgrade compute"** (paid).
+
+**Storage forever, free (storage ladder phase 2, #155–#158):**
+- `.github/workflows/archive.yml` runs daily at 01:41 UTC and on manual dispatch with inputs `from`/`to` (max 200 days). It copies the day before yesterday out of Supabase.
+  - Public (our CC BY 4.0 data): sealed predictions (the open CSV API format) and `prob_history` go to the GitHub Release `archive-YYYY-MM` and to HF `tikabro/hadaf-predictions` under `archive/`.
+  - Private (ESPN-derived facts, never republished): `matches` goes to the HF private dataset `tikabro/hadaf-archive-private`.
+- Files are gzip with mtime 0 and a sha256 manifest. Each copy is downloaded back and compared. Paging is 1000 rows with `Prefer: count=exact` (the job fails if the rows read differ from the total). Nothing is deleted from Supabase.
+- Why it matters: `prob_history` deletes itself after 30 days (`sql/016`). The archive is the only place it survives. Backfill 2026-11-27 → 12-09 is done in the Release copy.
+- **HF copy:** the `HF_TOKEN` secret was pasted from an iPhone with a hidden non-ASCII character. #158 cleans it (NFKC, keeps `[A-Za-z0-9_]`, logs only the count of removed characters). If HF still refuses, the owner pastes the token again with the English keyboard. Never ask for the token in chat.
+- Limits (checked 2026-12-11): DB 111 MB of 500 MB. GitHub Release files ≤ 2 GB each, no total cap. HF free: public storage best-effort, private 100 GB.
+
+**Open PRs:** #154 (sql/053 cron-log cleanup, owner's yes needed) and the old Dependabot PRs #2, #4, #5, #17.
+**Next (in order):** finish the HF copy → cron-log cleanup (#154) → skip no-op match upserts → idea 012 part 2 (keep last week's recap alive past the 10-day window) → idea 013 sealed-pick Atom feeds → V11 §4.1 proof card.
+**Owner notes:** he once shared Hugging Face tokens in a chat screenshot and chose to keep them. Do not reuse or repeat any token value. If you ever see a secret, tell him once to rotate it.
 
 ## 1. Owner and how to talk
 - Owner: **Tikabro** (Temaini Hamza), Algeria, works from an iPhone. ~800k TikTok followers, daily lives (2,000+ viewers).
@@ -30,7 +52,7 @@ Sandbox limits: cannot reach workers.dev, supabase.co or ESPN directly. Use the 
 - **Scheduled Claude tasks** (use the owner's plan): "HADAF — nightly autopilot" 03:27 Africa/Algiers (`trig_01WHucsbNBid8sjjyxPLtQNx`), "HADAF — day builder" 12:47 (`trig_014h73t1h9dUbjHUW53XkR6F`). When his usage runs out, these pause; everything above keeps running.
 
 ## 5. Plans and skills
-- Plans: `docs/MASTER_PROMPT_V6.md` (product), `docs/MASTER_PROMPT_V7_EXPERIENCE.md` (premium UI), `docs/MASTER_PROMPT_V8_REACH.md` (traffic). Ideas: `docs/ideas/001–008`, open-source finds `docs/ideas/SCOUT.md`. Log of every PR: `docs/AUTOPILOT_LOG.md`.
+- Plans: `docs/MASTER_PROMPT_V6.md` (product), `docs/MASTER_PROMPT_V7_EXPERIENCE.md` (premium UI), `docs/MASTER_PROMPT_V8_REACH.md` (traffic), `V10_DASHBOARD`, `V11_SCOREBOARD`. Ideas: `docs/ideas/001–013`, open-source finds `docs/ideas/SCOUT.md`. Log of every PR: `docs/AUTOPILOT_LOG.md`.
 - Skills (`.claude/skills/`): hadaf-core, hadaf-autopilot, hadaf-evolve (0–100 health score; <70 repair, 70–89 build, ≥90 refine, never stop), hadaf-ship, hadaf-security, hadaf-free-infra, hadaf-data-sources, hadaf-data-harvest, hadaf-model-lab, hadaf-growth, **hadaf-reach** (new), hadaf-idea-engine, hadaf-money, hadaf-premium-ui, hadaf-design-mood, hadaf-visual-assets, hadaf-lineups, hadaf-owner-steps.
 - Standing owner rules (2026-12-09): **every task starts with a scan of open source** (GitHub trending/topics, trendshift, Hugging Face, Product Hunt) and logs finds in SCOUT.md; **every owner idea is amplified** into a professional spec (goal + metric, now/next/moonshot, free + legal, risks, first PR) before building.
 
