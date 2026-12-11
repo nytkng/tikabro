@@ -34,17 +34,24 @@ jobs:
           H=(-H "apikey: $KEY")
           case "$KEY" in sb_*) ;; *) H+=(-H "Authorization: Bearer $KEY");; esac
           mkdir -p raw
+          # Supabase يرجّع 1000 سطر على الأكثر في الطلب (max-rows): نقراو 1000 بـ 1000،
+          # ونتأكدو بالعدد الكامل (Content-Range: 0-999/N) أنو ما ضاع حتى سطر
           page(){ # $1 = prefix, $2 = path?query
-            local i=0 a b code n
+            local i=0 a b code n got=0 total=""
             while :; do
-              a=$((i*5000)); b=$((a+4999))
-              code=$(curl -s -o "raw/$1-$i.json" -w '%{http_code}' --retry 2 --max-time 120 "${H[@]}" -H "Range-Unit: items" -H "Range: $a-$b" "$URL/rest/v1/$2")
+              a=$((i*1000)); b=$((a+999))
+              code=$(curl -s -D "raw/$1-$i.h" -o "raw/$1-$i.json" -w '%{http_code}' --retry 2 --max-time 120 "${H[@]}" -H "Prefer: count=exact" -H "Range-Unit: items" -H "Range: $a-$b" "$URL/rest/v1/$2")
               if [ "$code" = 416 ]; then echo '[]' > "raw/$1-$i.json"; break; fi
               [ "$code" = 200 ] || [ "$code" = 206 ] || { echo "::error::$1 page $i HTTP $code"; exit 1; }
+              total=$(tr -d '\r' < "raw/$1-$i.h" | awk -F/ 'tolower($0) ~ /^content-range/ {print $2}')
               n=$(python3 -c 'import json,sys;print(len(json.load(open(sys.argv[1]))))' "raw/$1-$i.json")
-              [ "$n" -lt 5000 ] && break
+              got=$((got+n)); rm -f "raw/$1-$i.h"
+              [ "$n" -eq 0 ] && break
+              [ -n "$total" ] && [ "$total" != "*" ] && [ "$got" -ge "$total" ] && break
               i=$((i+1))
             done
+            [ -n "$total" ] && [ "$total" != "*" ] && [ "$got" -ne "$total" ] && { echo "::error::$1 got $got rows, expected $total"; exit 1; }
+            echo "$1: $got rows"
           }
           while read -r D; do
             N=$(date -u -d "$D + 1 day" +%F)
