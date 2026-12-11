@@ -42,3 +42,6 @@ Copy any folder, keep `name` = folder name, write a `description` that says *whe
 
 ## Where skills are discussed and shared (open)
 agentskills.io (spec + validator `skills-ref`), github.com/agentskills/agentskills, github.com/anthropics/skills (reference skills), skills.sh and skillmd.com (registries), community lists such as VoltAgent/awesome-agent-skills. Read others for patterns; don't import a skill that runs remote code without reading it.
+
+## Google Antigravity
+Every skill above is mirrored as a rule in `.agents/rules/<skill>.md` (`hadaf-core` is always on, the others are `model_decision`), and `GEMINI.md` is the entry file. The skill stays the single source of truth: after adding or editing a skill, run `bash scripts/sync_agent_rules.sh`. `tests/agent-rules.test.ts` fails if a rule is missing.
