@@ -10,11 +10,16 @@ PUB, PRIV = "tikabro/hadaf-predictions", "tikabro/hadaf-archive-private"
 
 
 def main(out):
-    tok = os.environ.get("HF_TOKEN", "")
+    tok = os.environ.get("HF_TOKEN", "").strip()  # سطر فارغ ولا فراغ ملصوق مع المفتاح
     if not tok:
         print("::warning::HF_TOKEN missing: only the GitHub Release copy was made (public files). Add the secret for the 2nd copy.")
         return 0
     api = HfApi(token=tok)
+    try:
+        who = api.whoami()["name"]
+    except Exception:
+        raise SystemExit("::error::HF_TOKEN is not accepted by Hugging Face (401). Make a new token of type Write at https://huggingface.co/settings/tokens and paste it again in the GitHub secret HF_TOKEN.")
+    print(f"hugging face user: {who}")
     api.create_repo(PRIV, repo_type="dataset", private=True, exist_ok=True)
     man = [json.loads(x) for x in open(os.path.join(out, "manifest.jsonl"), encoding="utf-8")]
     days = sorted({e["day"] for e in man})
