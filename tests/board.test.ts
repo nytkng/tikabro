@@ -85,3 +85,10 @@ test("match page never recomputes a forecast after kick-off (honesty + CPU)", ()
   const pg=readFileSync(new URL("../app/match/[id]/page.tsx",import.meta.url),"utf8");
   assert.match(pg,/m\.sport==="football"&&!m\.ext&&m\.state==="pre"\)/);
 });
+
+test("board: 'today' is a rolling 24 h window, never an empty 0/0 after midnight (sql/051)", ()=>{
+  assert.match(src,/body:doff===0\?"\{\}":JSON\.stringify\(\{p_date:day\}\)/);
+  const q=readFileSync(new URL("../sql/051_scoreboard_rolling.sql",import.meta.url),"utf8");
+  assert.match(q,/case when p_date is null then now\(\) - interval '24 hours'/);assert.match(q,/m\.kickoff >= d\.t0/);
+  assert.doesNotMatch(q.replace(/--.*$/gm,""),/\b(delete|drop|truncate|insert|update)\b/i);
+});

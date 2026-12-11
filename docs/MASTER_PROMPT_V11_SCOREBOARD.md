@@ -62,7 +62,7 @@ toast (bottom, above the CTA, 6 s): 🎯 Right! Lakers 112 : 104 Suns · AI said
 ```
 
 - Placement: right under the trust line, above the day chips, so it is on the first screen.
-- Follows the day chips: Yesterday shows "The AI yesterday", Today is live, Tomorrow hides the board.
+- Follows the day chips: **Today = rolling last 24 h** (sql/051, so it never resets to 0/0 at midnight), Yesterday = the whole Algiers day, Tomorrow hides the board.
 - Default tab: **Right** once anything finished, else **Pending**.
 - Refresh: 60 s while a match is live or past kick-off and unsettled, else 5 min; paused when the tab is hidden or idle > 20 min (same rule as `today.js`).
 - Toast: only for matches that finished *between two refreshes* (never on first load), max 3 per refresh, queued, `role="status"`, right and wrong alike.

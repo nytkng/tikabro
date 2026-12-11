@@ -33,16 +33,16 @@ if(!root.document||!root.document.getElementById)return;
 // ── الواجهة ─────────────────────────────────────────────────────────────────
 var D=root.document,SUPA="https://tyhlxkcyyysyabkyyxtb.supabase.co",KEY="sb_publishable_Xw5FDIZ_M4iWlNu6yYbW4w_BNq_zD_0";
 var TX={
- ar:{t:"🎯 الـ AI اليوم: صاب ولا غلط؟",ty:"🎯 الـ AI البارح: صاب ولا غلط؟",hit:"صاب",miss:"غلط",pend:"مازال",live:"جاري",of:function(a,b){return a+" صحاح من "+b+" كملو"},
-  strong:function(a,b){return "المرشحين القويين: "+a+" من "+b},none:"مازال حتى ماتش ما كمل اليوم. النتائج تبان هنا وحدها كي تكمل.",all:"السجل الكامل ←",
+ ar:{t:"🎯 الـ AI في آخر 24 ساعة: صاب ولا غلط؟",ty:"🎯 الـ AI البارح: صاب ولا غلط؟",hit:"صاب",miss:"غلط",pend:"مازال",live:"جاري",of:function(a,b){return a+" صحاح من "+b+" كملو"},
+  strong:function(a,b){return "المرشحين القويين: "+a+" من "+b},none:"مازال حتى ماتش ما كمل. النتائج تبان هنا وحدها كي تكمل.",all:"السجل الكامل ←",
   ai:"الـ AI قال",now:"حاليا",with:"مع الـ AI",against:"ضد الـ AI",more:"شوف الكل",less:"قلّل",women:"👩 النسائي",allS:"الكل",
   tHit:"🎯 صاب!",tMiss:"✗ غلط",kick:"يبدا",fair:"كل التوقعات مختومة قبل البداية. نوريو اللي صاب واللي غلط بجوج."},
- fr:{t:"🎯 L'IA aujourd'hui : juste ou faux ?",ty:"🎯 L'IA hier : juste ou faux ?",hit:"Juste",miss:"Faux",pend:"En attente",live:"En cours",of:function(a,b){return a+" justes sur "+b+" terminés"},
+ fr:{t:"🎯 L'IA ces dernières 24 h : juste ou faux ?",ty:"🎯 L'IA hier : juste ou faux ?",hit:"Juste",miss:"Faux",pend:"En attente",live:"En cours",of:function(a,b){return a+" justes sur "+b+" terminés"},
   strong:function(a,b){return "Grands favoris : "+a+" sur "+b},none:"Aucun match terminé pour l'instant. Les résultats s'affichent ici tout seuls.",all:"Bilan complet →",
   ai:"L'IA a dit",now:"Pour l'instant",with:"avec l'IA",against:"contre l'IA",more:"Tout voir",less:"Réduire",women:"👩 Féminin",allS:"Tous",
   tHit:"🎯 Juste !",tMiss:"✗ Raté",kick:"Début",fair:"Tous les pronostics sont scellés avant le coup d'envoi. On montre les justes et les faux."},
- en:{t:"🎯 The AI today: right or wrong?",ty:"🎯 The AI yesterday: right or wrong?",hit:"Right",miss:"Wrong",pend:"Pending",live:"Live",of:function(a,b){return a+" right out of "+b+" finished"},
-  strong:function(a,b){return "Strong favourites: "+a+" of "+b},none:"No match has finished yet today. Results appear here on their own.",all:"Full record →",
+ en:{t:"🎯 The AI, last 24 hours: right or wrong?",ty:"🎯 The AI yesterday: right or wrong?",hit:"Right",miss:"Wrong",pend:"Pending",live:"Live",of:function(a,b){return a+" right out of "+b+" finished"},
+  strong:function(a,b){return "Strong favourites: "+a+" of "+b},none:"No match has finished yet. Results appear here on their own.",all:"Full record →",
   ai:"AI said",now:"Right now",with:"with the AI",against:"against the AI",more:"See all",less:"Show less",women:"👩 Women",allS:"All",
   tHit:"🎯 Right!",tMiss:"✗ Wrong",kick:"Starts",fair:"Every prediction is sealed before kick-off. We show the right ones and the wrong ones."}};
 function cookie(n){var m=new RegExp("(?:^|;\\s*)"+n+"=([^;]+)").exec(D.cookie);return m?decodeURIComponent(m[1]):null}
@@ -93,7 +93,8 @@ function toast(){if(showing||!queue.length)return;var m=queue.shift(),t=T(),ok=m
  box.innerHTML='<b>'+(ok?t.tHit:t.tMiss)+'</b> <span>'+esc(m.h)+' '+score(m).replace('class="sc"','class="sc s"')+' '+esc(m.a)+'</span><small>'+t.ai+': '+esc(m.pk==="away"?m.a:m.h)+'</small>';
  setTimeout(function(){box.className="sbtoast "+(ok?"ok":"no");setTimeout(function(){showing=false;toast()},400)},6000)}
 function load(){if(doff>0||busy)return Promise.resolve();busy=true;var me=day;
- return fetch(SUPA+"/rest/v1/rpc/hadaf_scoreboard",{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:JSON.stringify({p_date:day})})
+ return fetch(SUPA+"/rest/v1/rpc/hadaf_scoreboard",{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},// اليوم = نافذة متدحرجة 24 ساعة (sql/051) باش ما تولّيش 0 / 0 بعد منتصف الليل؛ البارح = النهار كامل
+  body:doff===0?"{}":JSON.stringify({p_date:day})})
   .then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})
   .then(function(j){busy=false;if(me!==day)return;rows=Array.isArray(j)?j:[];if(prevDay!==day&&!rows.some(function(m){return m.hit===true||m.hit===false}))tab="pend";
    if(prevDay===day&&doff===0){var n=landed(prev,rows).slice(0,3);n.forEach(function(m){queue.push(m)});toast()}
