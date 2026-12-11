@@ -135,6 +135,8 @@ Ranked by fit with his audience: about 800k TikTok followers, and daily lives wi
 - **Match peek on the static home** (**shipped**, `docs/ideas/006-inline-match-peek.md`, 14/15): first tap on a card on "/" opens an inline sheet from data already loaded; only the second tap costs a Worker request.
 - **Offline today** (**shipped 2026-12-10**, `docs/ideas/007-offline-today.md`, 13/15): "/" keeps the last sealed `hadaf_today` answer on the device and shows it with a "no network, last sealed copy at HH:MM" banner when the fetch fails; live scores hidden offline.
 - **Remind me at kick-off** (`docs/ideas/011-kickoff-calendar.md`, 13/15): one-tap `.ics` built in the browser from the static match page (sealed verdict + link back to check the result); return visits without sign-up, zero Worker requests.
+- **League week recaps** (**part 1 shipped 2026-12-11**, `docs/ideas/012-league-week-recap.md`, 14/15): static `/{lang}/w/{league}-{yyyy}-w{ww}` page per league per Algiers week (≥ 4 sealed picks): every sealed pick, lock time, score, ✓/✗/⏳, honest "X of Y right"; linked from match pages, the `/m/` index and `sitemap-m.xml`. Part 2: keep last week alive past the 10-day feed window.
+- **Sealed-pick feeds** (`docs/ideas/013-sealed-feeds.md`, 14/15): static Atom feeds per league (`/feeds/{league}.xml`), entries update from 🔒 to ✓/✗; readers, RSS→Telegram bots and AI crawlers carry the proof back to HADAF.
 
 ## 6. Free infrastructure map (verify the limits before relying on them)
 | Need | Free option | Limit to watch |

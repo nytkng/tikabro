@@ -73,3 +73,67 @@ test("quick vote: box + script on match pages, escaped data, none on index", ()=
   assert.doesNotMatch(readFileSync(join(out,"en/m",bad),"utf8"),/data-h="<script>/);
   assert.doesNotMatch(readFileSync(join(out,"en/m/index.html"),"utf8"),/vote\.js/);
 });
+
+// ── حصيلة الأسبوع (فكرة 012) ──
+const {isoWeek,WEEK_MIN}=await import("../scripts/seo_pages.mjs");
+const WNOW=Date.parse("2026-12-11T12:00:00Z");
+const ucl=(e:string,k:string,h:string,a:string,o:string|null,hit:boolean|null,p:number[]|null=[0.5,0.25,0.25])=>
+  ({e,s:"soccer",sl:"uefa.champions",l:"UEFA Champions League",k,st:o?"post":"pre",h,a,sh:o?1:null,sa:o?0:null,p,at:p?k.replace("T20","T19"):null,o,hit,br:o?0.4:null,hr:"2-1-1",ar:"1-1-2"});
+const wrows=[
+  ucl("w1","2026-12-08T20:00:00+00:00","Barcelona","Manchester City","home",true),
+  ucl("w2","2026-12-08T20:00:00+00:00","Bayern Munich","Slavia Prague","away",false),
+  ucl("w3","2026-12-09T20:00:00+00:00","Liverpool","FC Porto","home",true),
+  ucl("w4","2026-12-09T20:00:00+00:00","<b>x</b>","Lille","away",false),
+  ucl("w5","2026-12-12T20:00:00+00:00","Arsenal","Real Madrid",null,null), // مختوم، مازال
+  ucl("w6","2026-12-13T20:00:00+00:00","Napoli","Club Brugge",null,null,null), // أولي: ما يدخلش
+  // أسبوع 49 (بدا قبل نافذة 10 أيام): ما يتكتبش حتى لو فيه بزاف
+  ...[1,2,3,4,5].map(i=>({...ucl("o"+i,"2026-12-02T20:00:00+00:00","Old"+i,"Team"+i,"home",true),sl:"eng.1",l:"Premier League"})),
+  // دوري فيه 3 مختومين برك: بلا صفحة
+  ...[1,2,3].map(i=>({...ucl("t"+i,"2026-12-09T18:00:00+00:00","Thin"+i,"Side"+i,"home",true),sl:"x.thin",l:"Thin League"})),
+];
+
+test("isoWeek: matches ISO-8601 across year ends", ()=>{
+  assert.deepEqual(isoWeek("2026-12-07"),{y:2026,w:50,mon:"2026-12-07",sun:"2026-12-13"});
+  assert.equal(isoWeek("2026-12-13").w,50);
+  assert.deepEqual([isoWeek("2027-01-01").y,isoWeek("2027-01-01").w],[2026,53]);
+  assert.deepEqual([isoWeek("2026-01-01").y,isoWeek("2026-01-01").w],[2026,1]);
+  assert.deepEqual([isoWeek("2027-01-04").y,isoWeek("2027-01-04").w],[2027,1]);
+});
+
+test("week recap: one page per league-week with ≥ 4 sealed, 7 languages, honest count", ()=>{
+  const out=mkdtempSync(join(tmpdir(),"seo-"));
+  const r=build(wrows,{out,now:WNOW});
+  assert.equal(r.weeks,1);
+  assert.equal(WEEK_MIN,4);
+  for(const L of LANGS)assert.deepEqual(readdirSync(join(out,L,"w")),["uefa-champions-league-2026-w50.html"]);
+  const en=readFileSync(join(out,"en/w/uefa-champions-league-2026-w50.html"),"utf8");
+  assert.match(en,/2 of 4 sealed picks right/);      // 4 كملو، 2 صابو
+  assert.match(en,/1 still to play/);                 // المختوم اللي مازال
+  assert.doesNotMatch(en,/Napoli/);                   // التقدير الأولي ما يبانش أبدا
+  assert.match(en,/"@type":"ItemList"/);
+  assert.match(en,/"numberOfItems":5/);
+  assert.doesNotMatch(en,/vote\.js/);
+  assert.match(en,/href="\/en\/m\/barcelona-vs-manchester-city-prediction-2026-12-08"/);
+  assert.match(en,/hreflang="ar" href="https:\/\/tikabro\.thenytkng\.workers\.dev\/ar\/w\/uefa-champions-league-2026-w50"/);
+  const ar=readFileSync(join(out,"ar/w/uefa-champions-league-2026-w50.html"),"utf8");
+  assert.match(ar,/dir="rtl"/);assert.match(ar,/صاب 2 من 4 توقع مختوم/);
+});
+
+test("week recap: no page for thin leagues or weeks older than the data window", ()=>{
+  const out=mkdtempSync(join(tmpdir(),"seo-"));build(wrows,{out,now:WNOW});
+  const files=readdirSync(join(out,"en/w"));
+  assert.ok(!files.some(f=>f.startsWith("thin-league")),"< 4 sealed → no page");
+  assert.ok(!files.some(f=>f.startsWith("premier-league")),"week started before the window → no half-week page");
+});
+
+test("week recap: escaped, linked from match pages, index and sitemap with real lastmod", ()=>{
+  const out=mkdtempSync(join(tmpdir(),"seo-"));build(wrows,{out,now:WNOW});
+  const en=readFileSync(join(out,"en/w/uefa-champions-league-2026-w50.html"),"utf8");
+  assert.doesNotMatch(en,/<b>x<\/b>/);assert.match(en,/&lt;b&gt;x&lt;\/b&gt;/);
+  const mp=readFileSync(join(out,"en/m/barcelona-vs-manchester-city-prediction-2026-12-08.html"),"utf8");
+  assert.match(mp,/href="\/en\/w\/uefa-champions-league-2026-w50"/);
+  assert.match(readFileSync(join(out,"fr/m/index.html"),"utf8"),/href="\/fr\/w\/uefa-champions-league-2026-w50"/);
+  const sm=readFileSync(join(out,"sitemap-m.xml"),"utf8");
+  // آخر نتيجة: 9 ديسمبر 20:00 + 3 سوايع
+  assert.match(sm,/<loc>https:\/\/tikabro\.thenytkng\.workers\.dev\/en\/w\/uefa-champions-league-2026-w50<\/loc><lastmod>2026-12-09T23:00:00\.000Z<\/lastmod>/);
+});
