@@ -8,7 +8,7 @@ var TX={
   trust:"كل توقع مختوم ومسجّل في سلسلة مشفّرة.",verify:"تحقّق بنفسك",login:"دخول",me:"حسابي",hi:"✅ راك داخل بحسابك. التوقعات اللي تختمها تتسجل باسمك.",ctaIn:"ختار ماتش وختم توقعك ↓",more:"كل الماتشات والأيام الأخرى ←",cta:"ختم توقعك وتحدّى الـ AI ←",
   legal:"للتوقع فقط، بلا مراهنة. ماشي نصيحة مالية.",fl:"الشروط",fd:"البيانات المفتوحة",fv:"التحقق",upd:"آخر تحديث",off:"📴 بلا انترنت: آخر نسخة مختومة على ",offNote:"التوقعات المختومة ما تتبدلش، كي ترجع الشبكة تتجدد وحدها.",offLive:"السكور كي ترجع الشبكة",
   nav:[["سجل الـ AI","/ai"],["قيم اليوم","/value"],["الترتيب","/leaders"],["القسيمة الذكية","/slip"],["للبث","/creator"]],
-  all:"الكل",live:"مباشر",sealed:"مختوم",post:"كمل",soon:"يتختم قبل البداية",end:"النهاية",draw:"تعادل",
+  all:"الكل",live:"مباشر",sealed:"مختوم",post:"كمل",soon:"يتختم قبل البداية",wait:"الـ AI مازال يقرا هاد الماتش. الرقم تاعو يبان قبل البداية.",end:"النهاية",draw:"تعادل",
   aiSealed:"الـ AI ختم",prelim:"التوقع الأولي",changes:"(يتبدل حتى الختم)",
   in:function(h,m){return h?"بعد "+h+"س "+m+"د":"بعد "+m+" دقيقة"},
   empty:"ماكانش ماتشات هنا دركا. جرّب رياضة أخرى ولا شوف",emptyA:"كل الماتشات",err:"ما قدرناش نجيبو الماتشات دركا.",errA:"دخل للنسخة الكاملة",
@@ -17,7 +17,7 @@ var TX={
   trust:"Chaque prono est scellé et inscrit dans une chaîne chiffrée.",verify:"Vérifie toi-même",login:"Connexion",me:"Mon compte",hi:"✅ Tu es connecté. Tes pronos scellés sont enregistrés à ton nom.",ctaIn:"Choisis un match et scelle ton prono ↓",more:"Tous les matchs et les autres jours →",cta:"Scelle ton prono et défie l'IA →",
   legal:"Pronostics uniquement, sans paris. Pas un conseil financier.",fl:"Conditions",fd:"Données ouvertes",fv:"Vérification",upd:"Mis à jour",off:"📴 Hors ligne : dernière copie scellée à ",offNote:"Les pronos scellés ne changent pas ; tout se met à jour au retour du réseau.",offLive:"score au retour du réseau",
   nav:[["Bilan de l'IA","/ai"],["Values","/value"],["Classement","/leaders"],["Ticket intelligent","/slip"],["Streamers","/creator"]],
-  all:"Tout",live:"En direct",sealed:"Scellé",post:"Terminé",soon:"Scellé avant le match",end:"Fin",draw:"Nul",
+  all:"Tout",live:"En direct",sealed:"Scellé",post:"Terminé",soon:"Scellé avant le match",wait:"L'IA analyse encore ce match. Son chiffre arrive avant le coup d'envoi.",end:"Fin",draw:"Nul",
   aiSealed:"L'IA a scellé",prelim:"Prono provisoire",changes:"(peut changer jusqu'au scellé)",
   in:function(h,m){return h?"dans "+h+" h "+m+" min":"dans "+m+" min"},
   empty:"Aucun match ici pour l'instant. Essaie un autre sport ou vois",emptyA:"tous les matchs",err:"Impossible de charger les matchs pour l'instant.",errA:"Ouvrir la version complète",
@@ -26,7 +26,7 @@ var TX={
   trust:"Every forecast is sealed and written to a hash chain.",verify:"Verify it yourself",login:"Sign in",me:"My account",hi:"✅ You're signed in. The picks you seal are saved to your name.",ctaIn:"Pick a match and seal your forecast ↓",more:"All matches and other days →",cta:"Seal your pick and take on the AI →",
   legal:"Forecasts only, no betting. Not financial advice.",fl:"Terms",fd:"Open data",fv:"Verify",upd:"Updated",off:"📴 Offline: last sealed copy at ",offNote:"Sealed forecasts never change; everything refreshes when the network is back.",offLive:"score when back online",
   nav:[["AI track record","/ai"],["Value","/value"],["Leaderboard","/leaders"],["Smart slip","/slip"],["Streamers","/creator"]],
-  all:"All",live:"Live",sealed:"Sealed",post:"Final",soon:"Sealed before kick-off",end:"Full time",draw:"Draw",
+  all:"All",live:"Live",sealed:"Sealed",post:"Final",soon:"Seals before kick-off",wait:"The AI is still reading this match. Its number shows up before kick-off.",end:"Full time",draw:"Draw",
   aiSealed:"AI sealed",prelim:"Early forecast",changes:"(may change until sealed)",
   in:function(h,m){return h?"in "+h+"h "+m+"m":"in "+m+" min"},
   empty:"No matches here right now. Try another sport or see",emptyA:"all matches",err:"Couldn't load the matches right now.",errA:"Open the full version",
@@ -59,6 +59,8 @@ function str(r){return (r.w+0.4*r.d+2)/(r.w+r.d+r.l+4)}
 function prelim(m){var h=rec(m.hr),a=rec(m.ar);if(!h||!a)return null;
  if(THREE[m.s]){var df=str(h)+0.05-str(a),dr=Math.max(0.16,0.30-Math.abs(df)*0.35),rest=1-dr,hh=Math.min(Math.max(rest*(0.5+df*0.6),0.12),rest-0.12);return [hh,dr,rest-hh]}
  var z=2.6*(str(h)-str(a))+0.28,p=Math.min(0.92,Math.max(0.08,1/(1+Math.exp(-z))));return [p,0,1-p]}
+// قبل الختم: آخر رأي تاع النموذج (q، sql/052، يتحدّث كل ساعة)، وإلا الحساب من سجل الفريقين. يبان "يتبدل حتى الختم"
+function est(m){var q=m.q;if(q&&q.length===3&&q.every(function(x){return x==null||isFinite(+x)})&&(+q[0]||0)+(+q[2]||0)>0)return q.map(function(x){return x==null?0:+x});return prelim(m)}
 function pc(x){return Math.round(x>1?x:x*100)}
 function tm(iso){return new Date(iso).toLocaleTimeString(L==="en"?"en-GB":"fr-FR",{hour:"2-digit",minute:"2-digit",timeZone:"Africa/Algiers"})}
 function left(iso){var s=Math.floor((Date.parse(iso)-Date.now())/1000);if(s<=0)return "";return T.in(Math.floor(s/3600),Math.floor(s%3600/60))}
@@ -77,7 +79,7 @@ function vd(p,three,m){var v=[+p[0]||0,three?+p[1]||0:0,+p[2]||0],srt=v.slice().
  if(tier==="lean")return {t:"lean",head:X.l+nm(pick),sub:three?X.dc(nm(pick),num(v[pick]+v[1])):"AI "+num(v[pick])};
  return {t:"strong",head:X.s+nm(pick),sub:"AI "+num(v[pick])}}
 function card(m,i){
- var live=m.st==="in",post=m.st==="post",sealed=!!m.p,p=sealed?m.p.map(function(x){return x==null?0:+x}):prelim(m);
+ var live=m.st==="in",post=m.st==="post",sealed=!!m.p,p=sealed?m.p.map(function(x){return x==null?0:+x}):est(m);
  var three=!!THREE[m.s],href="/match/"+encodeURIComponent(m.s+"-"+(m.sl||"all")+":"+m.e);
  var badge=live?'<span class="badge b-live"><span class="dot"></span>'+T.live+'</span>':sealed?'<span class="badge b-seal">🔒 '+T.sealed+'</span>':post?'<span class="badge b-pre">'+T.post+'</span>':'<span class="badge b-pre">'+T.soon+'</span>';
  var mid=live&&off?'<b>–</b><small>'+T.offLive+'</small>':live||post?'<b dir="ltr">'+(L==="ar"?esc(m.sa==null?"–":m.sa)+" : "+esc(m.sh==null?"–":m.sh):esc(m.sh==null?"–":m.sh)+" : "+esc(m.sa==null?"–":m.sa))+'</b><small>'+(live?esc(m.c||""):T.end)+'</small>':'<b>'+tm(m.k)+'</b><small>'+left(m.k)+'</small>';
@@ -85,6 +87,7 @@ function card(m,i){
   pr='<div class="bar" aria-hidden="true"><i class="ph" style="width:'+h+'%;transform-origin:'+o+'"></i>'+(three&&d?'<i class="pd" style="width:'+d+'%"></i>':"")+'<i class="pa" style="width:'+a+'%"></i></div>'+
   '<div class="lab"><span><bdi dir="ltr">'+h+'%</bdi></span>'+(three&&d?'<span>'+T.draw+' <bdi dir="ltr">'+d+'%</bdi></span>':"")+'<span><bdi dir="ltr">'+a+'%</bdi></span></div>'+
   (function(){var V=vd(p,three,m);return '<div class="pick vd-'+V.t+'"><b>'+esc(V.head)+'</b>'+(sealed?"":' <span class="note">⏳ '+T.changes+'</span>')+'<div class="note">'+esc(V.sub)+'</div></div>'})()}
+ else if(!live&&!post)pr='<div class="bar wait" aria-hidden="true"><i></i></div><div class="pick"><span class="note">⏳ '+T.wait+'</span></div>'
  var key=m.s+":"+m.e;byE[key]=m;return '<a class="card" data-e="'+esc(key)+'" href="'+href+'" style="animation-delay:'+Math.min(i,8)*40+'ms"><div class="top">'+img(m.ll)+'<span class="lg">'+esc(m.l||"")+'</span>'+(dis(m)?'<span class="badge b-dis">⚡ '+T.dis+'</span>':"")+badge+'</div>'+
  '<div class="row"><div class="tm">'+img(m.hl)+'<span>'+esc(m.h)+'</span></div><div class="mid">'+mid+'</div><div class="tm">'+img(m.al)+'<span>'+esc(m.a)+'</span></div></div>'+pr+'</a>'}
 var BIGL=["uefa.champions","eng.1","esp.1","alg.1","ita.1","ger.1","fra.1","caf.champions","uefa.europa","ksa.1","nba"];
@@ -102,7 +105,11 @@ function chips(){var n={};data.forEach(function(m){n[m.s]=(n[m.s]||0)+1});
   ks.map(function(k){return '<button class="chip'+(k===sport?" on":"")+'" data-s="'+k+'">'+T.sp[k]+'<span class="n">'+(n[k]||0)+'</span></button>'}).join("")+
   '<button class="chip'+(only==="seal"?" on":"")+'" data-o="seal">🔒 '+T.sealed+'</button>'+
   (nd?'<button class="chip'+(only==="dis"?" on":"")+'" data-o="dis">⚡ '+T.disChip+'<span class="n">'+nd+'</span></button>':"")}
+// نفس الفلاتر = تحديث هادئ (بلا ما تعاود الكروت تطلع وتتعمّر)؛ فلتر جديد = حركة الدخول
+var lastView="";
+function vt(f){if(document.startViewTransition&&!matchMedia("(prefers-reduced-motion: reduce)").matches)document.startViewTransition(f);else f()}
 function render(){if(!loaded)return;chips();daysNav();lgNav();sync();
+ var view=[sport,league,only,doff,L].join("|"),calm=view===lastView;lastView=view;$("#list").classList.toggle("calm",calm);
  var l=data.filter(function(m){return (!sport||m.s===sport)&&(!league||(m.sl||m.l)===league)});
  if(only==="live")l=l.filter(function(m){return m.st==="in"});if(only==="seal")l=l.filter(function(m){return m.p});if(only==="dis")l=l.filter(dis);
  $("#list").innerHTML=l.length?l.map(card).join(""):'<div class="empty">'+T.empty+' <a href="/?d='+dz(1)+'">'+T.emptyA+'</a>.</div>'}
@@ -123,7 +130,7 @@ function slug(x){return String(x||"").normalize("NFKD").replace(/[\u0300-\u036f]
 var SEO_SL={nba:1,wnba:1,nfl:1,nhl:1,mlb:1,ufc:1,"college-football":1,"mens-college-basketball":1};
 function stat(m){if(m.s!=="soccer"&&!SEO_SL[m.sl])return null;var h=slug(m.h)||"home",a=slug(m.a)||"away",d=new Date(m.k).toLocaleDateString("en-CA",{timeZone:"Africa/Algiers"});
  return L==="ar"?"/ar/m/tawaqqu-"+h+"-vs-"+a+"-"+d:L==="fr"?"/fr/m/pronostic-"+h+"-"+a+"-"+d:"/en/m/"+h+"-vs-"+a+"-prediction-"+d}
-function peek(m){var live=m.st==="in",post=m.st==="post",sealed=!!m.p,p=sealed?m.p.map(function(x){return x==null?0:+x}):prelim(m),three=!!THREE[m.s];
+function peek(m){var live=m.st==="in",post=m.st==="post",sealed=!!m.p,p=sealed?m.p.map(function(x){return x==null?0:+x}):est(m),three=!!THREE[m.s];
  var href="/match/"+encodeURIComponent(m.s+"-"+(m.sl||"all")+":"+m.e),pk=null,res="";
  var score=live&&off?'<b style="font:800 30px/1 \'Barlow Condensed\',Cairo,sans-serif">–</b><div class="note">'+T.offLive+'</div>':live||post?'<b dir="ltr" style="font:800 34px/1 \'Barlow Condensed\',Cairo,sans-serif">'+(L==="ar"?esc(m.sa==null?"–":m.sa)+" : "+esc(m.sh==null?"–":m.sh):esc(m.sh==null?"–":m.sh)+" : "+esc(m.sa==null?"–":m.sa))+'</b><div class="note">'+(live?'<span class="dot"></span>'+esc(m.c||T.live):T.end)+'</div>'
   :'<b style="font:800 30px/1 \'Barlow Condensed\',Cairo,sans-serif">'+tm(m.k)+'</b><div class="note">'+left(m.k)+'</div>';
@@ -147,10 +154,10 @@ if(dlg&&typeof dlg.showModal==="function"){
  dlg.addEventListener("close",function(){if(history.state&&history.state.peek)history.back();if(opener)opener.focus()});
  addEventListener("popstate",function(){if(dlg.open)dlg.close()});
 }
-$("#chips").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;var s=b.getAttribute("data-s"),o=b.getAttribute("data-o");if(s!==null)sport=s;if(o)only=only===o?"":o;if(o==="live"&&only==="live"){sport="";league=""}render()});
+$("#chips").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;var s=b.getAttribute("data-s"),o=b.getAttribute("data-o");if(s!==null)sport=s;if(o)only=only===o?"":o;if(o==="live"&&only==="live"){sport="";league=""}vt(render)});
 var dn=$("#days");if(dn)dn.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;var o=+b.getAttribute("data-d");if(o===doff)return;doff=o;league="";loaded=false;
  $("#list").innerHTML='<div class="sk"></div><div class="sk"></div><div class="sk"></div>';daysNav();texts();load()});
-var lgn=$("#lgs");if(lgn)lgn.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;league=b.getAttribute("data-lg")||"";render();window.scrollTo({top:$("#list").offsetTop-120,behavior:"smooth"})});
+var lgn=$("#lgs");if(lgn)lgn.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;league=b.getAttribute("data-lg")||"";vt(render);window.scrollTo({top:$("#list").offsetTop-120,behavior:"smooth"})});
 $("#langs").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;L=b.getAttribute("data-l");T=TX[L];
  document.cookie="hadaf_lang="+L+"; path=/; max-age=31536000; samesite=lax; secure";texts();render();stamp();if(off)banner(true)});
 var last=Date.now(),at=null;

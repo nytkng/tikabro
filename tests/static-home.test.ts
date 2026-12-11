@@ -94,3 +94,21 @@ test("live chip comes right after All (visible at 390 px)", ()=>{
   const i=today.indexOf("data-s=\"\">'+T.all"),j=today.indexOf("data-o=\"live\""),k=today.indexOf("ks.map(function(k){return '<button",i);
   assert.ok(i>0&&j>i&&k>j);
 });
+
+// المالك 2026-12-11: ماتشات بلا الشريط الأخضر/الأحمر قبل الختم (Celtics × Spurs). sql/052 يزيد q = آخر رأي تاع النموذج.
+test("static home: before the seal, the bar uses the model's latest view (q), then the record estimate", ()=>{
+  const src=today.match(/function est\(m\)\{[^\n]+\}/)![0];
+  const prelim=()=>null;const est=new Function("prelim",src+";return est")(prelim);
+  assert.deepEqual(est({q:[0.68,0,0.32]}),[0.68,0,0.32]);
+  assert.equal(est({q:null}),null);assert.equal(est({q:[0,0,0]}),null);assert.equal(est({q:["x",1,2]}),null);
+  assert.match(today,/sealed\?m\.p\.map\(function\(x\)\{return x==null\?0:\+x\}\):est\(m\)/);
+  assert.equal((today.match(/:est\(m\)/g)||[]).length,2,"card and peek");
+  assert.match(today,/soon:"Seals before kick-off"/,"never says 'Sealed' before it is");
+  const sql=readFileSync(new URL("../sql/052_today_model_view.sql",import.meta.url),"utf8");
+  assert.equal((sql.match(/'q', case when p\.match_id is null then/g)||[]).length,2,"q only when not sealed");
+  assert.doesNotMatch(sql.replace(/--.*$/gm,""),/\b(delete|drop|truncate|insert|update)\b/i);
+});
+test("static home: refresh every minute is calm (no replayed entrance animation)", ()=>{
+  assert.match(today,/\$\("#list"\)\.classList\.toggle\("calm",calm\)/);
+  assert.match(html,/\.calm \.card\{animation:none\}/);
+});
