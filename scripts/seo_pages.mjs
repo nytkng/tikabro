@@ -32,6 +32,51 @@ const okImg=u=>typeof u==="string"&&/^https:\/\/(a\.espncdn\.com|r2\.thesportsdb
 const LOC={en:"en-GB",fr:"fr-FR",ar:"ar-DZ-u-nu-latn",es:"es-ES",pt:"pt-BR",tr:"tr-TR",id:"id-ID"};
 // حد ملفات Workers المجاني 20,000 (مع الملفات الأخرى): نخليو هامش ونقصّو الماتشات (الكبار أولا، كيما يرتبهم hadaf_seo)
 const MAX_FILES=17000;
+// صفحات "حصيلة الأسبوع" (فكرة 012): بلاصة محجوزة من الميزانية، أقصى عدد (دوري × أسبوع) لكل لغة
+export const WEEK_MAX=80,WEEK_MIN=4;
+const BIG=new Set(["uefa.champions","uefa.europa","uefa.europa.conf","eng.1","esp.1","ita.1","ger.1","fra.1","alg.1","caf.champions","caf.confed","caf.nations","fifa.world","nba","nfl","ufc"]);
+// الأسبوع ISO من نهار الجزائر "YYYY-MM-DD": {y,w,mon,sun}
+export function isoWeek(d){const t=new Date(d+"T00:00:00Z"),dw=(t.getUTCDay()+6)%7,mon=new Date(t.getTime()-dw*864e5),th=new Date(mon.getTime()+3*864e5);
+  const y=th.getUTCFullYear(),w=1+Math.floor((th-Date.UTC(y,0,1))/864e5/7);
+  return {y,w,mon:mon.toISOString().slice(0,10),sun:new Date(mon.getTime()+6*864e5).toISOString().slice(0,10)}}
+// نصوص صفحات الأسبوع (7 لغات)
+const W={
+ en:{title:(l,w,y)=>`${l} AI predictions vs results · week ${w}, ${y} · HADAF`,h1:(l,w)=>`${l}, week ${w}: what the AI sealed and what happened`,
+  desc:(l,r,n,h,s)=>`${l}, ${r}: ${n} AI predictions sealed before kick-off${s?`, ${h} of ${s} finished matches right`:""}. Every lock time is public. Prediction only, no betting.`,
+  score:(h,s)=>`${h} of ${s} sealed picks right`,pend:n=>`${n} still to play`,none:"No match of this week has finished yet.",
+  lock:"Every pick below was sealed before kick-off and can't be edited. ✓ / ✗ come from the official result.",
+  thisWeek:l=>`This week in ${l}: sealed picks vs results`,recaps:"Weekly recaps by league",wk:"Week"},
+ fr:{title:(l,w,y)=>`Pronostics IA ${l} et résultats · semaine ${w}, ${y} · HADAF`,h1:(l,w)=>`${l}, semaine ${w} : ce que l'IA a scellé et ce qui s'est passé`,
+  desc:(l,r,n,h,s)=>`${l}, ${r} : ${n} pronostics de l'IA scellés avant le coup d'envoi${s?`, ${h} justes sur ${s} matchs terminés`:""}. Chaque heure de scellé est publique. Pronostic seulement, sans pari.`,
+  score:(h,s)=>`${h} pronostics scellés justes sur ${s}`,pend:n=>`${n} encore à jouer`,none:"Aucun match de cette semaine n'est encore terminé.",
+  lock:"Chaque pronostic ci-dessous a été scellé avant le coup d'envoi et ne peut pas être modifié. ✓ / ✗ viennent du résultat officiel.",
+  thisWeek:l=>`Cette semaine en ${l} : pronostics scellés et résultats`,recaps:"Bilans de la semaine par ligue",wk:"Semaine"},
+ ar:{title:(l,w,y)=>`توقعات ونتائج ${l} بالذكاء الاصطناعي · الأسبوع ${w}، ${y} · هدف`,h1:(l,w)=>`${l}، الأسبوع ${w}: واش ختم الـ AI وواش صرا`,
+  desc:(l,r,n,h,s)=>`${l}، ${r}: ${n} توقعات تختمو قبل البداية${s?`، صاب ${h} من ${s} ماتش كمل`:""}. كل وقت ختم عمومي. للتوقع فقط، بلا مراهنة.`,
+  score:(h,s)=>`صاب ${h} من ${s} توقع مختوم`,pend:n=>`${n} مازال ما تلعبوش`,none:"حتى ماتش من هاد الأسبوع مازال ما كمل.",
+  lock:"كل توقع هنا تختم قبل البداية وما يقدرش يتبدل. ✓ / ✗ من النتيجة الرسمية.",
+  thisWeek:l=>`هاد الأسبوع في ${l}: التوقعات المختومة والنتائج`,recaps:"حصيلة الأسبوع لكل دوري",wk:"الأسبوع"},
+ es:{title:(l,w,y)=>`Pronósticos IA de ${l} y resultados · semana ${w}, ${y} · HADAF`,h1:(l,w)=>`${l}, semana ${w}: lo que la IA selló y lo que pasó`,
+  desc:(l,r,n,h,s)=>`${l}, ${r}: ${n} pronósticos de la IA sellados antes del partido${s?`, ${h} aciertos de ${s} partidos terminados`:""}. Cada hora de sellado es pública. Solo pronósticos, sin apuestas.`,
+  score:(h,s)=>`${h} de ${s} pronósticos sellados acertados`,pend:n=>`${n} por jugar`,none:"Ningún partido de esta semana ha terminado todavía.",
+  lock:"Cada pronóstico se selló antes del partido y no se puede editar. ✓ / ✗ vienen del resultado oficial.",
+  thisWeek:l=>`Esta semana en ${l}: pronósticos sellados y resultados`,recaps:"Balances semanales por liga",wk:"Semana"},
+ pt:{title:(l,w,y)=>`Palpites da IA ${l} e resultados · semana ${w}, ${y} · HADAF`,h1:(l,w)=>`${l}, semana ${w}: o que a IA selou e o que aconteceu`,
+  desc:(l,r,n,h,s)=>`${l}, ${r}: ${n} palpites da IA selados antes do jogo${s?`, ${h} acertos em ${s} jogos encerrados`:""}. Cada horário de selo é público. Só palpites, sem apostas.`,
+  score:(h,s)=>`${h} de ${s} palpites selados certos`,pend:n=>`${n} ainda por jogar`,none:"Nenhum jogo desta semana terminou ainda.",
+  lock:"Cada palpite foi selado antes do jogo e não pode ser editado. ✓ / ✗ vêm do resultado oficial.",
+  thisWeek:l=>`Esta semana em ${l}: palpites selados e resultados`,recaps:"Balanços semanais por liga",wk:"Semana"},
+ tr:{title:(l,w,y)=>`${l} yapay zeka tahminleri ve sonuçları · ${y} ${w}. hafta · HADAF`,h1:(l,w)=>`${l}, ${w}. hafta: yapay zekanın mühürledikleri ve sonuçlar`,
+  desc:(l,r,n,h,s)=>`${l}, ${r}: maçtan önce mühürlenen ${n} yapay zeka tahmini${s?`, biten ${s} maçta ${h} doğru`:""}. Her mühür saati herkese açık. Sadece tahmin, bahis yok.`,
+  score:(h,s)=>`${s} mühürlü tahminden ${h} doğru`,pend:n=>`${n} maç oynanacak`,none:"Bu haftanın hiçbir maçı henüz bitmedi.",
+  lock:"Aşağıdaki her tahmin maçtan önce mühürlendi ve değiştirilemez. ✓ / ✗ resmi sonuçtan gelir.",
+  thisWeek:l=>`Bu hafta ${l}: mühürlü tahminler ve sonuçlar`,recaps:"Lig lig haftalık karneler",wk:"Hafta"},
+ id:{title:(l,w,y)=>`Prediksi AI ${l} dan hasil · minggu ${w}, ${y} · HADAF`,h1:(l,w)=>`${l}, minggu ${w}: yang dikunci AI dan hasilnya`,
+  desc:(l,r,n,h,s)=>`${l}, ${r}: ${n} prediksi AI dikunci sebelum kick-off${s?`, ${h} benar dari ${s} pertandingan selesai`:""}. Setiap waktu kunci terbuka untuk publik. Hanya prediksi, tanpa taruhan.`,
+  score:(h,s)=>`${h} dari ${s} prediksi yang dikunci benar`,pend:n=>`${n} belum dimainkan`,none:"Belum ada pertandingan minggu ini yang selesai.",
+  lock:"Setiap prediksi di bawah dikunci sebelum kick-off dan tidak bisa diubah. ✓ / ✗ dari hasil resmi.",
+  thisWeek:l=>`Minggu ini di ${l}: prediksi terkunci dan hasil`,recaps:"Rekap mingguan per liga",wk:"Minggu"}
+};
 const T={
  en:{dir:"ltr",title:(h,a,l,d)=>`${h} vs ${a} prediction · ${d} · ${l}`,h1:(h,a)=>`${h} vs ${a}: AI prediction`,
   desc:(h,a,l,d,pk,p,s)=>s?`${h} vs ${a} (${l}, ${d}): HADAF's AI sealed ${pk} at ${p}% before kick-off. It can't be changed and the result is checked publicly. Prediction only, no betting.`:`${h} vs ${a} (${l}, ${d}): preliminary AI estimate ${pk} ${p}%. The final prediction is sealed before kick-off and checked against the result. Prediction only, no betting.`,
@@ -139,14 +184,14 @@ table{width:100%;border-collapse:collapse;font-size:14px}td{padding:6px 0;border
 ul.l{list-style:none;padding:0;margin:0}ul.l li{padding:8px 0;border-bottom:1px solid var(--edge)}ul.l a{color:var(--ink);text-decoration:none}ul.l small{color:var(--mute)}
 h2{font:800 18px/1.3 "Cairo",sans-serif;margin:18px 0 8px}.qvb{display:flex;gap:8px;flex-wrap:wrap}.qvb button{flex:1 1 30%;min-height:44px;border-radius:12px;border:1px solid var(--edge);background:var(--s1);color:var(--ink);font:600 14px inherit;cursor:pointer;padding:6px}.qvb button.on{background:var(--lime);color:#0B0C09;border-color:var(--lime)}.qvrow{display:grid;grid-template-columns:minmax(0,1.2fr) 2fr auto;gap:8px;align-items:center;font-size:13px;margin-top:8px}.qvrow span:first-child{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.qvt{height:8px;border-radius:9px;background:rgba(255,255,255,.07);overflow:hidden;display:block}.qvt i{display:block;height:100%;background:#7A7E76}.qvt i.me{background:var(--lime)}#qv h2{margin-top:0}footer{font-size:12px;color:var(--mute);margin-top:24px}`;
 
-function shell(L,{title,desc,canon,alts,body,ld}){const t=T[L];
+function shell(L,{title,desc,canon,alts,body,ld,noVote=false}){const t=T[L];
   const hl=alts?LANGS.map(x=>`<link rel="alternate" hreflang="${x}" href="${esc(alts[x])}">`).join("")+`<link rel="alternate" hreflang="x-default" href="${esc(alts.en)}">`:"";
   return `<!doctype html><html lang="${L}" dir="${t.dir}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; connect-src https://tyhlxkcyyysyabkyyxtb.supabase.co; img-src 'self' https://a.espncdn.com https://r2.thesportsdb.com https://www.thesportsdb.com; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><link rel="canonical" href="${esc(canon)}">${hl}
 <meta property="og:type" content="website"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${esc(canon)}">
 <meta property="og:image" content="${SITE}/opengraph-image"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#0B0C09"><link rel="icon" href="/icons/icon-192.png">
-${ld?`<script type="application/ld+json">${JSON.stringify(ld).replace(/</g,"\\u003c")}</script>`:""}<style>${CSS}</style>${ld?'<script src="/s/vote.js" defer></script>':""}</head><body><div class="w">
+${ld?`<script type="application/ld+json">${JSON.stringify(ld).replace(/</g,"\\u003c")}</script>`:""}<style>${CSS}</style>${ld&&!noVote?'<script src="/s/vote.js" defer></script>':""}</head><body><div class="w">
 <header class="top"><a class="b" href="/">هدف · HADAF</a><span class="sp"></span><nav>${LANGS.filter(x=>x!==L).map(x=>`<a href="${esc(alts?alts[x]:`/${x}/m/`)}" hreflang="${x}">${T[x].lang}</a>`).join("")}</nav></header>
 ${body}<p class="note">📢 <a href="https://t.me/hadafbro">Telegram @hadafbro</a> · 🧩 <a href="/widget/">Widget</a></p><footer>${esc(t.legal)} · <a href="/verify">${esc(t.verify)}</a> · <a href="/data">Open data (CC BY 4.0)</a></footer></div></body></html>`}
 
@@ -154,11 +199,11 @@ const side=(m,i,L)=>i===0?m.h:i===2?m.a:T[L].draw;
 function fmt(iso,L,opt){return new Date(iso).toLocaleString(LOC[L],{timeZone:TZ,hourCycle:"h23",...opt})}
 
 export function build(rows,{out=OUT,now=Date.now(),tiers=null}={}){
-  for(const L of LANGS)rmSync(join(out,L,"m"),{recursive:true,force:true});
+  for(const L of LANGS){rmSync(join(out,L,"m"),{recursive:true,force:true});rmSync(join(out,L,"w"),{recursive:true,force:true})}
   const ms=rows.filter(m=>m&&m.e&&m.h&&m.a&&m.k).map(m=>{const three=!!THREE[m.s],sealed=!!m.p,p=sealed?m.p.map(x=>+x||0):prelim(m);return {...m,three,sealed,pp:p}})
     .filter(m=>m.pp); // ماكانش صفحة بلا رقم: ماشي محتوى فارغ
-  const cap=Math.floor((MAX_FILES-LANGS.length)/LANGS.length);
-  if(ms.length>cap){const big=new Set(["uefa.champions","uefa.europa","uefa.europa.conf","eng.1","esp.1","ita.1","ger.1","fra.1","alg.1","caf.champions","caf.confed","caf.nations","fifa.world","nba","nfl","ufc"]);
+  const cap=Math.floor((MAX_FILES-LANGS.length)/LANGS.length)-WEEK_MAX;
+  if(ms.length>cap){const big=BIG;
     const keep=new Set([...ms].sort((a,b)=>(big.has(b.sl)-big.has(a.sl))||(b.sealed-a.sealed)||b.k.localeCompare(a.k)).slice(0,cap));
     for(let i=ms.length-1;i>=0;i--)if(!keep.has(ms[i]))ms.splice(i,1)}
   // حصيلة الدوري الصادقة (آخر 10 أيام) من نفس البيانات
@@ -167,6 +212,20 @@ export function build(rows,{out=OUT,now=Date.now(),tiers=null}={}){
   for(const m of ms){const d=dayDZ(m.k),hs=slugify(m.h)||"home",as=slugify(m.a)||"away";m.d=d;m.u={};
     for(const L of LANGS){let s=T[L].slug(hs,as,d);if(used.has(L+s))s+="-"+slugify(m.e);used.add(L+s);m.u[L]=`/${L}/m/${s}`}}
   const byLeague={};for(const m of ms)(byLeague[m.sl||m.l]??=[]).push(m);
+  // ── حصيلة الأسبوع (فكرة 012): دوري × أسبوع ISO بتوقيت الجزائر، غير التوقعات المختومة ──
+  // أسبوع ناقص البيانات (بدا قبل نافذة hadaf_seo تاع 10 أيام) ما نكتبوهش: نص أسبوع = رقم كذاب
+  const first=dayDZ(new Date(now-10*864e5).toISOString()),hitOf=m=>m.hit===true||(m.hit==null&&m.o===["home","draw","away"][am(m.pp,m.three)]);
+  const wk={};for(const m of ms){if(!m.sealed)continue;const I=isoWeek(m.d);if(I.mon<=first)continue;const key=(m.sl||m.l)+"|"+I.y+"-"+I.w;(wk[key]??={...I,sl:m.sl||m.l,l:m.l||m.sl,sp:m.s,ms:[]}).ms.push(m)}
+  const weeks=Object.values(wk).filter(x=>x.ms.length>=WEEK_MIN)
+    .sort((a,b)=>(BIG.has(b.sl)-BIG.has(a.sl))||b.mon.localeCompare(a.mon)||b.ms.length-a.ms.length).slice(0,WEEK_MAX);
+  const wUsed=new Set();
+  for(const x of weeks){let s=`${slugify(x.l)||slugify(x.sl)||"league"}-${x.y}-w${String(x.w).padStart(2,"0")}`;if(wUsed.has(s))s=`${slugify(x.l)}-${slugify(x.sl)}-${x.y}-w${String(x.w).padStart(2,"0")}`;wUsed.add(s);
+    x.u=Object.fromEntries(LANGS.map(L=>[L,`/${L}/w/${s}`]));x.ms.sort((a,b)=>a.k.localeCompare(b.k));
+    const st=x.ms.filter(m=>m.o);x.n=x.ms.length;x.s=st.length;x.h=st.filter(hitOf).length;const bs=st.filter(m=>m.br!=null);x.br=bs.length?bs.reduce((a,m)=>a+(+m.br),0)/bs.length:null;
+    const fin=st.map(m=>Date.parse(m.k)+3*3600e3).filter(Number.isFinite);const seal=x.ms.map(m=>Date.parse(m.at)).filter(Number.isFinite);
+    x.lm=Math.min(now,fin.length?Math.max(...fin):seal.length?Math.max(...seal):now);
+    }
+  for(const m of ms){const I=isoWeek(m.d),x=wk[(m.sl||m.l)+"|"+I.y+"-"+I.w];if(x&&x.u)m.wu=x.u}
   let files=0;
   for(const m of ms){const alts=Object.fromEntries(LANGS.map(L=>[L,SITE+m.u[L]]));
     for(const L of LANGS){const t=T[L],i=am(m.pp,m.three),pk=i===1?t.draw:side(m,i,L),p=pc(m.pp[i]);
@@ -199,7 +258,7 @@ ${m.bt!=null?`<tr><td>${esc(t.btts)}</td><td><bdi dir="ltr">${pc(m.bt)}%</bdi></
 ${m.cr&&m.cn>=3?`<tr><td>${esc(t.crowd)} (<bdi dir="ltr">${+m.cn}</bdi> ${esc(t.votes)})</td><td>${esc(side(m,am(m.cr,m.three),L))} <bdi dir="ltr">${pc(m.cr[am(m.cr,m.three)])}%</bdi></td></tr>`:""}
 </table></section>
 <a class="cta" href="/match/${encodeURIComponent(`${m.s}-${m.sl||"all"}:${m.e}`)}">${esc(t.cta)}</a>
-<h2>${esc(t.league(m.l||""))}</h2><p>${lr&&lr.n>=5?esc(t.rec(lr.w,lr.n))+` (<bdi dir="ltr">${Math.round(lr.w*100/lr.n)}%</bdi>)`:esc(t.noRec)}</p>
+<h2>${esc(t.league(m.l||""))}</h2><p>${lr&&lr.n>=5?esc(t.rec(lr.w,lr.n))+` (<bdi dir="ltr">${Math.round(lr.w*100/lr.n)}%</bdi>)`:esc(t.noRec)}</p>${m.wu?`<p>📅 <a href="${esc(m.wu[L])}">${esc(W[L].thisWeek(m.l||""))}</a></p>`:""}
 <h2>${esc(t.faq1(m.h,m.a))}</h2><p>${esc(t.faq1a(pk,p,m.sealed))}</p>
 <h2>${esc(t.faq2)}</h2><p>${esc(t.faq2a)}</p>
 ${others.length?`<h2>${esc(t.more)} ${esc(m.l||"")}</h2><ul class="l">${others.map(x=>`<li><a href="${esc(x.u[L])}">${esc(x.h)} – ${esc(x.a)}</a> <small><bdi dir="ltr">${esc(x.d)}</bdi></small></li>`).join("")}</ul>`:""}`;
@@ -213,21 +272,45 @@ ${others.length?`<h2>${esc(t.more)} ${esc(m.l||"")}</h2><ul class="l">${others.m
     // lastmod صادق: ماتش كمل = وقت النتيجة تقريبا (الانطلاق + 3 سوايع)، غير هكا = وقت هاد الـ build (الصفحة تبدلت)
     const done=m.st==="post"||(m.o&&m.sh!=null),ko=Date.parse(m.k);
     urls.push({u:m.u,k:m.k,lm:done&&Number.isFinite(ko)?Math.min(now,ko+3*3600e3):now})}
+  // صفحات الأسبوع: جدول كل ماتش مختوم، وقت الختم، النتيجة، ✓/✗/⏳ (التوقع الأولي ما يتحسبش أبدا)
+  for(const x of weeks){const alts=Object.fromEntries(LANGS.map(L=>[L,SITE+x.u[L]]));
+    for(const L of LANGS){const t=T[L],w=W[L],dm={day:"numeric",month:"short"};
+      const r=`${fmt(x.mon+"T12:00:00Z",L,dm)} – ${fmt(x.sun+"T12:00:00Z",L,{...dm,year:"numeric"})}`;
+      const rows=x.ms.map(m=>{const i=am(m.pp,m.three),pk=i===1?t.draw:side(m,i,L),done=!!m.o,ok=done&&hitOf(m);
+        const sc=m.sh!=null&&(done||m.st==="in"||m.st==="post")?` · <bdi dir="ltr">${esc(m.sh)} - ${esc(m.sa??"–")}</bdi>`:"";
+        return `<li><a href="${esc(m.u[L])}">${esc(m.h)} – ${esc(m.a)}</a> <b class="${done?(ok?"ok":"no"):""}">${done?(ok?"✓":"✗"):"⏳"}</b><br><small><bdi>${esc(fmt(m.k,L,{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}))}</bdi> · 🔒 ${esc(pk)} <bdi dir="ltr">${pc(m.pp[i])}%</bdi>${m.at?` · ${esc(t.sealedAt)} <bdi dir="ltr">${esc(fmt(m.at,L,{hour:"2-digit",minute:"2-digit"}))}</bdi>`:""}${sc}</small></li>`}).join("");
+      const more=weeks.filter(y=>y!==x&&(y.sl===x.sl||y.mon===x.mon)).slice(0,10);
+      const body=`<div class="crumb"><a href="/${L}/m/">${esc(t.all)}</a> › ${esc(x.l)} › ${esc(w.wk)} <bdi dir="ltr">${x.w}</bdi></div>
+<h1>${esc(w.h1(x.l,x.w))}</h1>
+<section class="c"><p class="note" style="margin:0 0 6px"><span class="badge">🔒 ${esc(t.sealed)}</span> <bdi>${esc(r)}</bdi> (${esc(t.tz)})</p>
+${x.s?`<p class="pk"><b>${esc(w.score(x.h,x.s))}</b> (<bdi dir="ltr">${Math.round(x.h*100/x.s)}%</bdi>)</p>`:`<p class="pk">${esc(w.none)}</p>`}
+<p class="note">${x.n>x.s?esc(w.pend(x.n-x.s))+" · ":""}${x.br!=null?`${esc(t.brier)}: <bdi dir="ltr">${x.br.toFixed(3)}</bdi>`:""}</p>
+<p class="note">${esc(w.lock)}</p></section>
+<section class="c"><ul class="l">${rows}</ul></section>
+<a class="cta" href="/">${esc(t.cta)}</a>
+${more.length?`<h2>${esc(w.recaps)}</h2><ul class="l">${more.map(y=>`<li><a href="${esc(y.u[L])}">${esc(y.l)} · ${esc(w.wk)} <bdi dir="ltr">${y.w}</bdi></a> <small>${y.s?`<bdi dir="ltr">${y.h}/${y.s}</bdi> ✓`:"⏳"}</small></li>`).join("")}</ul>`:""}
+<h2>${esc(t.faq2)}</h2><p>${esc(t.faq2a)}</p>`;
+      const ld={"@context":"https://schema.org","@type":"ItemList",name:w.h1(x.l,x.w),url:alts[L],numberOfItems:x.n,
+        itemListElement:x.ms.map((m,j)=>({"@type":"ListItem",position:j+1,item:{"@type":"SportsEvent",name:`${m.h} vs ${m.a}`,startDate:m.k,sport:m.s,url:SITE+m.u[L],
+          homeTeam:{"@type":"SportsTeam",name:m.h},awayTeam:{"@type":"SportsTeam",name:m.a},location:{"@type":"Place",name:m.l||m.s}}}))};
+      const f=join(out,x.u[L].slice(1)+".html");mkdirSync(join(f,".."),{recursive:true});
+      writeFileSync(f,shell(L,{title:w.title(x.l,x.w,x.y),desc:w.desc(x.l,r,x.n,x.h,x.s),canon:alts[L],alts,body,ld,noVote:true}));files++}}
   // صفحة الفهرس لكل لغة: اليوم أولا، ثم الأيام الجاية، ثم اللي فاتو
   const today=dayDZ(new Date(now).toISOString());
   for(const L of LANGS){const t=T[L],days={};for(const m of ms)(days[m.d]??=[]).push(m);
     const order=Object.keys(days).sort((a,b)=>(a<today)-(b<today)||(a<today?b.localeCompare(a):a.localeCompare(b)));
-    const body=`<h1>${esc(t.idx)}</h1>`+order.map(d=>`<h2><bdi dir="ltr">${esc(d)}</bdi></h2><ul class="l">${days[d].sort((a,b)=>a.k.localeCompare(b.k)).map(m=>{const i=am(m.pp,m.three);
+    const wl=weeks.slice(0,16);
+    const body=`<h1>${esc(t.idx)}</h1>`+(wl.length?`<h2>📅 ${esc(W[L].recaps)}</h2><ul class="l">${wl.map(y=>`<li><a href="${esc(y.u[L])}">${esc(y.l)} · ${esc(W[L].wk)} <bdi dir="ltr">${y.w}</bdi></a> <small>${y.s?`<bdi dir="ltr">${y.h}/${y.s}</bdi> ✓`:"⏳"}</small></li>`).join("")}</ul>`:"")+order.map(d=>`<h2><bdi dir="ltr">${esc(d)}</bdi></h2><ul class="l">${days[d].sort((a,b)=>a.k.localeCompare(b.k)).map(m=>{const i=am(m.pp,m.three);
       return `<li><a href="${esc(m.u[L])}">${esc(m.h)} – ${esc(m.a)}</a> <small>${esc(m.l||"")} · ${m.sealed?"🔒":"⏳"} ${esc(i===1?t.draw:side(m,i,L))} <bdi dir="ltr">${pc(m.pp[i])}%</bdi></small></li>`}).join("")}</ul>`).join("");
     const alts=Object.fromEntries(LANGS.map(x=>[x,`${SITE}/${x}/m/`]));
     mkdirSync(join(out,L,"m"),{recursive:true});writeFileSync(join(out,L,"m","index.html"),shell(L,{title:t.idxT,desc:t.idxD,canon:alts[L],alts,body}));files++}
   // sitemap خاصة بالصفحات (مع hreflang)
   // الأجدد أولا: أي قارئ يحبس عند حد (IndexNow 10,000) ياخذ اللي تبدل قبل
   const x=[...LANGS.map(L=>({loc:`${SITE}/${L}/m/`,alts:Object.fromEntries(LANGS.map(y=>[y,`${SITE}/${y}/m/`])),lm:now})),
-    ...[...urls].sort((a,b)=>b.lm-a.lm).flatMap(r=>LANGS.map(L=>({loc:SITE+r.u[L],alts:Object.fromEntries(LANGS.map(y=>[y,SITE+r.u[y]])),lm:r.lm})))];
+    ...[...urls,...weeks].sort((a,b)=>b.lm-a.lm).flatMap(r=>LANGS.map(L=>({loc:SITE+r.u[L],alts:Object.fromEntries(LANGS.map(y=>[y,SITE+r.u[y]])),lm:r.lm})))];
   writeFileSync(join(out,"sitemap-m.xml"),`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n`+
     x.map(e=>`<url><loc>${esc(e.loc)}</loc><lastmod>${new Date(e.lm).toISOString()}</lastmod>${LANGS.map(y=>`<xhtml:link rel="alternate" hreflang="${y}" href="${esc(e.alts[y])}"/>`).join("")}</url>`).join("\n")+`\n</urlset>\n`);
-  return {matches:ms.length,files};
+  return {matches:ms.length,files,weeks:weeks.length};
 }
 
 async function main(){
@@ -240,6 +323,6 @@ async function main(){
   if(!Array.isArray(rows)){console.warn("[seo] unexpected payload, skipping");return}
   // السجل الحقيقي حسب نوع الحكم (sql/046). إذا ما جاش، الصفحات تخرج بلا سطر السجل
   let tiers=null;try{const t=await fetch(SUPA+"/rest/v1/rpc/hadaf_tiers",{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:"{}",signal:AbortSignal.timeout(20000)});if(t.ok)tiers=await t.json()}catch(e){}
-  const r=build(rows,{tiers});console.log(`[seo] ${r.matches} matches → ${r.files} pages${tiers?" (with tier records)":""}`);
+  const r=build(rows,{tiers});console.log(`[seo] ${r.matches} matches + ${r.weeks} week recaps → ${r.files} pages${tiers?" (with tier records)":""}`);
 }
 if(import.meta.url===`file://${process.argv[1]}`)main().catch(e=>{console.warn("[seo] failed:",e.message)});
