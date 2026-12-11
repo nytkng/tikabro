@@ -84,7 +84,11 @@ function render(){var t=T();if(doff>0){el.hidden=true;return}el.hidden=false;
   return '<button role="tab" aria-selected="'+(tab===x[0])+'" class="'+(tab===x[0]?"on ":"")+x[0]+'" data-t="'+x[0]+'">'+x[1]+' <bdi dir="ltr">'+x[2]+'</bdi></button>'}).join("")+'</div>';
  var l=order(rows.filter(filt),tab),cut=open?l:l.slice(0,3);
  var list='<div class="sbl2">'+(cut.length?cut.map(row).join(""):'<p class="sbs">'+t.none+'</p>')+'</div>'+(l.length>3?'<button class="sbx" data-x="1">'+(open?t.less:t.more+' <bdi dir="ltr">('+l.length+')</bdi>')+'</button>':"");
- el.innerHTML=head+big+bar+line+chips+tabs+list+'<p class="sbq">🔒 '+t.fair+'</p>'}
+ el.innerHTML=head+big+bar+line+chips+tabs+list+'<p class="sbq">🔒 '+t.fair+'</p>';tick3()}
+// عدّاد يتحرك من الرقم القديم للجديد (فكرة NumberTicker تاع Magic UI، MIT): كي يكمل ماتش تشوف الرقم يطلع
+var nums=[];function tick3(){var bs=el.querySelectorAll(".sbn b"),rm=root.matchMedia&&root.matchMedia("(prefers-reduced-motion: reduce)").matches;
+ Array.prototype.forEach.call(bs,function(b,i){var to=+b.textContent||0,from=nums[i]==null?to:nums[i];nums[i]=to;if(from===to||rm||!root.requestAnimationFrame)return;
+  var t0=0;function f(ts){if(!t0)t0=ts;var k=Math.min(1,(ts-t0)/700),e=1-Math.pow(1-k,3);b.textContent=String(Math.round(from+(to-from)*e));if(k<1)root.requestAnimationFrame(f)}root.requestAnimationFrame(f)})}
 // تنبيه صغير كي يكمل ماتش وانت في الصفحة (صاب ولا غلط، بجوج: ما نخبّيوش الغلط)
 var queue=[],showing=false,box=null;
 function toast(){if(showing||!queue.length)return;var m=queue.shift(),t=T(),ok=m.hit===true;showing=true;
