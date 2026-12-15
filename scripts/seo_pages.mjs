@@ -34,6 +34,9 @@ const LOC={en:"en-GB",fr:"fr-FR",ar:"ar-DZ-u-nu-latn",es:"es-ES",pt:"pt-BR",tr:"
 const MAX_FILES=17000;
 // صفحات "حصيلة الأسبوع" (فكرة 012): بلاصة محجوزة من الميزانية، أقصى عدد (دوري × أسبوع) لكل لغة
 export const WEEK_MAX=80,WEEK_MIN=4;
+// فيدات Atom (فكرة 013): all.xml + ملف لكل دوري فيه ≥ 4 توقعات مختومة، بالإنجليزية والعربية. بلاصة محجوزة من الميزانية
+export const FEED_LANGS=["en","ar"],FEED_LEAGUES=60,FEED_MIN=4,FEED_ENTRIES=100;
+const FEED_FILES=FEED_LANGS.length*(FEED_LEAGUES+1);
 const BIG=new Set(["uefa.champions","uefa.europa","uefa.europa.conf","eng.1","esp.1","ita.1","ger.1","fra.1","alg.1","caf.champions","caf.confed","caf.nations","fifa.world","nba","nfl","ufc"]);
 // الأسبوع ISO من نهار الجزائر "YYYY-MM-DD": {y,w,mon,sun}
 export function isoWeek(d){const t=new Date(d+"T00:00:00Z"),dw=(t.getUTCDay()+6)%7,mon=new Date(t.getTime()-dw*864e5),th=new Date(mon.getTime()+3*864e5);
@@ -184,11 +187,11 @@ table{width:100%;border-collapse:collapse;font-size:14px}td{padding:6px 0;border
 ul.l{list-style:none;padding:0;margin:0}ul.l li{padding:8px 0;border-bottom:1px solid var(--edge)}ul.l a{color:var(--ink);text-decoration:none}ul.l small{color:var(--mute)}
 h2{font:800 18px/1.3 "Cairo",sans-serif;margin:18px 0 8px}.qvb{display:flex;gap:8px;flex-wrap:wrap}.qvb button{flex:1 1 30%;min-height:44px;border-radius:12px;border:1px solid var(--edge);background:var(--s1);color:var(--ink);font:600 14px inherit;cursor:pointer;padding:6px}.qvb button.on{background:var(--lime);color:#0B0C09;border-color:var(--lime)}.qvrow{display:grid;grid-template-columns:minmax(0,1.2fr) 2fr auto;gap:8px;align-items:center;font-size:13px;margin-top:8px}.qvrow span:first-child{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.qvt{height:8px;border-radius:9px;background:rgba(255,255,255,.07);overflow:hidden;display:block}.qvt i{display:block;height:100%;background:#7A7E76}.qvt i.me{background:var(--lime)}#qv h2{margin-top:0}footer{font-size:12px;color:var(--mute);margin-top:24px}`;
 
-function shell(L,{title,desc,canon,alts,body,ld,noVote=false}){const t=T[L];
+function shell(L,{title,desc,canon,alts,body,ld,noVote=false,feed=null}){const t=T[L];
   const hl=alts?LANGS.map(x=>`<link rel="alternate" hreflang="${x}" href="${esc(alts[x])}">`).join("")+`<link rel="alternate" hreflang="x-default" href="${esc(alts.en)}">`:"";
   return `<!doctype html><html lang="${L}" dir="${t.dir}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; connect-src https://tyhlxkcyyysyabkyyxtb.supabase.co; img-src 'self' https://a.espncdn.com https://r2.thesportsdb.com https://www.thesportsdb.com; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-<title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><link rel="canonical" href="${esc(canon)}">${hl}
+<title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><link rel="canonical" href="${esc(canon)}">${hl}${feed?`<link rel="alternate" type="application/atom+xml" title="HADAF feed" href="${esc(feed)}">`:""}
 <meta property="og:type" content="website"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${esc(canon)}">
 <meta property="og:image" content="${SITE}/opengraph-image"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#0B0C09"><link rel="icon" href="/icons/icon-192.png">
 ${ld?`<script type="application/ld+json">${JSON.stringify(ld).replace(/</g,"\\u003c")}</script>`:""}<style>${CSS}</style>${ld&&!noVote?'<script src="/s/vote.js" defer></script>':""}</head><body><div class="w">
@@ -198,11 +201,66 @@ ${body}<p class="note">📢 <a href="https://t.me/hadafbro">Telegram @hadafbro</
 const side=(m,i,L)=>i===0?m.h:i===2?m.a:T[L].draw;
 function fmt(iso,L,opt){return new Date(iso).toLocaleString(LOC[L],{timeZone:TZ,hourCycle:"h23",...opt})}
 
+// ── فيدات Atom (فكرة 013) ────────────────────────────────────────────────
+// غير التوقعات المختومة (التوقع الأولي ما يدخلش أبدا). id ثابت (tag: + رقم الماتش) باش القارئ ما يعاودش نفس الخبر.
+// updated = وقت الختم، ومن بعد وقت النتيجة تقريبا (الانطلاق + 3 سوايع)؛ عمرو ما يكون قبل الختم.
+// أسماء الفرق جاية من برا: تتنقى من الحروف الممنوعة في XML وتتهرّب.
+const xmlT=s=>esc(String(s??"").replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F￾￿]/g,""));
+const TAG="tag:tikabro.thenytkng.workers.dev,2026:",isoT=x=>new Date(x).toISOString();
+const FT={
+ en:{all:"HADAF · every sealed AI prediction and its result",lg:l=>`HADAF · ${l}: sealed AI predictions and results`,
+  sub:"Each pick is sealed before kick-off and can't be edited. ✓ / ✗ come from the official result. Prediction only, no betting.",
+  pre:(h,a,pk,p)=>`🔒 ${h} vs ${a}: AI sealed ${pk} ${p}%`,post:(ok,h,a,sc,pk,p)=>`${ok?"✓":"✗"} ${h} ${sc} ${a} · AI sealed ${pk} ${p}%`,
+  sum:(l,ko,at)=>`${l} · kick-off ${ko} (Algiers time)${at?` · sealed at ${at}`:""}. Sealed before kick-off, can't be edited.`,
+  wk:(l,w,h,s,n)=>`📅 ${l}, week ${w}: ${s?`${h} of ${s} sealed picks right`:`${n} sealed picks, none finished yet`}`,
+  wks:"Weekly recap: every sealed pick of the week with its lock time and the official result."},
+ ar:{all:"هدف · كل توقع مختوم بالذكاء الاصطناعي ونتيجتو",lg:l=>`هدف · ${l}: التوقعات المختومة والنتائج`,
+  sub:"كل توقع يتختم قبل البداية وما يقدرش يتبدل. ✓ / ✗ من النتيجة الرسمية. للتوقع فقط، بلا مراهنة.",
+  pre:(h,a,pk,p)=>`🔒 ${h} ضد ${a}: الـ AI ختم ${pk} ${p}%`,post:(ok,h,a,sc,pk,p)=>`${ok?"✓":"✗"} ${h} ${sc} ${a} · الـ AI ختم ${pk} ${p}%`,
+  sum:(l,ko,at)=>`${l} · البداية ${ko} (توقيت الجزائر)${at?` · تختم على ${at}`:""}. مختوم قبل البداية وما يتبدلش.`,
+  wk:(l,w,h,s,n)=>`📅 ${l}، الأسبوع ${w}: ${s?`صاب ${h} من ${s} توقع مختوم`:`${n} توقعات مختومة، حتى واحد مازال ما كمل`}`,
+  wks:"حصيلة الأسبوع: كل توقع مختوم مع وقت الختم والنتيجة الرسمية."}};
+const fUrl=(L,slug)=>`/feeds/${L==="en"?"":L+"/"}${slug}.xml`;
+export function buildFeeds(ms,weeks,{now=Date.now()}={}){
+  const hitOf=m=>m.hit===true||(m.hit==null&&m.o===["home","draw","away"][am(m.pp,m.three)]);
+  const sealT=m=>{const a=Date.parse(m.at);return Number.isFinite(a)?a:Date.parse(m.k)};
+  const sealed=ms.filter(m=>m.sealed&&m.u&&Number.isFinite(sealT(m))&&sealT(m)<=now);
+  const cnt={};for(const m of sealed){const k=m.sl||m.l;cnt[k]=(cnt[k]||0)+1}
+  const pick=Object.keys(cnt).filter(k=>cnt[k]>=FEED_MIN).sort((a,b)=>(BIG.has(b)-BIG.has(a))||cnt[b]-cnt[a]||a.localeCompare(b)).slice(0,FEED_LEAGUES);
+  const slugs={},taken=new Set(["all"]);
+  for(const k of pick){let s=slugify(k)||"league";if(taken.has(s))s="league-"+s;let n=2,b=s;while(taken.has(s))s=`${b}-${n++}`;taken.add(s);slugs[k]=s}
+  const ent=(m,L)=>{const t=T[L],f=FT[L],i=am(m.pp,m.three),pk=i===1?t.draw:side(m,i,L),p=pc(m.pp[i]),s=sealT(m),done=!!m.o;
+    const upd=done?Math.max(s,Math.min(now,Date.parse(m.k)+3*3600e3)):s;
+    const sc=`${m.sh??"–"}-${m.sa??"–"}`;
+    return {id:TAG+"match:"+encodeURIComponent(m.e)+(L==="en"?"":":"+L),upd,pub:s,href:SITE+m.u[L],cat:m.sl||m.l,catL:m.l||m.sl,
+      title:done?f.post(hitOf(m),m.h,m.a,sc,pk,p):f.pre(m.h,m.a,pk,p),
+      sum:f.sum(m.l||m.s||"",fmt(m.k,L,{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}),m.at?fmt(m.at,L,{hour:"2-digit",minute:"2-digit"}):"")}};
+  const went=(x,L)=>({id:TAG+"week:"+encodeURIComponent(x.sl)+":"+x.y+"-w"+x.w+(L==="en"?"":":"+L),upd:x.lm,pub:null,href:SITE+x.u[L],cat:x.sl,catL:x.l,
+    title:FT[L].wk(x.l,x.w,x.h,x.s,x.n),sum:FT[L].wks});
+  const atom=(L,{id,title,self,es})=>{es=es.sort((a,b)=>b.upd-a.upd||a.id.localeCompare(b.id)).slice(0,FEED_ENTRIES);
+    const upd=es.length?Math.max(...es.map(e=>e.upd)):now;
+    return `<?xml version="1.0" encoding="utf-8"?>\n<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="${L}">\n<id>${xmlT(id)}</id>\n<title>${xmlT(title)}</title>\n<subtitle>${xmlT(FT[L].sub)}</subtitle>\n<updated>${isoT(upd)}</updated>\n`+
+      `<link rel="self" type="application/atom+xml" href="${xmlT(SITE+self)}"/>\n<link rel="alternate" type="text/html" href="${SITE}/${L}/m/"/>\n`+
+      `<author><name>HADAF (هدف)</name><uri>${SITE}/</uri></author>\n<rights>CC BY 4.0 · attribution: HADAF (هدف) · ${SITE}/data</rights>\n<icon>${SITE}/icons/icon-192.png</icon>\n`+
+      es.map(e=>`<entry><id>${xmlT(e.id)}</id><title>${xmlT(e.title)}</title><link rel="alternate" type="text/html" href="${xmlT(e.href)}"/>${e.pub!=null?`<published>${isoT(e.pub)}</published>`:""}<updated>${isoT(e.upd)}</updated><category term="${xmlT(e.cat)}" label="${xmlT(e.catL)}"/><summary type="text">${xmlT(e.sum)}</summary></entry>`).join("\n")+`\n</feed>\n`};
+  const files={};
+  for(const L of FEED_LANGS){
+    const wAll=weeks.filter(x=>x.u),all=[...sealed.map(m=>ent(m,L)),...wAll.map(x=>went(x,L))];
+    files[fUrl(L,"all").slice(1)]=atom(L,{id:TAG+"feed:all"+(L==="en"?"":":"+L),title:FT[L].all,self:fUrl(L,"all"),es:all});
+    for(const k of pick){const es=[...sealed.filter(m=>(m.sl||m.l)===k).map(m=>ent(m,L)),...wAll.filter(x=>x.sl===k).map(x=>went(x,L))];
+      const l=(sealed.find(m=>(m.sl||m.l)===k)||{}).l||k;
+      files[fUrl(L,slugs[k]).slice(1)]=atom(L,{id:TAG+"feed:"+encodeURIComponent(k)+(L==="en"?"":":"+L),title:FT[L].lg(l),self:fUrl(L,slugs[k]),es})}}
+  return {files,slugs};
+}
+// رابط الفيد في <head> تاع الصفحة: العربية للعربية، الإنجليزية لباقي اللغات
+const feedHref=(L,slug)=>slug?fUrl(FEED_LANGS.includes(L)?L:"en",slug):null;
+
 export function build(rows,{out=OUT,now=Date.now(),tiers=null}={}){
   for(const L of LANGS){rmSync(join(out,L,"m"),{recursive:true,force:true});rmSync(join(out,L,"w"),{recursive:true,force:true})}
   const ms=rows.filter(m=>m&&m.e&&m.h&&m.a&&m.k).map(m=>{const three=!!THREE[m.s],sealed=!!m.p,p=sealed?m.p.map(x=>+x||0):prelim(m);return {...m,three,sealed,pp:p}})
     .filter(m=>m.pp); // ماكانش صفحة بلا رقم: ماشي محتوى فارغ
-  const cap=Math.floor((MAX_FILES-LANGS.length)/LANGS.length)-WEEK_MAX;
+  rmSync(join(out,"feeds"),{recursive:true,force:true});
+  const cap=Math.floor((MAX_FILES-LANGS.length-FEED_FILES)/LANGS.length)-WEEK_MAX;
   if(ms.length>cap){const big=BIG;
     const keep=new Set([...ms].sort((a,b)=>(big.has(b.sl)-big.has(a.sl))||(b.sealed-a.sealed)||b.k.localeCompare(a.k)).slice(0,cap));
     for(let i=ms.length-1;i>=0;i--)if(!keep.has(ms[i]))ms.splice(i,1)}
@@ -226,6 +284,7 @@ export function build(rows,{out=OUT,now=Date.now(),tiers=null}={}){
     x.lm=Math.min(now,fin.length?Math.max(...fin):seal.length?Math.max(...seal):now);
     }
   for(const m of ms){const I=isoWeek(m.d),x=wk[(m.sl||m.l)+"|"+I.y+"-"+I.w];if(x&&x.u)m.wu=x.u}
+  const FD=buildFeeds(ms,weeks,{now});
   let files=0;
   for(const m of ms){const alts=Object.fromEntries(LANGS.map(L=>[L,SITE+m.u[L]]));
     for(const L of LANGS){const t=T[L],i=am(m.pp,m.three),pk=i===1?t.draw:side(m,i,L),p=pc(m.pp[i]);
@@ -268,7 +327,7 @@ ${others.length?`<h2>${esc(t.more)} ${esc(m.l||"")}</h2><ul class="l">${others.m
         {"@context":"https://schema.org","@type":"FAQPage",mainEntity:[{"@type":"Question",name:t.faq1(m.h,m.a),acceptedAnswer:{"@type":"Answer",text:t.faq1a(pk,p,m.sealed)}},
           {"@type":"Question",name:t.faq2,acceptedAnswer:{"@type":"Answer",text:t.faq2a}}]}];
       const f=join(out,m.u[L].slice(1)+".html");mkdirSync(join(f,".."),{recursive:true});
-      writeFileSync(f,shell(L,{title:t.title(m.h,m.a,m.l||"",dl),desc:t.desc(m.h,m.a,m.l||"",dl,pk,p,m.sealed),canon:alts[L],alts,body,ld}));files++}
+      writeFileSync(f,shell(L,{title:t.title(m.h,m.a,m.l||"",dl),desc:t.desc(m.h,m.a,m.l||"",dl,pk,p,m.sealed),canon:alts[L],alts,body,ld,feed:feedHref(L,FD.slugs[m.sl||m.l])}));files++}
     // lastmod صادق: ماتش كمل = وقت النتيجة تقريبا (الانطلاق + 3 سوايع)، غير هكا = وقت هاد الـ build (الصفحة تبدلت)
     const done=m.st==="post"||(m.o&&m.sh!=null),ko=Date.parse(m.k);
     urls.push({u:m.u,k:m.k,lm:done&&Number.isFinite(ko)?Math.min(now,ko+3*3600e3):now})}
@@ -294,7 +353,7 @@ ${more.length?`<h2>${esc(w.recaps)}</h2><ul class="l">${more.map(y=>`<li><a href
         itemListElement:x.ms.map((m,j)=>({"@type":"ListItem",position:j+1,item:{"@type":"SportsEvent",name:`${m.h} vs ${m.a}`,startDate:m.k,sport:m.s,url:SITE+m.u[L],
           homeTeam:{"@type":"SportsTeam",name:m.h},awayTeam:{"@type":"SportsTeam",name:m.a},location:{"@type":"Place",name:m.l||m.s}}}))};
       const f=join(out,x.u[L].slice(1)+".html");mkdirSync(join(f,".."),{recursive:true});
-      writeFileSync(f,shell(L,{title:w.title(x.l,x.w,x.y),desc:w.desc(x.l,r,x.n,x.h,x.s),canon:alts[L],alts,body,ld,noVote:true}));files++}}
+      writeFileSync(f,shell(L,{title:w.title(x.l,x.w,x.y),desc:w.desc(x.l,r,x.n,x.h,x.s),canon:alts[L],alts,body,ld,noVote:true,feed:feedHref(L,FD.slugs[x.sl])}));files++}}
   // صفحة الفهرس لكل لغة: اليوم أولا، ثم الأيام الجاية، ثم اللي فاتو
   const today=dayDZ(new Date(now).toISOString());
   for(const L of LANGS){const t=T[L],days={};for(const m of ms)(days[m.d]??=[]).push(m);
@@ -303,14 +362,16 @@ ${more.length?`<h2>${esc(w.recaps)}</h2><ul class="l">${more.map(y=>`<li><a href
     const body=`<h1>${esc(t.idx)}</h1>`+(wl.length?`<h2>📅 ${esc(W[L].recaps)}</h2><ul class="l">${wl.map(y=>`<li><a href="${esc(y.u[L])}">${esc(y.l)} · ${esc(W[L].wk)} <bdi dir="ltr">${y.w}</bdi></a> <small>${y.s?`<bdi dir="ltr">${y.h}/${y.s}</bdi> ✓`:"⏳"}</small></li>`).join("")}</ul>`:"")+order.map(d=>`<h2><bdi dir="ltr">${esc(d)}</bdi></h2><ul class="l">${days[d].sort((a,b)=>a.k.localeCompare(b.k)).map(m=>{const i=am(m.pp,m.three);
       return `<li><a href="${esc(m.u[L])}">${esc(m.h)} – ${esc(m.a)}</a> <small>${esc(m.l||"")} · ${m.sealed?"🔒":"⏳"} ${esc(i===1?t.draw:side(m,i,L))} <bdi dir="ltr">${pc(m.pp[i])}%</bdi></small></li>`}).join("")}</ul>`).join("");
     const alts=Object.fromEntries(LANGS.map(x=>[x,`${SITE}/${x}/m/`]));
-    mkdirSync(join(out,L,"m"),{recursive:true});writeFileSync(join(out,L,"m","index.html"),shell(L,{title:t.idxT,desc:t.idxD,canon:alts[L],alts,body}));files++}
+    mkdirSync(join(out,L,"m"),{recursive:true});writeFileSync(join(out,L,"m","index.html"),shell(L,{title:t.idxT,desc:t.idxD,canon:alts[L],alts,body,feed:feedHref(L,"all")}));files++}
+  // فيدات Atom: ملفات ثابتة تحت public/feeds/ (ما تدخلش لـ git)
+  for(const [f,xml] of Object.entries(FD.files)){const p=join(out,f);mkdirSync(join(p,".."),{recursive:true});writeFileSync(p,xml)}
   // sitemap خاصة بالصفحات (مع hreflang)
   // الأجدد أولا: أي قارئ يحبس عند حد (IndexNow 10,000) ياخذ اللي تبدل قبل
   const x=[...LANGS.map(L=>({loc:`${SITE}/${L}/m/`,alts:Object.fromEntries(LANGS.map(y=>[y,`${SITE}/${y}/m/`])),lm:now})),
     ...[...urls,...weeks].sort((a,b)=>b.lm-a.lm).flatMap(r=>LANGS.map(L=>({loc:SITE+r.u[L],alts:Object.fromEntries(LANGS.map(y=>[y,SITE+r.u[y]])),lm:r.lm})))];
   writeFileSync(join(out,"sitemap-m.xml"),`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n`+
     x.map(e=>`<url><loc>${esc(e.loc)}</loc><lastmod>${new Date(e.lm).toISOString()}</lastmod>${LANGS.map(y=>`<xhtml:link rel="alternate" hreflang="${y}" href="${esc(e.alts[y])}"/>`).join("")}</url>`).join("\n")+`\n</urlset>\n`);
-  return {matches:ms.length,files,weeks:weeks.length};
+  return {matches:ms.length,files,weeks:weeks.length,feeds:Object.keys(FD.files).length};
 }
 
 async function main(){
@@ -323,6 +384,6 @@ async function main(){
   if(!Array.isArray(rows)){console.warn("[seo] unexpected payload, skipping");return}
   // السجل الحقيقي حسب نوع الحكم (sql/046). إذا ما جاش، الصفحات تخرج بلا سطر السجل
   let tiers=null;try{const t=await fetch(SUPA+"/rest/v1/rpc/hadaf_tiers",{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:"{}",signal:AbortSignal.timeout(20000)});if(t.ok)tiers=await t.json()}catch(e){}
-  const r=build(rows,{tiers});console.log(`[seo] ${r.matches} matches + ${r.weeks} week recaps → ${r.files} pages${tiers?" (with tier records)":""}`);
+  const r=build(rows,{tiers});console.log(`[seo] ${r.matches} matches + ${r.weeks} week recaps + ${r.feeds} feeds → ${r.files} files${tiers?" (with tier records)":""}`);
 }
 if(import.meta.url===`file://${process.argv[1]}`)main().catch(e=>{console.warn("[seo] failed:",e.message)});
