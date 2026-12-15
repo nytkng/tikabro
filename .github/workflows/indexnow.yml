@@ -16,8 +16,8 @@ jobs:
         env: {KEY: "5a8439f4f91c78e8e5c6235bbb637171", HOST: "tikabro.thenytkng.workers.dev"}
         run: |
           set -euo pipefail
-          curl -sf --max-time 60 "https://$HOST/sitemap.xml" -o s.xml
-          curl -sf --max-time 60 "https://$HOST/sitemap-m.xml" -o m.xml || : > m.xml
+          curl -sf --retry 3 --retry-delay 20 --retry-all-errors --max-time 60 "https://$HOST/sitemap.xml" -o s.xml
+          curl -sf --retry 3 --retry-delay 20 --retry-all-errors --max-time 60 "https://$HOST/sitemap-m.xml" -o m.xml || : > m.xml
           # غير اللي تبدل في آخر 24 ساعة (lastmod)، الأجدد أولا، ≤ 10,000. بلا head|pipefail (SIGPIPE طيّحها 2026-12-10)
           node scripts/indexnow_pick.mjs m.xml s.xml "$HOST" > urls.txt
           echo "urls: $(wc -l < urls.txt)"
