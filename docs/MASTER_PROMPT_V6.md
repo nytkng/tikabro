@@ -112,6 +112,7 @@ Ranked by fit with his audience: about 800k TikTok followers, and daily lives wi
 8. **Chargily Pro (test mode first).**
    - Webhook at `/api/pay/chargily`, signature verified.
    - Table `subscriptions`. A feature flag decides what Pro unlocks. **Done in PR "plans backbone":** `lib/plans.ts` (`can`, `planOf`, `PAYMENTS_LIVE=false`), `sql/037_subscriptions.sql` (owner runs), /pricing built from it.
+   - **Done 2026-12-15 (money step 2):** `lib/chargily.ts` (HMAC-SHA256 hex of the raw body with the secret key, constant-time compare; event parsing; decision) + `app/api/pay/chargily` (503 without `CHARGILY_SECRET_KEY`, 403 on a bad signature before any DB call, once per event id and per checkout, 30-day period that extends an early renewal, live events logged and ignored while `PAYMENTS_LIVE=false`); 13 tests with a fake PostgREST. Checkout creation (the buy button) is the next step and stays behind `PAYMENTS_LIVE`.
    - Owner step: create a Chargily account and add the test keys as secrets.
 9. **Storage scout, phase 2:**
    - Rows older than 90 days → parquet → Hugging Face dataset + GitHub Release.
