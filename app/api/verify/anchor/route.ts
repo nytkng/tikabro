@@ -2,22 +2,15 @@
 export const dynamic="force-dynamic";
 import {NextResponse} from "next/server";
 import {db,dbRaw} from "@/lib/db";
+import {cronGuard} from "@/lib/cronAuth";
 
-function same(a:string,b:string){
-  if(a.length!==b.length)return false;
-  let d=0;for(let i=0;i<a.length;i++)d|=a.charCodeAt(i)^b.charCodeAt(i);
-  return d===0;
-}
 const CALS=["https://a.pool.opentimestamps.org","https://b.pool.opentimestamps.org"];
 // نختمو sha256 للنص "root_hash" (ملف نصي root.txt) باش أي واحد يقدر يرفع الملف + .ots في opentimestamps.org
 const MAGIC=[0x00,0x4f,0x70,0x65,0x6e,0x54,0x69,0x6d,0x65,0x73,0x74,0x61,0x6d,0x70,0x73,0x00,0x00,0x50,0x72,0x6f,0x6f,0x66,0x00,0xbf,0x89,0xe2,0xe8,0x84,0xe8,0x92,0x94,0x01,0x08];
 const b64=(u:Uint8Array)=>{let s="";for(const c of u)s+=String.fromCharCode(c);return btoa(s)};
 
 export async function GET(req:Request){
-  const secret=process.env.CRON_SECRET?.trim();
-  if(!secret)return NextResponse.json({error:"CRON_SECRET not set"},{status:503});
-  const got=(req.headers.get("authorization")||"").replace(/^Bearer\s+/i,"").trim();
-  if(!same(got,secret))return NextResponse.json({error:"unauthorized"},{status:401});
+  const denied=cronGuard(req);if(denied)return denied;
 
   // نحسب جذر البارح إذا ما تحسبش (الدالة idempotent)
   await dbRaw("rpc/hadaf_ledger_root",{method:"POST",body:"{}"});

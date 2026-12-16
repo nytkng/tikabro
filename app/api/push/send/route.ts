@@ -1,12 +1,10 @@
 // كل دقيقة (pg_cron): نبعثو دقة لكل هاتف عندو رسائل جديدة. محمي بـ CRON_SECRET.
 import {NextResponse} from "next/server";
 import {db,dbRaw} from "@/lib/db";
+import {cronGuard} from "@/lib/cronAuth";
 import {ping} from "@/lib/push";
-const same=(a:string,b:string)=>{if(a.length!==b.length)return false;let r=0;for(let i=0;i<a.length;i++)r|=a.charCodeAt(i)^b.charCodeAt(i);return r===0};
 export async function GET(req:Request){
-  const secret=process.env.CRON_SECRET?.trim();if(!secret)return NextResponse.json({error:"CRON_SECRET not set"},{status:503});
-  const got=(req.headers.get("authorization")||"").replace(/^Bearer\s+/i,"").trim();
-  if(!same(got,secret))return NextResponse.json({error:"unauthorized"},{status:401});
+  const denied=cronGuard(req);if(denied)return denied;
   if(!process.env.VAPID_PRIVATE)return NextResponse.json({error:"VAPID_PRIVATE not set"},{status:503});
   const rows=(await db<{id:number;endpoint:string}[]>("push_queue?sent_at=is.null&delivered_at=is.null&select=id,endpoint&order=id.asc&limit=300"))||[];
   const eps=[...new Set(rows.map(r=>r.endpoint))].slice(0,40);let ok=0,gone=0;
