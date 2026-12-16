@@ -4,7 +4,7 @@
 "use strict";
 var SUPA="https://tyhlxkcyyysyabkyyxtb.supabase.co",KEY="sb_publishable_Xw5FDIZ_M4iWlNu6yYbW4w_BNq_zD_0";
 var TX={
- ar:{days:["البارح","اليوم","غدوة","بعد غدوة"],allLg:"كل الدوريات",receipt:"إيصال الختم: تحقّق بنفسك",dis:"ضد الجمهور",disChip:"الـ AI ضد الجمهور",crowd:"الجمهور",votes:"صوت",crowdPick:"الجمهور اختار",aiPick:"الـ AI اختار",whoWins:"شكون يصيب أكثر كي يختلفو؟",peekFull:"الصفحة الكاملة: التحليل، الأسواق، توقعك ←",close:"سكّر",model:"النموذج",sealedAt:"مختوم قبل البداية وما يتبدلش",notSealed:"مازال ما تختمش: يتختم قبل البداية بـ 2 حتى 45 دقيقة",hit:"صاب ✓",miss:"غلط ✗",home:"فوز",away:"فوز",brand:"هدف",h1:"ماتشات اليوم والتوقعات المختومة",sub:"توقعات الـ AI تتختم قبل البداية وما تتبدلش. النتائج تتجدد وحدها.",
+ ar:{withS:"مع الـ AI",vsS:"ضد الـ AI",liveNow:"مباشر دركا",motd:"⭐ ماتش النهار",withAI:"مع الـ AI دركا",vsAI:"ضد الـ AI دركا",tabs:["اليوم","مباشر","سجل الـ AI","الترتيب","حسابي"],tLogin:"دخول",ft:"نهاية",hitS:"✓ صاب",missS:"✗ غلط",sealedS:"🔒 مختوم",days:["البارح","اليوم","غدوة","بعد غدوة"],allLg:"كل الدوريات",receipt:"إيصال الختم: تحقّق بنفسك",dis:"ضد الجمهور",disChip:"الـ AI ضد الجمهور",crowd:"الجمهور",votes:"صوت",crowdPick:"الجمهور اختار",aiPick:"الـ AI اختار",whoWins:"شكون يصيب أكثر كي يختلفو؟",peekFull:"الصفحة الكاملة: التحليل، الأسواق، توقعك ←",close:"سكّر",model:"النموذج",sealedAt:"مختوم قبل البداية وما يتبدلش",notSealed:"مازال ما تختمش: يتختم قبل البداية بـ 2 حتى 45 دقيقة",hit:"صاب ✓",miss:"غلط ✗",home:"فوز",away:"فوز",brand:"هدف",h1:"ماتشات اليوم والتوقعات المختومة",sub:"توقعات الـ AI تتختم قبل البداية وما تتبدلش. النتائج تتجدد وحدها.",
   trust:"كل توقع مختوم ومسجّل في سلسلة مشفّرة.",verify:"تحقّق بنفسك",login:"دخول",me:"حسابي",hi:"✅ راك داخل بحسابك. التوقعات اللي تختمها تتسجل باسمك.",ctaIn:"ختار ماتش وختم توقعك ↓",more:"كل الماتشات والأيام الأخرى ←",cta:"ختم توقعك وتحدّى الـ AI ←",
   legal:"للتوقع فقط، بلا مراهنة. ماشي نصيحة مالية.",fl:"الشروط",fd:"البيانات المفتوحة",fv:"التحقق",upd:"آخر تحديث",off:"📴 بلا انترنت: آخر نسخة مختومة على ",offNote:"التوقعات المختومة ما تتبدلش، كي ترجع الشبكة تتجدد وحدها.",offLive:"السكور كي ترجع الشبكة",
   nav:[["سجل الـ AI","/ai"],["قيم اليوم","/value"],["الترتيب","/leaders"],["القسيمة الذكية","/slip"],["للبث","/creator"]],
@@ -13,7 +13,7 @@ var TX={
   in:function(h,m){return h?"بعد "+h+"س "+m+"د":"بعد "+m+" دقيقة"},
   empty:"ماكانش ماتشات هنا دركا. جرّب رياضة أخرى ولا شوف",emptyA:"كل الماتشات",err:"ما قدرناش نجيبو الماتشات دركا.",errA:"دخل للنسخة الكاملة",
   sp:{soccer:"⚽ كرة القدم",basketball:"🏀 السلة",hockey:"🏒 الهوكي",football:"🏈 الأمريكية",baseball:"⚾ البيسبول",handball:"🤾 اليد",volleyball:"🏐 الطائرة",rugby:"🏉 الرغبي",lacrosse:"🥍 اللاكروس"}},
- fr:{days:["Hier","Aujourd'hui","Demain","Après-demain"],allLg:"Toutes les ligues",receipt:"Reçu du scellé : vérifie toi-même",dis:"contre la foule",disChip:"L'IA contre la foule",crowd:"La foule",votes:"votes",crowdPick:"La foule a choisi",aiPick:"L'IA a choisi",whoWins:"Qui a raison le plus souvent quand ils divergent ?",peekFull:"Page complète : analyse, marchés, ton prono →",close:"Fermer",model:"Modèle",sealedAt:"Scellé avant le coup d'envoi, ne change plus",notSealed:"Pas encore scellé : il le sera 2 à 45 min avant le match",hit:"Juste ✓",miss:"Raté ✗",home:"Victoire",away:"Victoire",brand:"HADAF",h1:"Matchs du jour et pronos scellés",sub:"Les pronos de l'IA sont scellés avant le coup d'envoi et ne changent plus. Les scores se mettent à jour seuls.",
+ fr:{withS:"avec l'IA",vsS:"contre l'IA",liveNow:"En direct maintenant",motd:"⭐ Match du jour",withAI:"Avec l'IA pour l'instant",vsAI:"Contre l'IA pour l'instant",tabs:["Aujourd'hui","Direct","Bilan IA","Classement","Compte"],tLogin:"Connexion",ft:"Fin",hitS:"✓ Juste",missS:"✗ Raté",sealedS:"🔒 Scellé",days:["Hier","Aujourd'hui","Demain","Après-demain"],allLg:"Toutes les ligues",receipt:"Reçu du scellé : vérifie toi-même",dis:"contre la foule",disChip:"L'IA contre la foule",crowd:"La foule",votes:"votes",crowdPick:"La foule a choisi",aiPick:"L'IA a choisi",whoWins:"Qui a raison le plus souvent quand ils divergent ?",peekFull:"Page complète : analyse, marchés, ton prono →",close:"Fermer",model:"Modèle",sealedAt:"Scellé avant le coup d'envoi, ne change plus",notSealed:"Pas encore scellé : il le sera 2 à 45 min avant le match",hit:"Juste ✓",miss:"Raté ✗",home:"Victoire",away:"Victoire",brand:"HADAF",h1:"Matchs du jour et pronos scellés",sub:"Les pronos de l'IA sont scellés avant le coup d'envoi et ne changent plus. Les scores se mettent à jour seuls.",
   trust:"Chaque prono est scellé et inscrit dans une chaîne chiffrée.",verify:"Vérifie toi-même",login:"Connexion",me:"Mon compte",hi:"✅ Tu es connecté. Tes pronos scellés sont enregistrés à ton nom.",ctaIn:"Choisis un match et scelle ton prono ↓",more:"Tous les matchs et les autres jours →",cta:"Scelle ton prono et défie l'IA →",
   legal:"Pronostics uniquement, sans paris. Pas un conseil financier.",fl:"Conditions",fd:"Données ouvertes",fv:"Vérification",upd:"Mis à jour",off:"📴 Hors ligne : dernière copie scellée à ",offNote:"Les pronos scellés ne changent pas ; tout se met à jour au retour du réseau.",offLive:"score au retour du réseau",
   nav:[["Bilan de l'IA","/ai"],["Values","/value"],["Classement","/leaders"],["Ticket intelligent","/slip"],["Streamers","/creator"]],
@@ -22,7 +22,7 @@ var TX={
   in:function(h,m){return h?"dans "+h+" h "+m+" min":"dans "+m+" min"},
   empty:"Aucun match ici pour l'instant. Essaie un autre sport ou vois",emptyA:"tous les matchs",err:"Impossible de charger les matchs pour l'instant.",errA:"Ouvrir la version complète",
   sp:{soccer:"⚽ Football",basketball:"🏀 Basket",hockey:"🏒 Hockey",football:"🏈 Foot US",baseball:"⚾ Baseball",handball:"🤾 Handball",volleyball:"🏐 Volley",rugby:"🏉 Rugby",lacrosse:"🥍 Lacrosse"}},
- en:{days:["Yesterday","Today","Tomorrow","In 2 days"],allLg:"All leagues",receipt:"Seal receipt: verify it yourself",dis:"vs the crowd",disChip:"AI vs the crowd",crowd:"The crowd",votes:"votes",crowdPick:"The crowd picked",aiPick:"The AI picked",whoWins:"Who is right more often when they disagree?",peekFull:"Full page: analysis, markets, your pick →",close:"Close",model:"Model",sealedAt:"Sealed before kick-off, never changes",notSealed:"Not sealed yet: sealed 2 to 45 min before kick-off",hit:"Right ✓",miss:"Wrong ✗",home:"Win",away:"Win",brand:"HADAF",h1:"Today's matches and sealed forecasts",sub:"AI forecasts are sealed before kick-off and never change. Scores update by themselves.",
+ en:{withS:"with AI",vsS:"vs AI",liveNow:"Live now",motd:"⭐ Match of the day",withAI:"With the AI right now",vsAI:"Against the AI right now",tabs:["Today","Live","AI record","Leaders","Me"],tLogin:"Sign in",ft:"FT",hitS:"✓ Right",missS:"✗ Wrong",sealedS:"🔒 Sealed",days:["Yesterday","Today","Tomorrow","In 2 days"],allLg:"All leagues",receipt:"Seal receipt: verify it yourself",dis:"vs the crowd",disChip:"AI vs the crowd",crowd:"The crowd",votes:"votes",crowdPick:"The crowd picked",aiPick:"The AI picked",whoWins:"Who is right more often when they disagree?",peekFull:"Full page: analysis, markets, your pick →",close:"Close",model:"Model",sealedAt:"Sealed before kick-off, never changes",notSealed:"Not sealed yet: sealed 2 to 45 min before kick-off",hit:"Right ✓",miss:"Wrong ✗",home:"Win",away:"Win",brand:"HADAF",h1:"Today's matches and sealed forecasts",sub:"AI forecasts are sealed before kick-off and never change. Scores update by themselves.",
   trust:"Every forecast is sealed and written to a hash chain.",verify:"Verify it yourself",login:"Sign in",me:"My account",hi:"✅ You're signed in. The picks you seal are saved to your name.",ctaIn:"Pick a match and seal your forecast ↓",more:"All matches and other days →",cta:"Seal your pick and take on the AI →",
   legal:"Forecasts only, no betting. Not financial advice.",fl:"Terms",fd:"Open data",fv:"Verify",upd:"Updated",off:"📴 Offline: last sealed copy at ",offNote:"Sealed forecasts never change; everything refreshes when the network is back.",offLive:"score when back online",
   nav:[["AI track record","/ai"],["Value","/value"],["Leaderboard","/leaders"],["Smart slip","/slip"],["Streamers","/creator"]],
@@ -82,17 +82,48 @@ function card(m,i){
  var live=m.st==="in",post=m.st==="post",sealed=!!m.p,p=sealed?m.p.map(function(x){return x==null?0:+x}):est(m);
  var three=!!THREE[m.s],href="/match/"+encodeURIComponent(m.s+"-"+(m.sl||"all")+":"+m.e);
  var badge=live?'<span class="badge b-live"><span class="dot"></span>'+T.live+'</span>':sealed?'<span class="badge b-seal">🔒 '+T.sealed+'</span>':post?'<span class="badge b-pre">'+T.post+'</span>':'<span class="badge b-pre">'+T.soon+'</span>';
- var mid=live&&off?'<b>–</b><small>'+T.offLive+'</small>':live||post?'<b dir="ltr">'+(L==="ar"?esc(m.sa==null?"–":m.sa)+" : "+esc(m.sh==null?"–":m.sh):esc(m.sh==null?"–":m.sh)+" : "+esc(m.sa==null?"–":m.sa))+'</b><small>'+(live?esc(m.c||""):T.end)+'</small>':'<b>'+tm(m.k)+'</b><small>'+left(m.k)+'</small>';
+ var mid=live&&off?'<b>–</b><small>'+T.offLive+'</small>':live||post?'<b dir="ltr">'+(L==="ar"?esc(m.sa==null?"–":m.sa)+" : "+esc(m.sh==null?"–":m.sh):esc(m.sh==null?"–":m.sh)+" : "+esc(m.sa==null?"–":m.sa))+'</b><small>'+(live?'<bdi dir="ltr">'+esc(m.c||"")+'</bdi>':T.end)+'</small>':'<b>'+tm(m.k)+'</b><small>'+left(m.k)+'</small>';
  var pr="";if(p){var h=pc(p[0]),d=pc(p[1]),a=pc(p[2]),k=h>=a&&h>=d?m.h:a>=d?m.a:T.draw,o=L==="ar"?"right":"left";
-  pr='<div class="bar" aria-hidden="true"><i class="ph" style="width:'+h+'%;transform-origin:'+o+'"></i>'+(three&&d?'<i class="pd" style="width:'+d+'%"></i>':"")+'<i class="pa" style="width:'+a+'%"></i></div>'+
+  var F=favOf(p,three);pr='<div class="bar" aria-hidden="true"><i class="ph'+(F===0?" f":"")+'" style="width:'+h+'%;transform-origin:'+o+'"></i>'+(three&&d?'<i class="pd'+(F===1?" f":"")+'" style="width:'+d+'%"></i>':"")+'<i class="pa'+(F===2?" f":"")+'" style="width:'+a+'%"></i></div>'+
   '<div class="lab"><span><bdi dir="ltr">'+h+'%</bdi></span>'+(three&&d?'<span>'+T.draw+' <bdi dir="ltr">'+d+'%</bdi></span>':"")+'<span><bdi dir="ltr">'+a+'%</bdi></span></div>'+
   (function(){var V=vd(p,three,m);return '<div class="pick vd-'+V.t+'"><b>'+esc(V.head)+'</b>'+(sealed?"":' <span class="note">⏳ '+T.changes+'</span>')+'<div class="note">'+esc(V.sub)+'</div></div>'})()}
  else if(!live&&!post)pr='<div class="bar wait" aria-hidden="true"><i></i></div><div class="pick"><span class="note">⏳ '+T.wait+'</span></div>'
  var key=m.s+":"+m.e;byE[key]=m;return '<a class="card" data-e="'+esc(key)+'" href="'+href+'" style="animation-delay:'+Math.min(i,8)*40+'ms"><div class="top">'+img(m.ll)+'<span class="lg">'+esc(m.l||"")+'</span>'+(dis(m)?'<span class="badge b-dis">⚡ '+T.dis+'</span>':"")+badge+'</div>'+
  '<div class="row"><div class="tm">'+img(m.hl)+'<span>'+esc(m.h)+'</span></div><div class="mid">'+mid+'</div><div class="tm">'+img(m.al)+'<span>'+esc(m.a)+'</span></div></div>'+pr+'</a>'}
+
+// ───── V13 «حي وبريميوم»: صف مضغوط (كيما SofaScore/FotMob)، شريط المباشر، ماتش النهار، وتجميع بالدوري ─────
+function favOf(p,three){var v=[+p[0]||0,three?+p[1]||0:-1,+p[2]||0];return v[0]>=v[2]&&v[0]>=v[1]?0:v[2]>=v[1]?2:1}
+// مع/ضد الـ AI «دركا» (V11): مؤقت، غير كي السكور ماشي متعادل، وما يتحسبش
+function nowMark(m,short){if(m.st!=="in"||!m.p||m.sh==null||m.sa==null||+m.sh===+m.sa)return "";var f=favOf(m.p,!!THREE[m.s]);if(f===1)return "";var lead=+m.sh>+m.sa?0:2;
+ return '<span class="now '+(lead===f?"ok":"no")+'">'+(short?(lead===f?T.withS:T.vsS):(lead===f?T.withAI:T.vsAI))+'</span>'}
+function mrow(m){var live=m.st==="in",post=m.st==="post",sealed=!!m.p,p=sealed?m.p.map(function(x){return x==null?0:+x}):est(m),three=!!THREE[m.s];
+ var href="/match/"+encodeURIComponent(m.s+"-"+(m.sl||"all")+":"+m.e),key=m.s+":"+m.e;byE[key]=m;
+ var f=p?favOf(p,three):-1,V=p?vd(p,three,m):null;
+ var st=live?'<b class="lvm"><span class="dot"></span><bdi dir="ltr">'+esc(off?"–":(m.c||T.live))+'</bdi></b>'+nowMark(m,1):post?'<b>'+T.ft+'</b>':'<b dir="ltr">'+tm(m.k)+'</b>'+(left(m.k)&&Date.parse(m.k)-Date.now()<3*3600e3?'<small>'+left(m.k)+'</small>':"");
+ var sc=function(v){return live||post?'<span class="ms">'+(live&&off?"–":esc(v==null?"–":v))+'</span>':""};
+ var tl=function(i,nm,lg,v){return '<div class="tl'+(f===i?" fav":"")+'">'+(img(lg)||'<span class="nl"></span>')+'<span class="tn">'+esc(nm)+'</span>'+sc(v)+'</div>'};
+ var right="";
+ if(post&&sealed&&m.o){var pk=f===0?"home":f===2?"away":"draw";right='<span class="stamp '+(m.o===pk?"ok":"no")+'">'+(m.o===pk?T.hitS:T.missS)+'</span>'}
+ else if(p&&f!==1)right='<span class="pp vd-'+V.t+'"><b><bdi dir="ltr">'+pc(p[f])+'%</bdi></b><small>'+(sealed?"🔒 AI":"⏳")+'</small></span>';
+ else if(p)right='<span class="pp vd-tossup"><b>⚖️</b><small>'+T.draw+' <bdi dir="ltr">'+pc(p[1])+'%</bdi></small></span>';
+ var bar=p?'<i class="mb" aria-hidden="true"><i'+(f===0?' class="f"':"")+' style="width:'+pc(p[0])+'%"></i>'+(three&&p[1]?'<i'+(f===1?' class="f"':"")+' style="width:'+pc(p[1])+'%"></i>':"")+'<i'+(f===2?' class="f"':"")+' style="width:'+pc(p[2])+'%"></i></i>':"";
+ return '<a class="mr'+(live?" in":post?" post":"")+'" data-e="'+esc(key)+'" href="'+href+'"><div class="mt">'+st+'</div><div class="mtm">'+tl(0,m.h,m.hl,m.sh)+tl(2,m.a,m.al,m.sa)+nowMark(m)+'</div><div class="mpr">'+(dis(m)?'<span class="badge b-dis">⚡</span>':"")+right+'</div>'+bar+'</a>'}
+function rail(lv){return '<section class="rail" aria-label="'+esc(T.liveNow)+'"><h2 class="rh"><span class="dot"></span>'+esc(T.liveNow)+' <span class="n">'+lv.length+'</span></h2><div class="rs">'+lv.slice(0,12).map(function(m){var key=m.s+":"+m.e;byE[key]=m;
+ var href="/match/"+encodeURIComponent(m.s+"-"+(m.sl||"all")+":"+m.e);
+ return '<a class="rt" data-e="'+esc(key)+'" href="'+href+'"><div class="rl">'+esc(m.l||"")+'</div><div class="rr">'+(img(m.hl)||'<span class="nl"></span>')+'<span class="tn">'+esc(m.h)+'</span><b class="ms">'+(off?"–":esc(m.sh==null?"–":m.sh))+'</b></div><div class="rr">'+(img(m.al)||'<span class="nl"></span>')+'<span class="tn">'+esc(m.a)+'</span><b class="ms">'+(off?"–":esc(m.sa==null?"–":m.sa))+'</b></div><div class="rm"><span class="lvm"><span class="dot"></span><bdi dir="ltr">'+esc(m.c||T.live)+'</bdi></span>'+nowMark(m)+'</div></a>'}).join("")+'</div></section>'}
+function rank(k){var i=BIGL.indexOf(k);return i<0?99:i}
+function heroOf(l){var c=l.filter(function(m){return m.p&&m.st!=="post"&&rank(m.sl)<99});if(!c.length)return null;
+ c.sort(function(a,b){return rank(a.sl)-rank(b.sl)||(a.st==="in"?-1:0)-(b.st==="in"?-1:0)||Date.parse(a.k)-Date.parse(b.k)});return c[0]}
+var CLS="hadaf_closed_v1",closed={};try{closed=JSON.parse(localStorage.getItem(CLS)||"{}")||{}}catch(e){closed={}}
+function saveClosed(){try{localStorage.setItem(CLS,JSON.stringify(closed))}catch(e){}}
+function groups(l){var g={},order=[];l.forEach(function(m){var k=m.sl||m.l||"?";if(!g[k]){g[k]={k:k,n:m.l||k,lg:m.ll,ms:[],live:0};order.push(k)}g[k].ms.push(m);if(m.st==="in")g[k].live++});
+ var gs=order.map(function(k){return g[k]});
+ gs.sort(function(a,b){return rank(a.k)-rank(b.k)||(b.live>0)-(a.live>0)||b.ms.length-a.ms.length});
+ return gs.map(function(x,i){var open=league?true:closed[x.k]!=null?!closed[x.k]:(i<5||rank(x.k)<99||x.live>0);
+  return '<details class="lgg"'+(open?" open":"")+' data-k="'+esc(x.k)+'"><summary>'+(img(x.lg)||'<span class="nl"></span>')+'<span class="gn">'+esc(x.n)+'</span>'+(x.live?'<span class="gl"><span class="dot"></span>'+x.live+'</span>':"")+'<span class="n">'+x.ms.length+'</span><span class="chev" aria-hidden="true"></span></summary><div class="gm">'+x.ms.map(mrow).join("")+'</div></details>'}).join("")}
 var BIGL=["uefa.champions","eng.1","esp.1","alg.1","ita.1","ger.1","fra.1","caf.champions","uefa.europa","ksa.1","nba"];
 function daysNav(){var el=$("#days");if(!el)return;el.innerHTML=DOFF.map(function(o,i){return '<button class="chip'+(o===doff?" on":"")+'" data-d="'+o+'">'+esc(T.days[i])+'</button>'}).join("")}
-function lgNav(){var el=$("#lgs");if(!el)return;var c={},nm={};data.forEach(function(m){if(sport&&m.s!==sport)return;var k=m.sl||m.l;c[k]=(c[k]||0)+1;nm[k]=m.l});
+function lgNav(){var el=$("#lgs");if(!el)return;if(!league){el.innerHTML="";return}var c={},nm={};data.forEach(function(m){if(sport&&m.s!==sport)return;var k=m.sl||m.l;c[k]=(c[k]||0)+1;nm[k]=m.l});
  var ks=Object.keys(c).sort(function(a,b){var ia=BIGL.indexOf(a),ib=BIGL.indexOf(b);ia=ia<0?99:ia;ib=ib<0?99:ib;return ia-ib||c[b]-c[a]}).slice(0,14);
  if(league&&ks.indexOf(league)<0&&c[league])ks.unshift(league);
  el.innerHTML=ks.length>1?'<button class="chip'+(!league?" on":"")+'" data-lg="">'+esc(T.allLg)+'</button>'+ks.map(function(k){return '<button class="chip'+(k===league?" on":"")+'" data-lg="'+esc(k)+'">'+esc(nm[k]||k)+'<span class="n">'+c[k]+'</span></button>'}).join(""):""}
@@ -112,7 +143,16 @@ function render(){if(!loaded)return;chips();daysNav();lgNav();sync();
  var view=[sport,league,only,doff,L].join("|"),calm=view===lastView;lastView=view;$("#list").classList.toggle("calm",calm);
  var l=data.filter(function(m){return (!sport||m.s===sport)&&(!league||(m.sl||m.l)===league)});
  if(only==="live")l=l.filter(function(m){return m.st==="in"});if(only==="seal")l=l.filter(function(m){return m.p});if(only==="dis")l=l.filter(dis);
- $("#list").innerHTML=l.length?l.map(card).join(""):'<div class="empty">'+T.empty+' <a href="/?d='+dz(1)+'">'+T.emptyA+'</a>.</div>'}
+ tabs();if(!l.length){$("#list").innerHTML='<div class="empty">'+T.empty+' <a href="/?d='+dz(1)+'">'+T.emptyA+'</a>.</div>';return}
+ var lv=l.filter(function(m){return m.st==="in"}),h=(!league&&!only)?heroOf(l):null,out="";
+ if(lv.length>1&&only!=="live")out+=rail(lv);
+ if(h)out+='<div class="hero"><div class="hl">'+esc(T.motd)+'</div>'+card(h,0)+'</div>';
+ $("#list").innerHTML=out+groups(l)}
+// شريط التبويبات تحت (كيما التطبيقات): اليوم · مباشر · السجل · الترتيب · حسابي
+function tabs(){var el=$("#tabs");if(!el)return;var lv=data.filter(function(m){return m.st==="in"}).length,t=T.tabs;
+ var ic=['<path d="M4 6h16M4 12h16M4 18h10"/>','<circle cx="12" cy="12" r="3.2"/><path d="M5.6 5.6a9 9 0 0 0 0 12.8M18.4 5.6a9 9 0 0 1 0 12.8"/>','<path d="M5 19V11M12 19V5M19 19v-6"/>','<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/>','<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'];
+ var href=["/","/?live=1","/ai","/leaders",IN?"/me":"/login"],lab=[t[0],t[1],t[2],t[3],IN?t[4]:T.tLogin],on=only==="live"?1:0;
+ el.innerHTML=lab.map(function(x,i){return '<a href="'+href[i]+'" data-t="'+i+'"'+(i===on?' class="on" aria-current="page"':"")+'><svg viewBox="0 0 24 24" aria-hidden="true">'+ic[i]+'</svg><span>'+esc(x)+'</span>'+(i===1&&lv?'<em>'+lv+'</em>':"")+'</a>'}).join("")}
 // لوحة "صاب / غلط" (public/s/board.js) تتبع اللغة والنهار
 function ctx(){try{document.dispatchEvent(new CustomEvent("hadaf:ctx",{detail:{lang:L,doff:doff}}))}catch(e){}}
 function texts(){document.documentElement.lang=L;document.documentElement.dir=L==="ar"?"rtl":"ltr";ctx();
@@ -121,7 +161,7 @@ function texts(){document.documentElement.lang=L;document.documentElement.dir=L=
  if(IN){var lg=$("#login"),ct=$("#cta");if(lg){lg.textContent=T.me;lg.setAttribute("href","/me")}if(ct){ct.textContent=T.ctaIn;ct.setAttribute("href","#list")}}
  if(HI){var hb=$("#hib");if(!hb){hb=document.createElement("p");hb.id="hib";hb.className="hib";hb.setAttribute("role","status");var tr=document.querySelector(".trust");if(tr)tr.parentNode.insertBefore(hb,tr.nextSibling)}hb.textContent=T.hi}
  if(doff!==0&&$("#h1"))$("#h1").textContent=T.days[DOFF.indexOf(doff)]+" · "+new Date(dz(doff)+"T12:00:00Z").toLocaleDateString(LOC[L]||"en-GB",{day:"numeric",month:"long",timeZone:"UTC"});
- $("#nav").innerHTML=T.nav.map(function(x){return '<a href="'+x[1]+'">'+esc(x[0])+'</a>'}).join("");
+ if($("#nav"))$("#nav").innerHTML=T.nav.map(function(x){return '<a href="'+x[1]+'">'+esc(x[0])+'</a>'}).join("");
  Array.prototype.forEach.call(document.querySelectorAll("#langs button"),function(b){b.className=b.getAttribute("data-l")===L?"on":"";b.setAttribute("aria-pressed",b.getAttribute("data-l")===L?"true":"false")})}
 // نظرة سريعة: أول ضغطة على كرت تفتح ورقة من نفس البيانات (بلا طلب للـ Worker)، والزر يفتح الصفحة الكاملة.
 var byE={},opener=null,dlg=$("#peek");
@@ -146,7 +186,7 @@ function peek(m){var live=m.st==="in",post=m.st==="post",sealed=!!m.p,p=sealed?m
  $("#pk-x").addEventListener("click",function(){dlg.close()});
  try{dlg.showModal();history.pushState({peek:1},"")}catch(e){location.href=href}}
 if(dlg&&typeof dlg.showModal==="function"){
- $("#list").addEventListener("click",function(e){var a=e.target.closest("a.card");if(!a||e.ctrlKey||e.metaKey||e.shiftKey||e.button)return;var m=byE[a.getAttribute("data-e")];if(!m)return;e.preventDefault();opener=a;peek(m)});
+ $("#list").addEventListener("click",function(e){var a=e.target.closest("a.card,a.mr,a.rt");if(!a||e.ctrlKey||e.metaKey||e.shiftKey||e.button)return;var m=byE[a.getAttribute("data-e")];if(!m)return;e.preventDefault();opener=a;peek(m)});
  dlg.addEventListener("click",function(e){if(e.target===dlg)dlg.close()});
  // إذا الصفحة الثابتة مازال ما تبناتش (ماتش جديد)، نروحو للصفحة الكاملة
  dlg.addEventListener("click",function(e){var a=e.target.closest("a.go");if(!a||!a.getAttribute("data-alt")||a.getAttribute("href")===a.getAttribute("data-alt"))return;e.preventDefault();
@@ -154,6 +194,8 @@ if(dlg&&typeof dlg.showModal==="function"){
  dlg.addEventListener("close",function(){if(history.state&&history.state.peek)history.back();if(opener)opener.focus()});
  addEventListener("popstate",function(){if(dlg.open)dlg.close()});
 }
+$("#list").addEventListener("toggle",function(e){var d=e.target;if(!d||!d.matches||!d.matches("details.lgg"))return;closed[d.getAttribute("data-k")]=!d.open;saveClosed()},true);
+var tb=$("#tabs");if(tb)tb.addEventListener("click",function(e){var a=e.target.closest("a[data-t]");if(!a)return;var t=+a.getAttribute("data-t");if(t>1)return;e.preventDefault();only=t===1?"live":"";if(t===1){sport="";league=""}vt(render);window.scrollTo({top:0,behavior:"smooth"})});
 $("#chips").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;var s=b.getAttribute("data-s"),o=b.getAttribute("data-o");if(s!==null)sport=s;if(o)only=only===o?"":o;if(o==="live"&&only==="live"){sport="";league=""}vt(render)});
 var dn=$("#days");if(dn)dn.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;var o=+b.getAttribute("data-d");if(o===doff)return;doff=o;league="";loaded=false;
  $("#list").innerHTML='<div class="sk"></div><div class="sk"></div><div class="sk"></div>';daysNav();texts();load()});
