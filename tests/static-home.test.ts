@@ -128,3 +128,10 @@ test("static home V13: tab bar, grouped leagues, live rail, match of the day, no
   // the favourite is lime, the rest grey: away is no longer painted red ("red = live / wrong")
   assert.match(html,/\.ph,\.pd,\.pa\{background:#4A4D45\}/);
 });
+
+test("static home V13-2: the right/wrong board starts compact so matches show on the first screen", ()=>{
+  const board=readFileSync(new URL("../public/s/board.js",import.meta.url),"utf8");
+  assert.match(board,/var exp=false;/);
+  assert.match(board,/if\(!exp\)\{el\.innerHTML=head\+big\+bar\+line\+/);
+  assert.match(html,/\.sb\.mini\{/);
+});
