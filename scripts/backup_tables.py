@@ -38,9 +38,10 @@ def pack(raw, out, date):
             fh.write(gzip.compress(body, compresslevel=9, mtime=0))  # mtime=0: نفس البيانات = نفس الملف
         man["tables"].append({"table": t, "rows": len(rows), "path": path,
                               "sha256": hashlib.sha256(open(os.path.join(dst, path), "rb").read()).hexdigest()})
-    json.dump(man, open(os.path.join(dst, "manifest.json"), "w", encoding="utf-8"), indent=1)
+    man["skipped"] = sorted(f[:-5] for f in os.listdir(raw) if f.endswith(".skip"))
     total = sum(x["rows"] for x in man["tables"])
-    print(f"| tables | rows |\n|---:|---:|\n| {len(man['tables'])} | {total} |")
+    json.dump(man, open(os.path.join(dst, "manifest.json"), "w", encoding="utf-8"), indent=1)
+    print(f"| tables | rows | skipped (locked even for the service key) |\n|---:|---:|---|\n| {len(man['tables'])} | {total} | {', '.join(man['skipped']) or '-'} |")
 
 
 def verify(out, check, date):
