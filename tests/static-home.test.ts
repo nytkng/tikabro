@@ -142,3 +142,11 @@ test("static home blueprint: gold sealed box says count out of 10 and links to v
   const board=readFileSync(new URL("../public/s/board.js",import.meta.url),"utf8");
   assert.match(board,/var ring=function\(v\)/);
 });
+
+test("static home blueprint v2: arena banner and trust strip use today's real counts only", ()=>{
+  assert.match(html,/<section class="arena" id="arena">/);
+  assert.match(today,/function arena\(\)/);
+  assert.match(today,/sd=data\.filter\(function\(m\)\{return m\.p\}\)\.length/,"sealed count = rows with a sealed prediction");
+  const board=readFileSync(new URL("../public/s/board.js",import.meta.url),"utf8");
+  assert.match(board,/var spark=function\(\)/);assert.match(board,/m\.hit===true\|\|m\.hit===false/);
+});
