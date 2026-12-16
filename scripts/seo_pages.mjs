@@ -196,7 +196,7 @@ function shell(L,{title,desc,canon,alts,body,ld,noVote=false,feed=null}){const t
 <meta property="og:image" content="${SITE}/opengraph-image"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#0B0C09"><link rel="icon" href="/icons/icon-192.png">
 ${ld?`<script type="application/ld+json">${JSON.stringify(ld).replace(/</g,"\\u003c")}</script>`:""}<style>${CSS}</style>${ld&&!noVote?'<script src="/s/vote.js" defer></script>':""}</head><body><div class="w">
 <header class="top"><a class="b" href="/">هدف · HADAF</a><span class="sp"></span><nav>${LANGS.filter(x=>x!==L).map(x=>`<a href="${esc(alts?alts[x]:`/${x}/m/`)}" hreflang="${x}">${T[x].lang}</a>`).join("")}</nav></header>
-${body}<p class="note">📢 <a href="https://t.me/hadafbro">Telegram @hadafbro</a> · 🧩 <a href="/widget/">Widget</a></p><footer>${esc(t.legal)} · <a href="/verify">${esc(t.verify)}</a> · <a href="/data">Open data (CC BY 4.0)</a></footer></div></body></html>`}
+${body}<p class="note">📢 <a href="https://t.me/hadafbro">Telegram @hadafbro</a> · 🧩 <a href="/widget/">Widget</a></p><footer>${esc(t.legal)} · <a href="/verify">${esc(t.verify)}</a> · <a href="/data">Open data (CC BY 4.0)</a><br><span dir="ltr"><a href="https://www.thesportsdb.com" rel="noopener">Data: TheSportsDB.com</a> · <a href="https://www.espn.com" rel="noopener nofollow">ESPN</a></span></footer></div></body></html>`}
 
 const side=(m,i,L)=>i===0?m.h:i===2?m.a:T[L].draw;
 function fmt(iso,L,opt){return new Date(iso).toLocaleString(LOC[L],{timeZone:TZ,hourCycle:"h23",...opt})}

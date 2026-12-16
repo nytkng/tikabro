@@ -61,6 +61,7 @@ Put them in `.env.local` for development and in Cloudflare secrets (`npx wrangle
 > Note: the base tables `predictions`, `picks` and `players`, and RPCs such as `make_pick`, `settle_picks` and `leaderboard`, are not yet exported into `sql/`. A `000_base.sql` is planned. Until it lands, a fresh setup needs those objects created by hand.
 
 ## Data sources and attribution
+- Sports outside ESPN's coverage (handball, volleyball, more hockey, basketball and football leagues, Algerian Ligue 1 and 2) and their badges come from **[TheSportsDB.com](https://www.thesportsdb.com)**. Data: TheSportsDB.com, credited in the footer of every page.
 - Match data comes from **ESPN's public site API**. These endpoints are **unofficial and undocumented**. They can change or stop working without notice, and HADAF has no affiliation with ESPN.
 - Team, league and competition logos and names are **trademarks of their respective owners**, shown only to identify them.
 - HADAF does not show betting odds and does not link to bookmakers.
