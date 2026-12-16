@@ -33,15 +33,15 @@ if(!root.document||!root.document.getElementById)return;
 // ── الواجهة ─────────────────────────────────────────────────────────────────
 var D=root.document,SUPA="https://tyhlxkcyyysyabkyyxtb.supabase.co",KEY="sb_publishable_Xw5FDIZ_M4iWlNu6yYbW4w_BNq_zD_0";
 var TX={
- ar:{t:"🎯 الـ AI في آخر 24 ساعة: صاب ولا غلط؟",ty:"🎯 الـ AI البارح: صاب ولا غلط؟",hit:"صاب",miss:"غلط",pend:"مازال",live:"جاري",of:function(a,b){return a+" صحاح من "+b+" كملو"},
+ ar:{t:"نبض الـ AI · آخر 24 ساعة",ty:"نبض الـ AI · البارح",hit:"صاب",miss:"غلط",pend:"مازال",live:"جاري",of:function(a,b){return a+" صحاح من "+b+" كملو"},
   strong:function(a,b){return "المرشحين القويين: "+a+" من "+b},none:"مازال حتى ماتش ما كمل. النتائج تبان هنا وحدها كي تكمل.",all:"السجل الكامل ←",
   ai:"الـ AI قال",now:"حاليا",with:"مع الـ AI",against:"ضد الـ AI",more:"شوف الكل",det:"التفاصيل: شكون صاب وشكون غلط ↓",hide:"خبّي التفاصيل ↑",less:"قلّل",women:"👩 النسائي",allS:"الكل",
   tHit:"🎯 صاب!",tMiss:"✗ غلط",kick:"يبدا",fair:"كل التوقعات مختومة قبل البداية. نوريو اللي صاب واللي غلط بجوج."},
- fr:{t:"🎯 L'IA ces dernières 24 h : juste ou faux ?",ty:"🎯 L'IA hier : juste ou faux ?",hit:"Juste",miss:"Faux",pend:"En attente",live:"En cours",of:function(a,b){return a+" justes sur "+b+" terminés"},
+ fr:{t:"Pouls de l'IA · dernières 24 h",ty:"Pouls de l'IA · hier",hit:"Juste",miss:"Faux",pend:"En attente",live:"En cours",of:function(a,b){return a+" justes sur "+b+" terminés"},
   strong:function(a,b){return "Grands favoris : "+a+" sur "+b},none:"Aucun match terminé pour l'instant. Les résultats s'affichent ici tout seuls.",all:"Bilan complet →",
   ai:"L'IA a dit",now:"Pour l'instant",with:"avec l'IA",against:"contre l'IA",more:"Tout voir",det:"Détails : justes et ratés ↓",hide:"Masquer les détails ↑",less:"Réduire",women:"👩 Féminin",allS:"Tous",
   tHit:"🎯 Juste !",tMiss:"✗ Raté",kick:"Début",fair:"Tous les pronostics sont scellés avant le coup d'envoi. On montre les justes et les faux."},
- en:{t:"🎯 The AI, last 24 hours: right or wrong?",ty:"🎯 The AI yesterday: right or wrong?",hit:"Right",miss:"Wrong",pend:"Pending",live:"Live",of:function(a,b){return a+" right out of "+b+" finished"},
+ en:{t:"AI live pulse · last 24h",ty:"AI pulse · yesterday",hit:"Right",miss:"Wrong",pend:"Pending",live:"Live",of:function(a,b){return a+" right out of "+b+" finished"},
   strong:function(a,b){return "Strong favourites: "+a+" of "+b},none:"No match has finished yet. Results appear here on their own.",all:"Full record →",
   ai:"AI said",now:"Right now",with:"with the AI",against:"against the AI",more:"See all",det:"Details: right and wrong picks ↓",hide:"Hide details ↑",less:"Show less",women:"👩 Women",allS:"All",
   tHit:"🎯 Right!",tMiss:"✗ Wrong",kick:"Starts",fair:"Every prediction is sealed before kick-off. We show the right ones and the wrong ones."}};
@@ -79,7 +79,14 @@ function render(){var t=T();if(doff>0){el.hidden=true;return}el.hidden=false;
  var ring=function(v){var c=2*Math.PI*14,f=S.n?Math.max(0,Math.min(1,v/S.n)):0;return '<svg class="rg" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="14"/><circle class="fg" cx="18" cy="18" r="14" stroke-dasharray="'+(c*f).toFixed(1)+' '+c.toFixed(1)+'"/></svg>'};
  var big='<div class="sbn"><div class="k ok">'+ring(S.hit)+'<div><b dir="ltr">'+S.hit+'</b><span>✓ '+t.hit+'</span></div></div><div class="k no">'+ring(S.miss)+'<div><b dir="ltr">'+S.miss+'</b><span>✗ '+t.miss+'</span></div></div><div class="k wt">'+ring(S.live+S.wait)+'<div><b dir="ltr">'+(S.live+S.wait)+'</b><span>'+(S.live?'<span class="dot"></span>':"⏳ ")+t.pend+'</span></div></div></div>';
  var bar=S.n?'<div class="sbb" aria-hidden="true"><i class="ok" style="width:'+(S.hit*100/S.n)+'%"></i><i class="no" style="width:'+(S.miss*100/S.n)+'%"></i><i class="wt" style="width:'+((S.live+S.wait)*100/S.n)+'%"></i></div>':"";
- var line=S.done?'<p class="sbs">'+esc(t.of(S.hit,S.done))+' · <bdi dir="ltr">'+S.pct+'%</bdi>'+(S.strongN?' · '+esc(t.strong(S.strongHit,S.strongN)):"")+'</p>':'<p class="sbs">'+t.none+'</p>';
+ // صندوق النسبة + منحنى صغير (بلوبرنت): نسبة الصاب التراكمية حسب ترتيب النتائج (r = وقت الحسم). أرقام حقيقية برك.
+ var spark=function(){var d=rows.filter(function(m){return filt(m)&&(m.hit===true||m.hit===false)}).sort(function(a,b){return Date.parse(a.r||a.k)-Date.parse(b.r||b.k)});
+  if(d.length<6)return "";var h=0,pts=d.map(function(m,i){if(m.hit)h++;return h/(i+1)}),step=Math.max(1,Math.ceil(pts.length/40)),q=[];for(var i=0;i<pts.length;i+=step)q.push(pts[i]);q.push(pts[pts.length-1]);
+  var mn=Math.min.apply(null,q),mx=Math.max.apply(null,q),rg=Math.max(.25,mx-mn),W=120,H=40,xy=q.map(function(v,i){return [(i*W/(q.length-1)).toFixed(1),(H-4-(v-mn)/rg*(H-10)).toFixed(1)]});
+  var ln=xy.map(function(p){return p.join(",")}).join(" ");
+  return '<svg class="spk" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" aria-hidden="true"><polygon points="0,'+H+' '+ln+' '+W+','+H+'"/><polyline points="'+ln+'"/><circle cx="'+xy[xy.length-1][0]+'" cy="'+xy[xy.length-1][1]+'" r="3"/></svg>'};
+ var line=S.done?'<div class="sbk"><div class="sbk1"><p class="sbs"><b class="pct" dir="ltr">'+S.pct+'%</b> '+esc(t.of(S.hit,S.done))+(S.strongN?' · '+esc(t.strong(S.strongHit,S.strongN)):"")+'</p>'+
+  '<div class="sbk2" aria-hidden="true"><span><i style="width:'+S.pct+'%"></i></span>'+(S.strongN?'<span class="g"><i style="width:'+Math.round(S.strongHit*100/S.strongN)+'%"></i></span>':"")+'</div></div>'+spark()+'</div>':'<p class="sbs">'+t.none+'</p>';
  // نهار بلا حتى توقع مختوم مازال: سطر واحد برك، بلا خانات فارغة
  if(!all.n){el.innerHTML=head+'<p class="sbs">'+t.none+'</p>';return}
  var chips='<div class="sbf">'+chip("",t.allS,null)+sp.map(function(k){return chip(k,ICON[k]||"🏅",all.by[k])}).join("")+(all.women.n?chip("w",t.women,all.women):"")+'</div>';

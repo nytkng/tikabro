@@ -238,22 +238,44 @@ h1{font-size:21px}.sub{font-size:12.5px;margin-bottom:8px}
 .sbn1{font-size:12.5px;color:#E9D9B0}
 .sbv{display:inline-flex;align-items:center;min-height:40px;margin-top:8px;padding:0 14px;border-radius:12px;font-size:13px;font-weight:700;color:var(--bg);text-decoration:none;background:linear-gradient(180deg,#FFC94D,var(--gold));box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 10px 24px -12px rgba(255,176,32,.7)}
 .hero .card{border-radius:22px 22px 0 0}
+
+/* بلوبرنت المالك v2: لافتة الساحة الذهبية، شريط الثقة، صندوق النسبة بالمنحنى، شارة مباشر، وعناوين حمراء */
+.brand .ai{font:800 24px/1 "Cairo",sans-serif;color:var(--gold);text-shadow:0 0 18px rgba(255,176,32,.45)}
+.lvb{display:inline-flex;align-items:center;gap:2px;height:24px;padding:0 9px;border-radius:8px;font-size:11px;font-weight:800;color:#FF8A8A;border:1px solid rgba(255,77,77,.6);background:rgba(255,77,77,.1);box-shadow:0 0 14px -4px rgba(255,77,77,.6)}
+.arena{position:relative;overflow:hidden;text-align:center;border-radius:24px;padding:18px 14px 16px;margin:4px 0 12px;border:1.5px solid rgba(255,176,32,.75);
+ background:radial-gradient(1px 1px at 12% 30%,rgba(255,215,120,.9),transparent),radial-gradient(1px 1px at 82% 22%,rgba(255,215,120,.8),transparent),radial-gradient(1.5px 1.5px at 70% 80%,rgba(255,215,120,.7),transparent),radial-gradient(1px 1px at 30% 85%,rgba(255,215,120,.7),transparent),radial-gradient(120% 140% at 50% 0%,rgba(255,176,32,.22),transparent 60%),linear-gradient(180deg,#1E1A10,#12110C);
+ box-shadow:0 0 0 4px rgba(255,176,32,.06),0 0 40px -10px rgba(255,176,32,.55),inset 0 1px 0 rgba(255,255,255,.08)}
+.hin{gap:6px;padding-inline:12px}.in{padding:0 11px}.hin>*{flex-shrink:0}.brand{min-width:0}.langs button{min-width:30px}.brand .ai{font-size:20px}.brand b{font-size:21px}
+@media (max-width:440px){.lvb .t{display:none}.hin{position:relative}.lvb{position:absolute;top:4px;inset-inline-start:34px;height:18px;padding:0 5px;font-size:10px;border-radius:9px;z-index:1}}
+.arena h1{font:900 20px/1.3 "Cairo",sans-serif;margin:0 0 4px;letter-spacing:.2px}
+.arena p{color:#CFC6AE;font-size:12.5px;margin:0 0 12px}
+.acta{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:14px;font-weight:900;font-size:15px;color:#1A1405;text-decoration:none;
+ background:linear-gradient(180deg,#FFE39A,#F5B83A 55%,#D9981F);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 12px 28px -12px rgba(255,176,32,.9)}
+.trust{display:block;justify-content:center;text-align:center;flex-wrap:wrap;padding:10px 12px;border-radius:14px;border:1px solid rgba(255,176,32,.28);background:rgba(255,176,32,.04)}
+.sbh h2{font:800 13px/1.3 "Cairo",sans-serif;color:var(--mute);letter-spacing:.6px;text-transform:uppercase}
+.sbk{display:flex;align-items:center;gap:12px;margin:8px 0 6px;padding:10px 12px;border-radius:16px;background:rgba(255,255,255,.025);box-shadow:inset 0 0 0 1px var(--edge)}
+.sbk1{flex:1;min-width:0}.sbk .sbs{margin:0 0 8px}.sbk .pct{font:800 18px/1 "Barlow Condensed","Cairo",sans-serif;color:var(--gold)}
+.sbk2{display:flex;flex-direction:column;gap:4px}.sbk2 span{display:block;height:6px;border-radius:9px;background:rgba(255,255,255,.06);overflow:hidden}.sbk2 i{display:block;height:100%;border-radius:9px;background:var(--lime)}.sbk2 .g i{background:var(--gold)}
+.spk{width:110px;height:40px;flex-shrink:0;overflow:visible}.spk polyline{fill:none;stroke:var(--lime);stroke-width:2;stroke-linejoin:round;filter:drop-shadow(0 0 4px rgba(198,244,50,.6))}.spk polygon{fill:rgba(198,244,50,.12)}.spk circle{fill:var(--lime)}
+[dir=rtl] .spk{transform:scaleX(-1)}
+.rh{font-size:19px;color:var(--live);text-shadow:0 0 16px rgba(255,77,77,.35)}.rh .n{color:var(--live)}
+.chip .n{display:inline-grid;place-items:center;min-width:22px;height:20px;padding:0 6px;border-radius:999px;background:var(--live);color:#fff;opacity:1;font-weight:800;font-size:11px}
+.chip.on .n{background:rgba(0,0,0,.25);color:var(--bg)}
 @media (prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <header class="hdr">
  <div class="hin">
-  <a class="brand" href="/" aria-label="هدف"><span class="logo">ه</span><b id="brand">هدف</b></a>
+  <a class="brand" href="/" aria-label="هدف"><span class="logo">ه</span><b id="brand">هدف</b><b class="ai">AI</b></a><span class="lvb" id="livebadge" hidden></span>
   <span class="sp"></span>
   <div class="langs" id="langs" role="group" aria-label="Language"><button data-l="ar">ع</button><button data-l="fr">FR</button><button data-l="en">EN</button></div>
   <a class="in" id="login" href="/login">دخول</a>
  </div>
 </header>
 <div class="wrap">
- <h1 id="h1">ماتشات اليوم والتوقعات المختومة</h1>
- <p class="sub" id="sub">توقعات الـ AI تتختم قبل البداية وما تتبدلش. النتائج تتجدد وحدها.</p>
- <p class="trust">🔒 <span id="trust">كل توقع مختوم ومسجّل في سلسلة مشفّرة.</span> <a id="verify" href="/verify">تحقّق بنفسك</a></p>
+ <section class="arena" id="arena"><h1 id="h1">ماتشات اليوم والتوقعات المختومة</h1><p id="sub">توقعات الـ AI تتختم قبل البداية وما تتبدلش. النتائج تتجدد وحدها.</p></section>
+ <p class="trust">🔒 <span id="trustn"></span> <a id="verify" href="/verify">تحقّق بنفسك</a></p>
  <section class="sb" id="sb" aria-labelledby="sb-h"><div class="sk" style="height:180px"></div></section>
  <nav class="chips" id="days" aria-label="الأيام"></nav>
 <nav class="chips" id="chips" aria-label="الرياضات"></nav>
