@@ -68,3 +68,24 @@ Running total: before V13 = 21/42 · after V13-1 = about 28/42 · target = 42/42
 ## 4. Done when
 
 Every row of §0 is won (HADAF ≥ best competitor), each with a PR number, a 390 px AR screenshot, and no betting word on the site.
+
+## 5. Owner blueprint (2026-12-16, 7 AI-generated mockups + "UI/UX Redesign & Engineering Blueprint")
+
+The look is adopted; every number and promise on it must be true. Rule: **the style is free, the claims must be proven** (`hadaf-core` 3, 5, 9; `hadaf-forecast-canon` §4–5).
+
+| Blueprint element | Decision | What we build instead (if changed) |
+|---|---|---|
+| Dark glass cards, gold sealed-forecast box, coloured pulse tiles with rings, bottom tab bar, live hero card, 3-colour probability bar | **Adopt** | Shipped on "/" (V13-1, V13-2, blueprint PR) |
+| Hash + "Verify" button on every sealed pick | **Adopt** (true: SHA-256 hash chain + daily OpenTimestamps anchor in Bitcoin) | Wording: «تحقق من الختم» / "Verify the seal"; never invent a "chain ID" |
+| Desktop 3-column terminal (sports tree · live match · leaderboard), Ctrl+K search | **Adopt** | V13-4 shell at ≥ 1100 px |
+| Ledger page: fractions, ring chart, search, sealed-feed cards with Verify | **Adopt** | `/ai` v2 (V13-6) with hit rate + Brier + baseline, never ROI |
+| 3-step onboarding (see today's pick → follow a live match → verify your first seal) | **Adopt** | V13-7, no credits, no "claim" |
+| Referral code + points for inviting friends, levels, participation streak | **Adopt with care** | Points for inviting and for sealing your own picks; never money, never prizes (Law 18-05); streak counts days you played, not "wins in a row" |
+| "89% accuracy pick", "64.2% all-time ROI", "+24.8% ROI", "Edge +14.6%", "AI Confidence 88%" | **Change** | Show the real public record with n (today about 6 in 10 right) and the count out of 10 for each match; ROI and Edge are betting metrics and are not shown |
+| "Odds comparison", "Next Event AI Tip: Corner over 8.5", "Claim bonus pick" | **Refuse** | Betting language; the market stays a grey yardstick |
+| "14.2K viewing", "34,210 predictors following", "78% of users agree", fake leaderboard names | **Change** | Real counts only, hidden until ≥ 30 people (PUBLIC_MIN) |
+| Tennis, esports, MMA, motorsport counts | **Not yet** | Only sports with sealed models are shown; others join after walk-forward proof |
+| Tactical pitch with live player dots and "attack momentum" | **Change** | No free licensed positional data. Live AI line (idea 018) + line-up pitch with names (V12 Phase 4) |
+| Gold "unlock by challenges", Diamond "90%+ super-locks" | **Change** | Gold earned by skill stays; no "lock" wording; sealed picks are never hidden behind a tier |
+| Recharts / ECharts / Framer Motion / shadcn | **Patterns only** | Hand-written SVG + CSS (home JS budget < 150 KB); Lucide icons (ISC) allowed |
+| 10-language switcher | **Later** | 3 UI languages today, 7 for SEO pages; add a language only with full copy |
