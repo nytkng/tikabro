@@ -1,4 +1,4 @@
-// القسيمة الذكية: الفرصة الحقيقية لكل اختيار وللقسيمة كاملة، حسب احتمالات HADAF.
+// توقعاتي: تقدير الـ AI لكل اختيار والفرصة باش يصحّو الكل، حسب احتمالات HADAF. بلا أسعار ولا مراهنة.
 export const revalidate=300;
 import {dayFast} from "@/lib/feed";
 import {memo} from "@/lib/memo";
@@ -8,7 +8,7 @@ import SlipBuilder,{type SlipMatch} from "@/components/SlipBuilder";
 import type {Lang} from "@/lib/i18n";
 import type {Sport} from "@/lib/types";
 
-const TITLE:Record<string,string>={ar:"القسيمة الذكية",fr:"Ticket intelligent",en:"Smart slip"};
+const TITLE:Record<string,string>={ar:"توقعاتي",fr:"Mes pronos",en:"My picks"};
 export async function generateMetadata(){const l=await getLang();return {title:TITLE[l]||TITLE.ar}}
 const ymd=(d:number)=>new Date(Date.now()+3600e3+d*864e5).toISOString().slice(0,10);
 

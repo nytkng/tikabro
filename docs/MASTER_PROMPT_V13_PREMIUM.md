@@ -56,7 +56,7 @@ Running total: before V13 = 21/42 · after V13-1 = about 28/42 · target = 42/42
 
 1. **V13-1 Home premium v1** ✅ (this PR): bottom tab bar, Live Now rail, Match of the day, league groups with compact rows, ✓/✗ stamps, favourite-coloured bars, no floating CTA, local screenshot harness with real fixtures.
 2. **V13-2 Scoreboard compact** ✅: the right/wrong board collapses to one 72 px strip (✓ 45 · ✗ 35 · ⏳ 53 + bar) that expands on tap, so the first screen shows matches first.
-3. **V13-3 Trust words** (= V12 1.2): `/slip` and `/value` lose betting language; menu renamed.
+3. ✅ **V13-3 Trust words** (= V12 1.2): `/slip` and `/value` lose betting language; menu renamed.
 4. **V13-4 Next shell**: the same bottom tabs and a slim header on every Next page; `loading.tsx` skeletons.
 5. **V13-5 Match page v2 top**: sticky compact header, one bar, verdict, seal ticket (the bold moment), client tabs.
 6. **V13-6 `/ai` v2 dashboard**: bento tiles (n, hit, Brier vs baseline vs market), calibration chart, league table with Arabic names.

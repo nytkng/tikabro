@@ -1,5 +1,5 @@
 "use client";
-// قسائمي: كل اختيار يتقيّم من النتيجة الحقيقية، ونقارنو صحتك بصحة الذكاء الاصطناعي في نفس السوق ونفس الماتشات.
+// قوائمي: كل اختيار يتقيّم من النتيجة الحقيقية، ونقارنو صحتك بصحة الذكاء الاصطناعي في نفس السوق ونفس الماتشات.
 import {useEffect,useMemo,useState} from "react";
 import type {Lang} from "@/lib/i18n";
 import {aiPick,legResult,loadSlips,market,saveSlips,type SavedSlip} from "@/lib/slips";
@@ -8,9 +8,9 @@ import SlipBell from "@/components/SlipBell";
 
 type St={state:string;sh:number|null;sa:number|null};
 const L={
- ar:{empty:"ما عندك حتى قسيمة محفوظة. ابني قسيمة وأحفظها.",build:"ابني قسيمة",you:"إنت",ai:"الذكاء الاصطناعي",by:"الصحة حسب السوق",legs:"اختيارات تقيّمت",pending:"مازال",won:"ربحت",lost:"خسرت",open:"مفتوحة",del:"امسح",m:{"1X2":"1X2","DC":"فرصة مزدوجة","GG":"الجوج يسجلو","OU":"فوق/تحت","TS":"الفريق يسجل"},note:"القسائم محفوظة في هذا الجهاز برك. المقارنة على نفس الماتشات ونفس السوق.",chance:"الفرصة كانت"},
- fr:{empty:"Aucun ticket enregistré. Construis un ticket et enregistre-le.",build:"Construire un ticket",you:"Toi",ai:"IA",by:"Réussite par marché",legs:"choix évalués",pending:"en cours",won:"gagné",lost:"perdu",open:"ouvert",del:"Supprimer",m:{"1X2":"1X2","DC":"Double chance","GG":"Les deux marquent","OU":"Plus/moins","TS":"Équipe marque"},note:"Tickets enregistrés sur cet appareil uniquement. Comparaison sur les mêmes matchs et le même marché.",chance:"Chance réelle"},
- en:{empty:"No saved slip yet. Build one and save it.",build:"Build a slip",you:"You",ai:"AI",by:"Hit rate by market",legs:"legs graded",pending:"pending",won:"won",lost:"lost",open:"open",del:"Delete",m:{"1X2":"1X2","DC":"Double chance","GG":"Both teams score","OU":"Over/under","TS":"Team to score"},note:"Slips are stored on this device only. Comparison uses the same matches and the same market.",chance:"True chance was"},
+ ar:{empty:"ما عندك حتى قائمة محفوظة. اختار توقعاتك وأحفظهم.",build:"اختار توقعاتي",you:"إنت",ai:"الذكاء الاصطناعي",by:"الصحة حسب السوق",legs:"اختيارات تقيّمت",pending:"مازال",won:"صحّو الكل",lost:"وحدة على الأقل غلطت",open:"مفتوحة",del:"امسح",m:{"1X2":"1X2","DC":"فرصة مزدوجة","GG":"الجوج يسجلو","OU":"فوق/تحت","TS":"الفريق يسجل"},note:"القوائم محفوظة في هذا الجهاز برك. المقارنة على نفس الماتشات ونفس السوق.",chance:"تقدير الـ AI كان"},
+ fr:{empty:"Aucune liste enregistrée. Choisis tes pronos et enregistre-les.",build:"Choisir mes pronos",you:"Toi",ai:"IA",by:"Réussite par marché",legs:"choix évalués",pending:"en cours",won:"tout juste",lost:"au moins un faux",open:"ouvert",del:"Supprimer",m:{"1X2":"1X2","DC":"Double chance","GG":"Les deux marquent","OU":"Plus/moins","TS":"Équipe marque"},note:"Listes enregistrées sur cet appareil uniquement. Comparaison sur les mêmes matchs et le même marché.",chance:"Estimation de l'IA"},
+ en:{empty:"No saved list yet. Choose your picks and save them.",build:"Choose my picks",you:"You",ai:"AI",by:"Hit rate by market",legs:"legs graded",pending:"pending",won:"all right",lost:"at least one wrong",open:"open",del:"Delete",m:{"1X2":"1X2","DC":"Double chance","GG":"Both teams score","OU":"Over/under","TS":"Team to score"},note:"Lists are stored on this device only. Comparison uses the same matches and the same market.",chance:"AI estimate was"},
 };
 const pct=(a:number,n:number)=>n?Math.round(100*a/n)+"%":"—";
 const eidOf=(id:string)=>id.split(":")[1]||"";

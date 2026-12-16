@@ -1,14 +1,14 @@
-// قمرة القيادة: إنت ضد الـ AI ضد البوكماكر على نفس الماتشات اللي اخترت فيها، منحنى الربح بسعر السوق، والسلسلة الحالية.
+// قمرة القيادة: إنت ضد الـ AI ضد تقدير السوق على نفس الماتشات اللي اخترت فيها، منحنى "صح زايدين على توقع السوق"، والسلسلة الحالية.
 import {db} from "@/lib/db";
 type Call={match_id:string;kickoff:string;pick:"home"|"draw"|"away";hit:boolean|null;settled:boolean};
 type Pr={match_id:string;pick:string|null;outcome:string|null;mkt_home:number|null;mkt_draw:number|null;mkt_away:number|null};
 const TX={
- ar:{t:"قمرة القيادة",you:"إنت",ai:"الـ AI",mk:"البوكماكر يتوقع",edge:"الفرق على السوق",curve:"الربح لو راهنت وحدة على كل اختيار (بسعر السوق)",streak:"السلسلة",w:"صح متتالية",l:"غلط متتالية",
-  none:"اختار في ماتشات عندها سعر بوكماكر (الدوريات الكبار) باش تبان مقارنتك بالسوق.",n:"اختيار بسعر السوق",note:"البوكماكر يتوقع = متوسط الاحتمال اللي يعطيه السوق لاختياراتك. إذا صحتك أكبر منو، إنت تقرا الماتشات خير من السوق."},
- fr:{t:"Cockpit",you:"Toi",ai:"IA",mk:"Le marché attendait",edge:"Écart vs marché",curve:"Gain si 1 unité par choix (au prix du marché)",streak:"Série",w:"bons d'affilée",l:"ratés d'affilée",
-  none:"Fais des choix sur des matchs cotés (grands championnats) pour te comparer au marché.",n:"choix cotés",note:"Le marché attendait = probabilité moyenne donnée par le marché à tes choix. Si ta réussite est plus haute, tu lis mieux les matchs que le marché."},
- en:{t:"Cockpit",you:"You",ai:"AI",mk:"Market expected",edge:"Edge vs market",curve:"Profit at 1 unit per pick (market price)",streak:"Streak",w:"right in a row",l:"wrong in a row",
-  none:"Pick matches that have bookmaker prices (top leagues) to see yourself against the market.",n:"priced picks",note:"Market expected = the average probability the market gave your picks. Beat it and you read matches better than the market."}};
+ ar:{t:"قمرة القيادة",you:"إنت",ai:"الـ AI",mk:"السوق يتوقع",edge:"الفرق على السوق",curve:"صح زايدين على اللي توقعو السوق",streak:"السلسلة",w:"صح متتالية",l:"غلط متتالية",
+  none:"اختار في ماتشات عندها تقدير السوق (الدوريات الكبار) باش تبان مقارنتك بالسوق.",n:"اختيار فيه تقدير السوق",note:"السوق يتوقع = متوسط الاحتمال اللي يعطيه السوق لاختياراتك. إذا صحتك أكبر منو، إنت تقرا الماتشات خير من السوق."},
+ fr:{t:"Cockpit",you:"Toi",ai:"IA",mk:"Le marché attendait",edge:"Écart vs marché",curve:"Bons choix de plus que prévu par le marché",streak:"Série",w:"bons d'affilée",l:"ratés d'affilée",
+  none:"Fais des choix sur des matchs avec une estimation du marché (grands championnats) pour te comparer au marché.",n:"choix avec estimation du marché",note:"Le marché attendait = probabilité moyenne donnée par le marché à tes choix. Si ta réussite est plus haute, tu lis mieux les matchs que le marché."},
+ en:{t:"Cockpit",you:"You",ai:"AI",mk:"Market expected",edge:"Edge vs market",curve:"Right picks above what the market expected",streak:"Streak",w:"right in a row",l:"wrong in a row",
+  none:"Pick matches that have a market estimate (top leagues) to see yourself against the market.",n:"picks with a market estimate",note:"Market expected = the average probability the market gave your picks. Beat it and you read matches better than the market."}};
 export default async function Cockpit({calls,lang}:{calls:Call[];lang:string}){
   const tx=TX[(lang as "ar")]||TX.ar;
   const done=calls.filter(c=>c.settled&&c.hit!==null).sort((a,b)=>a.kickoff.localeCompare(b.kickoff));
@@ -21,7 +21,8 @@ export default async function Cockpit({calls,lang}:{calls:Call[];lang:string}){
   const you=n?priced.filter(x=>x.c.hit).length/n:0;
   const ai=n?priced.filter(x=>x.p.pick&&x.p.outcome&&x.p.pick===x.p.outcome).length/n:0;
   const exp=n?priced.reduce((s,x)=>s+x.q,0)/n:0;
-  let cum=0;const pts=priced.map(x=>(cum+=x.c.hit?1/x.q-1:-1));
+  // صح فعلي ناقص الصح اللي توقعو السوق (بلا ربح ولا وحدات)
+  let cum=0;const pts=priced.map(x=>(cum+=(x.c.hit?1:0)-x.q));
   const W=320,H=90,mx=Math.max(1,...pts.map(Math.abs));
   const path=pts.map((v,i)=>`${i?"L":"M"}${(pts.length<2?W:i/(pts.length-1)*W).toFixed(1)},${(H/2-v/mx*(H/2-6)).toFixed(1)}`).join(" ");
   const P=(v:number)=><bdi dir="ltr">{Math.round(v*100)}%</bdi>;
