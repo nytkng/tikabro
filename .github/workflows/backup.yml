@@ -32,6 +32,8 @@ jobs:
               a=$((i*1000)); b=$((a+999))
               code=$(curl -s -D "raw/h" -o "raw/$T-$i.json" -w '%{http_code}' --retry 2 --max-time 120 "${H[@]}" -H "Prefer: count=exact" -H "Range-Unit: items" -H "Range: $a-$b" "$URL/rest/v1/$T?$Q")
               if [ "$code" = 416 ]; then echo '[]' > "raw/$T-$i.json"; break; fi
+              # جداول داخلية مقفولة حتى على service_role (feed_log, backfill_state…): نسجلوها «ما تقراتش» وما نطيحوش كامل النسخة
+              if [ "$i" = 0 ] && { [ "$code" = 401 ] || [ "$code" = 403 ]; }; then rm -f "raw/$T-0.json"; echo "$code" > "raw/$T.skip"; echo "::warning::$T not readable with the service key (HTTP $code), skipped"; total=""; got=0; break; fi
               [ "$code" = 200 ] || [ "$code" = 206 ] || { echo "::error::$T page $i HTTP $code"; exit 1; }
               total=$(tr -d '\r' < raw/h | awk -F/ 'tolower($0) ~ /^content-range/ {print $2}')
               n=$(python3 -c 'import json,sys;print(len(json.load(open(sys.argv[1]))))' "raw/$T-$i.json")
@@ -40,6 +42,7 @@ jobs:
               [ -n "$total" ] && [ "$total" != "*" ] && [ "$got" -ge "$total" ] && break
               i=$((i+1))
             done
+            [ -f "raw/$T.skip" ] && continue
             [ -n "$total" ] && [ "$total" != "*" ] && [ "$got" -ne "$total" ] && { echo "::error::$T got $got rows, expected $total"; exit 1; }
             echo "$T: $got rows"
           done < tables.tsv
