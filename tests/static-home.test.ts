@@ -102,7 +102,7 @@ test("static home: before the seal, the bar uses the model's latest view (q), th
   assert.deepEqual(est({q:[0.68,0,0.32]}),[0.68,0,0.32]);
   assert.equal(est({q:null}),null);assert.equal(est({q:[0,0,0]}),null);assert.equal(est({q:["x",1,2]}),null);
   assert.match(today,/sealed\?m\.p\.map\(function\(x\)\{return x==null\?0:\+x\}\):est\(m\)/);
-  assert.equal((today.match(/:est\(m\)/g)||[]).length,2,"card and peek");
+  assert.equal((today.match(/:est\(m\)/g)||[]).length,3,"card, peek and compact row");
   assert.match(today,/soon:"Seals before kick-off"/,"never says 'Sealed' before it is");
   const sql=readFileSync(new URL("../sql/052_today_model_view.sql",import.meta.url),"utf8");
   assert.equal((sql.match(/'q', case when p\.match_id is null then/g)||[]).length,2,"q only when not sealed");
@@ -111,4 +111,20 @@ test("static home: before the seal, the bar uses the model's latest view (q), th
 test("static home: refresh every minute is calm (no replayed entrance animation)", ()=>{
   assert.match(today,/\$\("#list"\)\.classList\.toggle\("calm",calm\)/);
   assert.match(html,/\.calm \.card\{animation:none\}/);
+});
+
+test("static home V13: tab bar, grouped leagues, live rail, match of the day, no floating CTA", ()=>{
+  assert.match(html,/<nav class="tabs" id="tabs"/);
+  assert.doesNotMatch(html,/class="cta"/,"the floating CTA covered content and looped to /");
+  assert.match(today,/function groups\(l\)/);assert.match(today,/<details class="lgg"/);
+  assert.match(today,/function rail\(lv\)/);assert.match(today,/function heroOf\(l\)/);
+  // big leagues first, then leagues with live games, then size
+  const rank=new Function("BIGL","var "+today.match(/function rank\(k\)\{[^\n]+\}/)![0].replace(/^function rank/,"rank=function")+";return rank")(["uefa.champions","eng.1"]);
+  assert.equal(rank("eng.1"),1);assert.equal(rank("xyz"),99);
+  // the live "with/against the AI" mark is provisional and only for a non-level score
+  assert.match(today,/\+m\.sh===\+m\.sa\)return ""/);
+  // the open/closed state is a per-viewer convenience, wrapped in try/catch
+  assert.match(today,/try\{closed=JSON\.parse\(localStorage\.getItem\(CLS\)/);
+  // the favourite is lime, the rest grey: away is no longer painted red ("red = live / wrong")
+  assert.match(html,/\.ph,\.pd,\.pa\{background:#4A4D45\}/);
 });

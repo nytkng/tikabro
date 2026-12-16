@@ -82,7 +82,7 @@ h1{font:800 24px/1.25 "Cairo",sans-serif;margin:4px 0 6px}
 .bar{display:flex;height:8px;border-radius:999px;overflow:hidden;gap:3px}
 .bar i{display:block;animation:fill .9s cubic-bezier(.2,.8,.2,1) both}
 @keyframes fill{from{transform:scaleX(0)}}
-.ph{background:var(--lime)}.pd{background:#4A4D45}.pa{background:var(--live)}
+.ph,.pd,.pa{background:#4A4D45}.bar .f{background:var(--lime)}
 .lab{display:flex;justify-content:space-between;font-size:11px;color:var(--mute);margin-top:6px}
 .pick{font-size:13px;margin-top:8px}.pick b{color:var(--lime);font-size:15px}.pick.vd-lean b{color:var(--gold)}.pick.vd-tossup b{color:var(--ink)}.pick .note{color:var(--mute)}
 .note{font-size:11px;color:var(--mute)}
@@ -151,6 +151,76 @@ dialog.peek::backdrop{background:rgba(0,0,0,.6);-webkit-backdrop-filter:blur(3px
 .bar.wait{background:rgba(255,255,255,.05)}.bar.wait i{width:38%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.12),transparent);animation:sh 1.6s linear infinite;background-size:200% 100%}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.18s}
 .card{transition:transform .2s,box-shadow .25s}@media (hover:hover){.card:hover{transform:translateY(-2px);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 26px 50px -26px rgba(0,0,0,.95)}}
+
+/* V13 «حي وبريميوم»: صفوف مضغوطة مجمّعة بالدوري، شريط المباشر، ماتش النهار، وتبويبات تحت (docs/MASTER_PROMPT_V13_PREMIUM.md) */
+h1{font-size:21px}.sub{font-size:12.5px;margin-bottom:8px}
+.list{display:flex;flex-direction:column;gap:12px}
+.lgg{border-radius:20px;overflow:hidden;border:1px solid transparent;background:linear-gradient(180deg,var(--s2),var(--s1)) padding-box,linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.03) 50%) border-box;box-shadow:inset 0 1px 0 rgba(255,255,255,.04),0 18px 40px -30px rgba(0,0,0,.95);animation:rise .45s cubic-bezier(.2,.8,.2,1) both}
+.lgg summary{list-style:none;display:flex;align-items:center;gap:10px;min-height:50px;padding:0 14px;cursor:pointer;font-weight:700;font-size:14px;position:sticky;top:0}
+.lgg summary::-webkit-details-marker{display:none}
+.lgg summary img,.lgg summary .nl{width:20px;height:20px;object-fit:contain;flex-shrink:0}
+.nl{display:inline-block;border-radius:50%;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px var(--edge)}
+.gn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lgg summary .n{font-size:12px;color:var(--mute);font-weight:600}
+.gl{display:inline-flex;align-items:center;font-size:11.5px;color:var(--live);font-weight:800}
+.chev{width:9px;height:9px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(-45deg);transition:transform .25s}
+[dir=rtl] .chev{transform:rotate(135deg)}
+.lgg[open] .chev,[dir=rtl] .lgg[open] .chev{transform:rotate(45deg);margin-top:-4px}
+.gm{border-top:1px solid var(--edge)}
+.mr{position:relative;display:grid;grid-template-columns:54px minmax(0,1fr) auto;align-items:center;gap:10px;padding:10px 14px 15px;text-decoration:none;color:inherit;min-height:66px}
+.mr+.mr{border-top:1px solid rgba(255,255,255,.05)}
+.mr:active{background:rgba(255,255,255,.03)}
+@media (hover:hover){.mr:hover{background:rgba(255,255,255,.025)}}
+.mt{display:flex;flex-direction:column;align-items:center;text-align:center;line-height:1.2}
+.mt b{font:700 15px/1.1 "Barlow Condensed","Cairo",sans-serif;letter-spacing:.3px}.mt small{font-size:10px;color:var(--mute);margin-top:2px}
+.post .mt b{color:var(--mute);font-size:13px}
+.lvm{color:var(--live)!important;display:inline-flex;align-items:center;font-size:13px!important;white-space:nowrap}
+.mr.in{background:linear-gradient(90deg,rgba(255,77,77,.06),transparent 40%)}
+[dir=rtl] .mr.in{background:linear-gradient(270deg,rgba(255,77,77,.06),transparent 40%)}
+.mr.in::before{content:"";position:absolute;inset-block:10px;inset-inline-start:0;width:3px;border-radius:3px;background:var(--live);animation:breathe 2.4s ease-in-out infinite}
+@keyframes breathe{50%{opacity:.35}}
+.mtm{display:flex;flex-direction:column;gap:5px;min-width:0}
+.tl{display:flex;align-items:center;gap:8px;min-width:0;font-size:14px;color:#D8DAD3}
+.tl img,.tl .nl{width:20px;height:20px;object-fit:contain;flex-shrink:0}
+.tn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tl.fav{color:var(--ink);font-weight:700}
+.tl.fav .tn::after{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--lime);margin-inline-start:6px;vertical-align:middle;box-shadow:0 0 8px rgba(198,244,50,.7)}
+.ms{font:800 17px/1 "Barlow Condensed","Cairo",sans-serif;min-width:18px;text-align:center}
+.post .ms{color:var(--mute)}.post .tl.fav .ms{color:var(--ink)}
+.mpr{display:flex;align-items:center;gap:6px}
+.pp{display:flex;flex-direction:column;align-items:center;min-width:52px;padding:5px 8px;border-radius:12px;background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px var(--edge)}
+.pp b{font:800 17px/1 "Barlow Condensed","Cairo",sans-serif}.pp small{font-size:9.5px;color:var(--mute);margin-top:3px;white-space:nowrap}
+.pp.vd-strong{background:rgba(198,244,50,.09);box-shadow:inset 0 0 0 1px rgba(198,244,50,.35)}.pp.vd-strong b{color:var(--lime)}
+.pp.vd-lean b{color:var(--gold)}
+.stamp{font-size:11.5px;font-weight:800;border-radius:999px;padding:4px 9px;white-space:nowrap;transform:rotate(-4deg);display:inline-block}
+.stamp.ok{color:var(--lime);background:rgba(198,244,50,.12);box-shadow:inset 0 0 0 1.5px rgba(198,244,50,.55)}
+.stamp.no{color:var(--live);background:rgba(255,77,77,.1);box-shadow:inset 0 0 0 1.5px rgba(255,77,77,.5)}
+.mb{position:absolute;inset-inline:14px;bottom:4px;height:2px;display:flex;gap:2px;border-radius:2px;overflow:hidden;opacity:.55}
+.mb i{display:block;height:100%;background:#4A4D45}.mb i.f{background:var(--lime)}
+.now{font-size:10.5px;font-weight:700;border-radius:999px;padding:1px 7px;margin-top:3px;white-space:nowrap}.mt .now{font-size:9.5px;padding:1px 5px}
+.now.ok{color:var(--lime);background:rgba(198,244,50,.08)}.now.no{color:#FF9B9B;background:rgba(255,77,77,.08)}
+/* شريط المباشر */
+.rail{margin:0 -14px}
+.rh{display:flex;align-items:center;gap:4px;font:800 15px/1.3 "Cairo",sans-serif;margin:0 14px 8px;color:var(--ink)}.rh .n{color:var(--mute);font-size:12px;font-weight:600}
+.rs{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:2px 14px 6px}
+.rt{flex:0 0 228px;scroll-snap-align:start;text-decoration:none;color:inherit;border-radius:18px;padding:10px 12px;border:1px solid transparent;
+ background:linear-gradient(160deg,#241514,var(--s1) 60%) padding-box,linear-gradient(160deg,rgba(255,77,77,.5),rgba(255,255,255,.04) 55%) border-box;box-shadow:0 16px 34px -24px rgba(255,77,77,.45)}
+.rl{font-size:11px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:6px}
+.rr{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:600;min-width:0;margin:3px 0}.rr img,.rr .nl{width:18px;height:18px;object-fit:contain;flex-shrink:0}
+.rm{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:6px;font-size:12px}
+/* ماتش النهار */
+.hero{position:relative}
+.hl{font:800 13px/1 "Cairo",sans-serif;color:var(--gold);margin:0 4px 8px;letter-spacing:.2px}
+.hero .card{background:radial-gradient(120% 90% at 50% -10%,rgba(255,176,32,.16),transparent 55%),linear-gradient(180deg,var(--s2),var(--s1)) padding-box,linear-gradient(180deg,rgba(255,176,32,.55),rgba(255,255,255,.04) 55%) border-box;box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 30px 60px -30px rgba(255,176,32,.35)}
+.hero .tm img{width:48px;height:48px}
+/* التبويبات تحت */
+.tabs{position:fixed;inset-inline:0;bottom:0;z-index:5;display:grid;grid-template-columns:repeat(5,1fr);padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:rgba(14,15,12,.86);-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4);border-top:1px solid var(--edge)}
+.tabs a{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:52px;border-radius:14px;text-decoration:none;color:var(--mute);font-size:11px;font-weight:600}
+.tabs svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tabs a.on{color:var(--lime)}.tabs a.on::before{content:"";position:absolute;top:-6px;width:26px;height:3px;border-radius:0 0 3px 3px;background:var(--lime);box-shadow:0 0 12px rgba(198,244,50,.8)}
+.tabs em{position:absolute;top:4px;inset-inline-start:calc(50% + 6px);font-style:normal;font-size:10px;font-weight:800;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:var(--live);color:#fff;display:grid;place-items:center}
+.sbtoast{bottom:calc(84px + env(safe-area-inset-bottom))}
+@media (min-width:700px){.tabs{max-width:560px;margin:0 auto 12px;border-radius:22px;border:1px solid var(--edge);bottom:0}}
 @media (prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -162,7 +232,6 @@ dialog.peek::backdrop{background:rgba(0,0,0,.6);-webkit-backdrop-filter:blur(3px
   <div class="langs" id="langs" role="group" aria-label="Language"><button data-l="ar">ع</button><button data-l="fr">FR</button><button data-l="en">EN</button></div>
   <a class="in" id="login" href="/login">دخول</a>
  </div>
- <nav class="nav" id="nav" aria-label="القائمة"></nav>
 </header>
 <div class="wrap">
  <h1 id="h1">ماتشات اليوم والتوقعات المختومة</h1>
@@ -172,13 +241,13 @@ dialog.peek::backdrop{background:rgba(0,0,0,.6);-webkit-backdrop-filter:blur(3px
  <nav class="chips" id="days" aria-label="الأيام"></nav>
 <nav class="chips" id="chips" aria-label="الرياضات"></nav>
 <nav class="chips" id="lgs" aria-label="الدوريات"></nav>
- <main id="list" class="grid" aria-live="polite"><div class="sk"></div><div class="sk"></div><div class="sk"></div></main>
+ <main id="list" class="list" aria-live="polite"><div class="sk"></div><div class="sk"></div><div class="sk"></div></main>
   <noscript><p class="empty"><a href="/home?all=1">دخل للنسخة الكاملة</a></p></noscript>
  <footer><span id="legal">للتوقع فقط، بلا مراهنة. ماشي نصيحة مالية.</span><br>
   <a href="/legal" id="fl">الشروط</a> · <a href="/data" id="fd">البيانات المفتوحة</a> · <a href="/verify" id="fv">التحقق</a><br><a href="/ar/m/" hreflang="ar">توقعات الماتشات</a> · <a href="/fr/m/" hreflang="fr">Pronostics</a> · <a href="/en/m/" hreflang="en">Match predictions</a> · <a href="/es/m/" hreflang="es">Pronósticos</a> · <a href="/pt/m/" hreflang="pt">Palpites</a> · <a href="/tr/m/" hreflang="tr">Tahminler</a> · <a href="/id/m/" hreflang="id">Prediksi</a><br><a href="https://t.me/hadafbro">Telegram @hadafbro</a> · <a href="/widget/">Widget</a><br><span dir="ltr"><a href="https://www.thesportsdb.com" rel="noopener">Data: TheSportsDB.com</a> · <a href="https://www.espn.com" rel="noopener nofollow">ESPN</a></span><br><span id="upd"></span></footer>
 </div>
 <dialog class="peek" id="peek" aria-labelledby="pk-t"><div class="sheet" id="pk"></div></dialog>
-<a class="cta" id="cta" href="/home?all=1">ختم توقعك وتحدّى الـ AI ←</a>
+<nav class="tabs" id="tabs" aria-label="القائمة"></nav>
 <script src="/s/today.js" defer></script>
 <script src="/s/board.js" defer></script>
 </body>

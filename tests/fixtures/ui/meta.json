@@ -1,0 +1,5 @@
+{
+ "capturedAt": "2026-12-16T17:08:12Z",
+ "source": "select hadaf_today() / hadaf_scoreboard() (public RPCs, same as any visitor), project tyhlxkcyyysyabkyyxtb",
+ "note": "hadaf_scoreboard trimmed to 133 of 251 rows (all live + first 35 pre, 45 hit, 35 miss, original order kept). hadaf_day and hadaf_votes are empty placeholders."
+}
