@@ -37,6 +37,17 @@ export const ALWAYS_FREE: Feature[] = ["predictions", "record", "open_data"];
 /** الدفع مازال مسكّر: حتى زر شراء ما يخدم قبل ما المالك يحط مفاتيح Chargily ويوافق على الأسعار. */
 export const PAYMENTS_LIVE = false;
 
+/**
+ * الأسعار الحقيقية بالدينار في الشهر. null = المالك مازال ما قررش: حتى خلاص حي ما يتخلق.
+ * القاعدة (hadaf-money): الذهبية أقل من سعر قهوة في الأسبوع.
+ */
+export const PRICE_DZD: Record<"gold" | "diamond", number | null> = { gold: null, diamond: null };
+/** مبالغ وضع التجربة برك (Chargily test: ما كاين حتى دينار حقيقي). */
+export const TEST_PRICE_DZD: Record<"gold" | "diamond", number> = { gold: 150, diamond: 450 };
+/** المبلغ اللي نطلبوه: في التجربة مبلغ التجربة، في الحي السعر اللي قررو المالك (ولا null). */
+export const priceFor = (plan: "gold" | "diamond", live: boolean = PAYMENTS_LIVE): number | null =>
+  live ? PRICE_DZD[plan] : TEST_PRICE_DZD[plan];
+
 export const can = (plan: Plan, f: Feature) => RANK[plan] >= RANK[FEATURES[f]];
 export const featuresOf = (plan: Plan) => (Object.keys(FEATURES) as Feature[]).filter(f => FEATURES[f] === plan);
 export const isPlan = (x: unknown): x is Plan => x === "silver" || x === "gold" || x === "diamond";
