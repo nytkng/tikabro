@@ -150,3 +150,32 @@ test("static home blueprint v2: arena banner and trust strip use today's real co
   const board=readFileSync(new URL("../public/s/board.js",import.meta.url),"utf8");
   assert.match(board,/var spark=function\(\)/);assert.match(board,/m\.hit===true\|\|m\.hit===false/);
 });
+
+// V13-4 «تيرمينال» الكمبيوتر: كل التخطيط الجديد داخل ‎@media (min-width:1100px)، والتيليفون يبقى كيما هو
+test("static home V13-4: desktop terminal lives inside one ≥1100px media block, hidden on mobile", ()=>{
+  const css=html.match(/<style>([\s\S]*?)<\/style>/)![1];
+  const i=css.indexOf("@media (min-width:1100px){");assert.ok(i>0,"desktop media block");
+  // نلقاو آخر القوس تاع البلوك
+  let d=0,j=css.indexOf("{",i);for(;j<css.length;j++){if(css[j]==="{")d++;else if(css[j]==="}"&&--d===0)break}
+  const desk=css.slice(i,j+1),rest=css.slice(0,i)+css.slice(j+1);
+  assert.match(rest,/\.dl,\.dr,\.dnav\{display:none\}/,"the new columns and header links are hidden on mobile");
+  for(const sel of [".wrap{",".tabs{display:none}",".dl,.dr{","#chips,#lgs{display:none}",".dsq{",".tw button{"])assert.ok(desk.includes(sel),sel);
+  for(const sel of [".tw ",".dsq",".dvf",".tlg"])assert.ok(!rest.includes(sel),sel+" only on desktop");
+  assert.match(html,/<aside class="dl" id="tree"/);assert.match(html,/<input id="q" type="search"/);assert.match(html,/<div id="drsb"><\/div>/);
+  assert.match(html,/<a class="pnl dvf" href="\/verify">/);assert.match(html,/<nav class="dnav" id="nav"/);
+  // اللوحة تتنقل للعمود اليمين وترجع قبل الأيام في التيليفون
+  assert.match(today,/matchMedia\("\(min-width:1100px\)"\)/);assert.match(today,/function place\(\)/);
+  assert.match(today,/function tree\(\)/);assert.match(today,/\(e\.ctrlKey\|\|e\.metaKey\)&&!e\.altKey&&\(e\.key==="k"/);
+  assert.equal((today.match(/fetch\(SUPA/g)||[]).length,1,"no new request: the tree and search reuse today's data");
+});
+test("static home V13-4: search is accent- and Arabic-letter-insensitive and filters team/league", ()=>{
+  const src=today.match(/function norm\(s\)\{[^\n]+\}/)![0];
+  const norm=new Function(src+";return norm")();
+  assert.equal(norm("Atlético Madrid"),norm("atletico madrid"));
+  assert.equal(norm("Bodø/Glimt"),"bodo glimt");
+  assert.equal(norm("الأهلي"),norm("الاهلي"));assert.equal(norm("إتحاد"),norm("اتحاد"));
+  assert.equal(norm("مكّة"),norm("مكه"));assert.equal(norm("مصطفى"),norm("مصطفي"));
+  assert.ok(norm("Real Madrid · LaLiga").includes(norm("real mad")));
+  assert.match(today,/norm\(m\.h\+" "\+m\.a\+" "\+\(m\.l\|\|""\)/,"team names and league");
+  for(const k of ["ar","fr","en"])assert.match(today,new RegExp(k+':\\{trH:"[^"]+",sq:"'));
+});
