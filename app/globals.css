@@ -241,3 +241,20 @@ html.lite .bento{animation:none}
 [dir=rtl] .notch-body{border-radius:22px 0 22px 22px}
 .notch-num{font-family:var(--font-display,inherit);font-weight:300;font-size:40px;line-height:1;color:#E9EAE6;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
 .notch-strip{margin-top:12px;border-radius:12px;padding:7px 10px;color:#0B0C09;font-size:11px;font-weight:700;display:flex;align-items:center;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 10px 22px -12px currentColor}
+
+/* ===== V13-6 سجل الـ AI المختوم (/ai v2) ===== */
+.ldg-ring{animation:ldg-ring 1.1s cubic-bezier(.2,.8,.2,1) .15s both}
+@keyframes ldg-ring{from{stroke-dasharray:0 999}}
+.ldg-hero{position:relative;overflow:hidden;background:radial-gradient(420px 220px at 85% -10%,rgba(198,244,50,.10),transparent 70%),radial-gradient(360px 200px at 0% 110%,rgba(255,176,32,.08),transparent 70%),linear-gradient(180deg,#1A1B1D,#131416)}
+.ldg-chip{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:999px;font-size:12px;border:1px solid #FFFFFF14;background:#FFFFFF08;color:#E9EAE6;white-space:nowrap}
+.ldg-chip.gold{border-color:#FFB02055;background:#FFB02014;color:#FFD27A}
+.ldg-filter{height:34px;padding:0 14px;border-radius:999px;font-size:13px;border:1px solid #FFFFFF14;background:#FFFFFF06;color:#C9CBC5;white-space:nowrap;min-height:34px}
+.ldg-filter[aria-pressed=true]{background:#C6F432;color:#0B0C09;border-color:transparent;font-weight:600}
+.ldg-card{border-radius:20px;background:linear-gradient(180deg,#1A1B1D,#141517);border:1px solid #FFFFFF12;box-shadow:inset 0 1px 0 rgba(255,255,255,.04),0 16px 30px -22px rgba(0,0,0,.9)}
+.ldg-card.right{border-color:#C6F43233}.ldg-card.wrong{border-color:#FF4D4D2E}.ldg-card.pending{border-color:#FFB02033}
+.ldg-stamp{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:8px;font-size:12px;font-weight:700;border:1.5px solid currentColor;transform:rotate(-4deg)}
+.ldg-verify{display:inline-flex;align-items:center;gap:6px;height:36px;min-height:36px;padding:0 14px;border-radius:999px;font-size:13px;font-weight:700;color:#1A1206;background:linear-gradient(180deg,#FFC857,#FFA90F);box-shadow:0 8px 20px -10px rgba(255,176,32,.55),inset 0 1px 0 rgba(255,255,255,.4);white-space:nowrap}
+.ldg-verify:active{transform:scale(.97)}
+@media (prefers-reduced-motion:reduce){.ldg-ring{animation:none}}
+html.lite .ldg-ring{animation:none}
+html.lite .ldg-hero{background:#17181A}

@@ -2,7 +2,7 @@
 // كي الثقة > الصح = الـ AI مغرور في هذا الدوري. والعكس = خايف. هذا اللي يتصلح بالمعايرة كل ليلة.
 import {dbAll} from "@/lib/db";
 import {memo} from "@/lib/memo";
-import {leagueName} from "@/lib/leagueName";
+import {leagueLabel} from "@/lib/leagueName";
 type R={league:string|null;p_home:number;p_draw:number|null;p_away:number;hit:boolean|null};
 const TX={
  ar:{t:"وين يغلط الـ AI؟",d:"الدوريات اللي فيها أكبر فرق بين ثقة الـ AI ونسبة الصح الحقيقية (آخر 30 يوم، 15 ماتش على الأقل). الثقة أكبر من الصح = مغرور؛ أصغر = خايف. هذا بالضبط واش يصلّحو التعلّم الليلي.",
@@ -11,7 +11,7 @@ const TX={
   lg:"Ligue",n:"matchs",conf:"Confiance",hit:"Réussite",over:"trop sûre",under:"trop prudente",big:"Erreurs confiantes",bigd:"pronos à 70 % ou plus qui ont échoué"},
  en:{t:"Where is the AI wrong?",d:"Leagues with the biggest gap between the AI's confidence and its real hit rate (30 days, 15+ matches). Confidence above hits = over-confident; below = too cautious. This is what the nightly learning fixes.",
   lg:"League",n:"matches",conf:"Confidence",hit:"Hit rate",over:"over-confident",under:"too cautious",big:"Confident misses",bigd:"forecasts at 70% or more that were wrong"}};
-export default async function ErrorLedger({lang}:{lang:string}){
+export default async function ErrorLedger({lang,names}:{lang:string;names?:Record<string,string>}){
   const L=(lang in TX?lang:"ar") as "ar"|"fr"|"en";const tx=TX[L];
   const since=new Date(Date.now()-30*864e5).toISOString();
   const rows=await memo("ledger",30*60e3,()=>dbAll<R>(`predictions?kickoff=gte.${encodeURIComponent(since)}&settled_at=not.is.null&void=eq.false&outcome=not.is.null&select=league,p_home,p_draw,p_away,hit&order=match_id.asc`,8000).catch(()=>null));
@@ -26,7 +26,7 @@ export default async function ErrorLedger({lang}:{lang:string}){
     <p className="text-sm text-mute mb-4 leading-7">{tx.d}</p>
     <div className="flex items-baseline gap-3 mb-4"><b className="font-display text-3xl text-[#FF4D4D] tabular-nums"><bdi dir="ltr">{big}/{bigN}</bdi></b><span className="text-sm text-mute">{tx.big}: {tx.bigd}</span></div>
     <div className="overflow-x-auto"><table className="w-full text-sm"><thead><tr className="text-xs text-mute"><th className="text-start font-normal pb-2">{tx.lg}</th><th className="font-normal pb-2">{tx.n}</th><th className="font-normal pb-2">{tx.conf}</th><th className="font-normal pb-2">{tx.hit}</th><th/></tr></thead>
-    <tbody>{list.map(x=><tr key={x.k} className="border-t border-line"><td className="py-2 max-w-[160px] truncate"><bdi>{leagueName(x.k)}</bdi></td>
+    <tbody>{list.map(x=><tr key={x.k} className="border-t border-line"><td className="py-2 max-w-[160px] truncate"><bdi>{leagueLabel(x.k,L,names)}</bdi></td>
       <td className="py-2 text-center text-mute tabular-nums"><bdi dir="ltr">{x.n}</bdi></td><td className="py-2 text-center tabular-nums">{P(x.c)}</td><td className="py-2 text-center tabular-nums text-white">{P(x.h)}</td>
       <td className="py-2 text-end"><span className={"text-[11px] px-2 py-0.5 rounded-full "+(x.gap>0?"bg-[#FF4D4D]/15 text-[#FF4D4D]":"bg-[#FFB020]/15 text-[#FFB020]")}>{x.gap>0?tx.over:tx.under} <bdi dir="ltr">{x.gap>0?"+":"−"}{Math.round(Math.abs(x.gap)*100)}</bdi></span></td></tr>)}</tbody></table></div>
   </section>;
