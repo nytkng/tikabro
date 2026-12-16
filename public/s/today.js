@@ -175,8 +175,8 @@ function tree(){var el=$("#tree");if(!el||!DESK.matches)return;var n={},lg={};
   (lv?b('data-to="live"',only==="live","lv",'<span class="dot"></span>'+esc(T.live),lv):"")+
   '<div class="tsep"></div>'+
   ks.map(function(k){var op=!!topen[k],ls=Object.keys(lg[k]).map(function(x){return lg[k][x]}).sort(function(a,c){return rank(a.k)-rank(c.k)||c.c-a.c});
-   return '<button data-ts="'+k+'" aria-expanded="'+op+'" class="'+(sport===k&&!league?"on ":"")+(op?"op":"")+'"><span class="tx">'+T.sp[k]+'</span><span class="n"><bdi dir="ltr">'+n[k]+'</bdi></span><span class="chev" aria-hidden="true"></span></button>'+
-    (op?'<div class="tlg">'+ls.map(function(x){return '<button data-ts="'+k+'" data-tl="'+esc(x.k)+'" class="'+(league===x.k?"on":"")+'">'+(img(x.lg)||'<span class="nl"></span>')+'<span class="tx">'+esc(x.n)+'</span><span class="n"><bdi dir="ltr">'+x.c+'</bdi></span></button>'}).join("")+'</div>':"")}).join("")+
+   var K=esc(k);return '<button data-ts="'+K+'" aria-expanded="'+op+'" class="'+(sport===k&&!league?"on ":"")+(op?"op":"")+'"><span class="tx">'+T.sp[k]+'</span><span class="n"><bdi dir="ltr">'+n[k]+'</bdi></span><span class="chev" aria-hidden="true"></span></button>'+
+    (op?'<div class="tlg">'+ls.map(function(x){return '<button data-ts="'+K+'" data-tl="'+esc(x.k)+'" class="'+(league===x.k?"on":"")+'">'+(img(x.lg)||'<span class="nl"></span>')+'<span class="tx">'+esc(x.n)+'</span><span class="n"><bdi dir="ltr">'+x.c+'</bdi></span></button>'}).join("")+'</div>':"")}).join("")+
   '<div class="tsep"></div>'+b('data-to="seal"',only==="seal","","🔒 "+esc(T.sealed),sd)+(nd?b('data-to="dis"',only==="dis","","⚡ "+esc(T.disChip),nd):"")+'</div></div>'}
 // اللوحة (#sb) تروح للعمود اليمين في الكمبيوتر وترجع لبلاصتها في التيليفون (board.js يخدم بنفس العنصر)
 function place(){var sb=$("#sb"),slot=$("#drsb"),dy=$("#days");if(!sb||!slot||!dy)return;
