@@ -19,6 +19,8 @@ tier 1  hadaf-ship ............ branch → PR → checks → merge → verify �
         hadaf-visual-assets ... licence-first images: no unlicensed faces, kit avatars, credits
         hadaf-lineups ......... free line-ups/formations (ESPN, Wikidata) → pitch view
         hadaf-data-harvest .... licensed open stats for every sport, daily to GitHub Releases
+        hadaf-forecast-canon .. the books and papers on prediction + fan psychology → model, metric and copy rules
+        hadaf-ux-benchmark .... professional patterns from the best sites, never copied, never betting UI
           │
 tier 2  hadaf-evolve ........... never-stop pacing by a 0-100 site score; wishes first
         hadaf-idea-engine ..... signals → scored ideas → specs in docs/ideas/
@@ -42,3 +44,6 @@ Copy any folder, keep `name` = folder name, write a `description` that says *whe
 
 ## Where skills are discussed and shared (open)
 agentskills.io (spec + validator `skills-ref`), github.com/agentskills/agentskills, github.com/anthropics/skills (reference skills), skills.sh and skillmd.com (registries), community lists such as VoltAgent/awesome-agent-skills. Read others for patterns; don't import a skill that runs remote code without reading it.
+
+## Specialist agents (`.claude/agents/`, since V12)
+Subagents the main agent can call for one narrow job, each loading its skills first: `hadaf-forecaster` (one model experiment, walk-forward, never ships alone), `hadaf-ux-critic` (390 px review, ranked fixes, no edits), `hadaf-data-scout` (licence check → a `DATA_SOURCES.md` row). They learn by writing results to `docs/EXPERIMENTS.md`, `docs/DATA_SOURCES.md` and the research files in `docs/research/`.

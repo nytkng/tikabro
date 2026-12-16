@@ -43,7 +43,7 @@ None of these is fetched by the site at request time. They are for offline train
 |---|---|---|---|---|
 | **schochastics/football-data** (github.com/schochastics/football-data) | 1,237,935 results, 207 top-tier leagues + 20 international tournaments, 1888 to end of 2023, parquet (`data/results`), plus goal-time, formations and cards folders | README: "made available under the Open Data Commons Attribution License" (ODC-BY 1.0). No separate LICENSE file. | Elo / strength priors per league in `train.yml` (V6 §4.2). Credit "football-data by schochastics (ODC-BY)" on `/data` and `/ai`. The author asks users to drop a line or open an issue (a request, not a term). | Read the ODC-BY 1.0 text before shipping priors; ends in 2023, so recent seasons come from our own sealed record and openfootball. |
 | **TipsAudit predictions** (huggingface.co/datasets/tipsaudit/football-predictions-closing-odds-margins) | 7,390 pre-kick-off soccer 1X2 predictions (export of 2026-10-27, kick-offs from June 2026), 32 columns: fair probabilities, Pinnacle open/close prices, market margins, result, `record_hash` | **CC BY 4.0** (Hub card metadata and the maintainer's forum post) | Three-way benchmark on `/ai` (V6 §4.6): HADAF AI vs TipsAudit vs HADAF crowd on the same matches, n and Brier. Credit "TipsAudit (CC BY 4.0)". | The file has bookmaker names (`best_soft_book_*`) and odds: **never show bookmaker names, prices as offers, or links** (Law 18-05). Use only probabilities and results. |
-| **StatsBomb (Hudl) open data** (github.com/statsbomb/open-data, now hudl/open-data) | JSON events, lineups and 360 data for selected competitions | README "Terms & Conditions": when publishing research, analysis or insights based on it, state StatsBomb as the source and use their logo (Media Pack). Full terms are in `LICENSE.pdf`, **not read yet**. | Offline xG coefficients only (a few numbers in `lib/xg.json`, no data copied), if the terms allow it. | **Blocked until `LICENSE.pdf` is read**, especially commercial use, because HADAF plans paid plans (`hadaf-money`). |
+| **StatsBomb (Hudl) open data** (github.com/statsbomb/open-data, now hudl/open-data) | JSON events, lineups and 360 data for selected competitions | README "Terms & Conditions": when publishing research, analysis or insights based on it, state StatsBomb as the source and use their logo (Media Pack). Full terms are in `LICENSE.pdf`, **not read yet**. | Offline xG coefficients only (a few numbers in `lib/xg.json`, no data copied), if the terms allow it. | **FORBID** (read 2026-12-16: `LICENSE.pdf` §1.2.2 bans commercial exploitation of the data or any analysis derived from it). Commercial-safe xG set: Dynasty Scouting League 2024 (Apache 2.0). Details: `docs/research/2026-12-16-open-data.md`. |
 | **Tremor / Tremor Blocks** (tremor.so) | React dashboard components and blocks | Licence **not verified** this session (earlier docs say MIT/Apache). | Patterns only: we copy the idea into our own CSS/SVG, never their code or Recharts (JS budget). | Check the LICENSE in the official repo before copying any code verbatim. |
 
 Rule (from `hadaf-data-sources`): a source goes live only after its licence is read in full and recorded here, with the credit line shown where the data is used.
@@ -57,3 +57,20 @@ Rule (from `hadaf-data-sources`): a source goes live only after its licence is r
 | Lahman / Chadwick baseballdatabank | CC BY-SA 3.0 | yes, share-alike for derived DBs | seasons since 1871 |
 | nflverse | per dataset (FTN participation CC BY-SA 4.0) | check before adding | not harvested yet |
 | **Excluded**: Jeff Sackmann tennis | CC BY-NC-SA 4.0 | **no** | non-commercial only |
+
+## Licence review 2026-12-16 (V12, full evidence in `docs/research/2026-12-16-open-data.md`)
+| Source | Verdict | Note |
+|---|---|---|
+| ESPN public JSON | **DISPLAY-ONLY** | Disney terms: personal, non-commercial use; no automated copying into a database, no AI training. Live display at a low rate; never republish ESPN-derived rows to Hugging Face/GitHub; plan a fallback. ESPN has **no Algerian Ligue 1** (`soccer/alg.1` → 404). |
+| TheSportsDB free key `123` | **OWNER DECISION** | Terms updated 14/12/2026: the free key is for developing and testing; commercial use needs a paid plan ($9/month). No new uses until the owner decides. |
+| Wikidata | **ALLOW** (CC0) | Arabic/French/English names, birth date, position, nationality, Commons image ids (each image keeps its own licence). |
+| Reep register v0 | **ALLOW** (CC0) | 22,581 ESPN ↔ Wikidata player ids; frozen June 2026, use as seed. |
+| martj42 international results | **ALLOW** (CC0) | 47,914 national-team matches with named scorers. |
+| openfootball | **ALLOW** (CC0) | Algerian Ligue 1 results 2023-25 (no scorers). |
+| Fjelstul World Cup database | **ALLOW-WITH-CREDIT** (CC BY-SA 4.0) | share-alike on derived datasets. |
+| OpenLigaDB | **ALLOW-WITH-CREDIT** (ODbL) | |
+| football-data.org free tier | **ALLOW-WITH-CREDIT** | fixtures/results/tables, no players, 10 req/min. |
+| Dynasty Scouting League 2024 | **ALLOW** (Apache 2.0) | small African event set for xG training. |
+| Impect open data | **FORBID** | non-commercial. |
+| Transfermarkt (and CC0-labelled dumps of it), FBref/Sports Reference, Understat, European Soccer Database, API-Football free | **FORBID** | terms ban scraping/commercial use or the licence is not theirs to give. |
+| ClubElo API | **BLOCKED** | now needs a login; no licence page found. |
