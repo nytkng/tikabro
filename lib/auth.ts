@@ -1,16 +1,10 @@
 // هوية اللاعب: كوكي موقّع HMAC (httpOnly). لا كلمة سر. الكود السري للاسترجاع يُخزَّن مُجزَّأ فقط.
 import {cookies} from "next/headers";
 import {db} from "./db";
-const enc=new TextEncoder();
-const hex=(b:ArrayBuffer)=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");
+import {hmac,hex,enc,COOKIE,cookieValue,verifyCookie} from "./playerSig";
+// التوقيع نفسو في playerSig.ts (بلا next/headers) باش الـ routes اللي تقرا الكوكي من الـ Request يتجرّبو بـ node --test
+export {COOKIE,cookieValue,verifyCookie};
 export const sha256=async(s:string)=>hex(await crypto.subtle.digest("SHA-256",enc.encode(s)));
-async function hmac(msg:string){
-  // PLAYER_SECRET إن وُجد، وإلا نشتق سرا من مفتاح الخدمة (لا يخرج أبدا)
-  const base=process.env.PLAYER_SECRET||("hadaf-player:"+(process.env.SUPABASE_SERVICE_KEY||"dev"));
-  const k=await crypto.subtle.importKey("raw",enc.encode(base),{name:"HMAC",hash:"SHA-256"},false,["sign"]);
-  return hex(await crypto.subtle.sign("HMAC",k,enc.encode(msg)));
-}
-export const COOKIE="hadaf_p";
 // علامة "داخل" بلا أي معلومة (ماشي httpOnly): الصفحة الثابتة "/" تقراها وتبعث اللاعبين المسجلين لـ /home.
 // الهوية الحقيقية تبقى في hadaf_p (httpOnly وموقّع). الـ middleware يصلّح العلامة في كل طلب.
 export const MARK="hadaf_in";
@@ -26,17 +20,8 @@ export async function unsignVal(s?:string){
   if(sig.length!==want.length)return null;let d=0;for(let j=0;j<want.length;j++)d|=sig.charCodeAt(j)^want.charCodeAt(j);
   return d===0?v:null;
 }
-export const cookieValue=async(id:string)=>`${id}.${await hmac(id)}`;
 export const cookieOpts={httpOnly:true,secure:true,sameSite:"lax" as const,path:"/",maxAge:60*60*24*365};
 export type Player={id:string;nick:string;hue:number|null;bio:string|null};
-export async function verifyCookie(v?:string):Promise<string|null>{
-  if(!v)return null;const i=v.lastIndexOf(".");if(i<1)return null;
-  const id=v.slice(0,i),sig=v.slice(i+1);
-  if(!/^[0-9a-f-]{36}$/.test(id))return null;
-  const want=await hmac(id);if(sig.length!==want.length)return null;
-  let d=0;for(let j=0;j<want.length;j++)d|=sig.charCodeAt(j)^want.charCodeAt(j); // مقارنة بوقت ثابت
-  return d===0?id:null;
-}
 export async function currentPlayer():Promise<Player|null>{
   try{
     const id=await verifyCookie((await cookies()).get(COOKIE)?.value);

@@ -111,3 +111,65 @@ export function periodEnd(paidMs: number, existingEnds: (string | null)[], now: 
   }
   return new Date(base + PERIOD_MS).toISOString();
 }
+
+// ───────────── خلق الـ checkout (خطوة 2b): اللاعب يضغط «اشترك» → نخلقو checkout عند Chargily → نبعثوه لصفحة الخلاص ─────────────
+// المرجع: https://dev.chargily.com/pay-v2/api-reference/checkouts/create (POST /checkouts، Bearer بالمفتاح السري، الرد فيه checkout_url).
+
+/** عنوان الـ API: التجربة تحت /test، الحي بلاه. */
+export const apiBase = (live: boolean) => live ? "https://pay.chargily.net/api/v2" : "https://pay.chargily.net/test/api/v2";
+
+/** صفحات الخلاص اللي نقبلو نبعثو ليها اللاعب (ما نتبعوش أي رابط يرجع من برا). */
+const PAY_HOSTS = new Set(["pay.chargily.dz", "pay.chargily.net", "pay.chargily.com"]);
+
+/** المفتاح يلبق للوضع؟ قبل PAYMENTS_LIVE نرفضو أي مفتاح حي (live_…) باش ما يتخلص حتى دينار بالغلط. */
+export const keyFitsMode = (key: string, live: boolean) => live || !/^live_/i.test(key.trim());
+
+/** قائمة اللاعبين اللي يقدرو يجربو الدفع في وضع التجربة (PAY_TESTERS = ids مفرّقين بفاصلة). ماشي سر. */
+export function testersOf(raw: string | null | undefined): Set<string> {
+  return new Set((raw ?? "").split(/[\s,]+/).map(s => s.trim().toLowerCase()).filter(s => UUID.test(s)));
+}
+
+export type Gate =
+  | { ok: true }
+  | { ok: false; status: number; error: "not_configured" | "live_key_refused" | "signed_out" | "test_only" | "bad_plan" | "no_price" };
+
+/** شكون يقدر يخلق checkout، بالترتيب. صافي باش يتجرّب. */
+export function checkoutGate(o: { key: string | null | undefined; live: boolean; playerId: string | null; testers: Set<string>; plan: unknown; amount: number | null }): Gate {
+  const key = (o.key ?? "").trim();
+  if (!key) return { ok: false, status: 503, error: "not_configured" };
+  if (!keyFitsMode(key, o.live)) return { ok: false, status: 503, error: "live_key_refused" };
+  if (!o.playerId) return { ok: false, status: 401, error: "signed_out" };
+  // في التجربة غير المجربين: وإلا أي واحد يدّي الذهبية بكارطة تجربة
+  if (!o.live && !o.testers.has(o.playerId)) return { ok: false, status: 403, error: "test_only" };
+  if (o.plan !== "gold" && o.plan !== "diamond") return { ok: false, status: 400, error: "bad_plan" };
+  if (!(Number.isInteger(o.amount) && (o.amount as number) >= 50)) return { ok: false, status: 503, error: "no_price" };
+  return { ok: true };
+}
+
+const LOCALES = new Set(["ar", "fr", "en"]);
+
+/** الـ body اللي نبعثوه لـ Chargily. الـ metadata هي اللي يقراها الـ webhook (parseEvent) باش يعرف اللاعب والباقة. */
+export function checkoutBody(o: { plan: "gold" | "diamond"; playerId: string; amount: number; lang: string; site: string }) {
+  const site = o.site.replace(/\/$/, "");
+  return {
+    amount: o.amount,
+    currency: "dzd",
+    success_url: `${site}/pricing?pay=ok`,
+    failure_url: `${site}/pricing?pay=fail`,
+    webhook_endpoint: `${site}/api/pay/chargily`,
+    description: `HADAF ${o.plan === "gold" ? "Gold" : "Diamond"} · 30 days`,
+    locale: LOCALES.has(o.lang) ? o.lang : "ar",
+    chargily_pay_fees_allocation: "merchant",
+    metadata: { player_id: o.playerId, plan: o.plan },
+  };
+}
+
+/** رابط صفحة الخلاص من رد Chargily. null إذا ماشي https عند Chargily. */
+export function readCheckoutUrl(j: unknown): string | null {
+  const u = j && typeof j === "object" ? (j as { checkout_url?: unknown }).checkout_url : null;
+  if (typeof u !== "string" || u.length > 500) return null;
+  try {
+    const x = new URL(u);
+    return x.protocol === "https:" && PAY_HOSTS.has(x.hostname) ? x.href : null;
+  } catch { return null; }
+}
