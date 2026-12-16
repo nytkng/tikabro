@@ -135,3 +135,10 @@ test("static home V13-2: the right/wrong board starts compact so matches show on
   assert.match(board,/if\(!exp\)\{el\.innerHTML=head\+big\+bar\+line\+/);
   assert.match(html,/\.sb\.mini\{/);
 });
+
+test("static home blueprint: gold sealed box says count out of 10 and links to verify, never accuracy or edge", ()=>{
+  assert.match(today,/function sealBox\(m\)/);assert.match(today,/\/verify\?q=/);
+  assert.doesNotMatch(today+html,/Edge:|\bROI\b|accuracy pick|Confidence:/);
+  const board=readFileSync(new URL("../public/s/board.js",import.meta.url),"utf8");
+  assert.match(board,/var ring=function\(v\)/);
+});

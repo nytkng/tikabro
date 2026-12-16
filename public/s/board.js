@@ -75,7 +75,9 @@ function render(){var t=T();if(doff>0){el.hidden=true;return}el.hidden=false;
  var sp=Object.keys(all.by).sort(function(a,b){return all.by[b].n-all.by[a].n});
  var chip=function(k,lbl,o){return '<button class="sbc'+(fs===k?" on":"")+'" data-f="'+k+'">'+lbl+(o?' <bdi dir="ltr">'+o.hit+'/'+(o.hit+o.miss)+'</bdi>':"")+'</button>'};
  var head='<div class="sbh"><h2 id="sb-h">'+(doff<0?t.ty:t.t)+'</h2><a href="/ai">'+t.all+'</a></div>';
- var big='<div class="sbn"><div class="k ok"><b dir="ltr">'+S.hit+'</b><span>✓ '+t.hit+'</span></div><div class="k no"><b dir="ltr">'+S.miss+'</b><span>✗ '+t.miss+'</span></div><div class="k wt"><b dir="ltr">'+(S.live+S.wait)+'</b><span>'+(S.live?'<span class="dot"></span>':"⏳ ")+t.pend+'</span></div></div>';
+ // حلقة صغيرة (بلوبرنت المالك 2026-12-16): نصيب كل خانة من مجموع اليوم، SVG بلا مكتبة
+ var ring=function(v){var c=2*Math.PI*14,f=S.n?Math.max(0,Math.min(1,v/S.n)):0;return '<svg class="rg" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="14"/><circle class="fg" cx="18" cy="18" r="14" stroke-dasharray="'+(c*f).toFixed(1)+' '+c.toFixed(1)+'"/></svg>'};
+ var big='<div class="sbn"><div class="k ok">'+ring(S.hit)+'<div><b dir="ltr">'+S.hit+'</b><span>✓ '+t.hit+'</span></div></div><div class="k no">'+ring(S.miss)+'<div><b dir="ltr">'+S.miss+'</b><span>✗ '+t.miss+'</span></div></div><div class="k wt">'+ring(S.live+S.wait)+'<div><b dir="ltr">'+(S.live+S.wait)+'</b><span>'+(S.live?'<span class="dot"></span>':"⏳ ")+t.pend+'</span></div></div></div>';
  var bar=S.n?'<div class="sbb" aria-hidden="true"><i class="ok" style="width:'+(S.hit*100/S.n)+'%"></i><i class="no" style="width:'+(S.miss*100/S.n)+'%"></i><i class="wt" style="width:'+((S.live+S.wait)*100/S.n)+'%"></i></div>':"";
  var line=S.done?'<p class="sbs">'+esc(t.of(S.hit,S.done))+' · <bdi dir="ltr">'+S.pct+'%</bdi>'+(S.strongN?' · '+esc(t.strong(S.strongHit,S.strongN)):"")+'</p>':'<p class="sbs">'+t.none+'</p>';
  // نهار بلا حتى توقع مختوم مازال: سطر واحد برك، بلا خانات فارغة
