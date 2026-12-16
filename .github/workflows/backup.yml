@@ -1,0 +1,58 @@
+# نسخة احتياطية كاملة (V12 §9): كل جداول public (اللاعبين، التوقعات، الاشتراكات، السجل…) كل أسبوع وعلى الطلب.
+# يقرا برك من Supabase، ما يمسح والو. الوجهة: dataset خاص في Hugging Face (backups/YYYY-MM-DD/) مع بصمة sha256،
+# ومن بعد ينزّلها من جديد ويتحقق. المعلومات الشخصية تبقى في المكان الخاص برك، ما تتنشرش.
+name: backup
+on:
+  schedule: [{cron: "17 3 * * 0"}]
+  workflow_dispatch:
+permissions: {contents: read}
+concurrency: {group: backup, cancel-in-progress: false}
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Export every public table (paged, read only)
+        env:
+          KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          URL: https://tyhlxkcyyysyabkyyxtb.supabase.co
+        run: |
+          set -euo pipefail
+          [ -n "${KEY:-}" ] || { echo "::error::secret SUPABASE_SERVICE_KEY is missing"; exit 1; }
+          H=(-H "apikey: $KEY")
+          case "$KEY" in sb_*) ;; *) H+=(-H "Authorization: Bearer $KEY");; esac
+          curl -sf --retry 2 --max-time 60 "${H[@]}" -H "Accept: application/openapi+json" "$URL/rest/v1/" -o openapi.json
+          python3 scripts/backup_tables.py plan openapi.json > tables.tsv
+          echo "tables: $(wc -l < tables.tsv)"
+          mkdir -p raw
+          while IFS=$'\t' read -r T ORD; do
+            i=0; got=0; total=""; Q="select=*"; [ -n "$ORD" ] && Q="$Q&order=$ORD"
+            while :; do
+              a=$((i*1000)); b=$((a+999))
+              code=$(curl -s -D "raw/h" -o "raw/$T-$i.json" -w '%{http_code}' --retry 2 --max-time 120 "${H[@]}" -H "Prefer: count=exact" -H "Range-Unit: items" -H "Range: $a-$b" "$URL/rest/v1/$T?$Q")
+              if [ "$code" = 416 ]; then echo '[]' > "raw/$T-$i.json"; break; fi
+              [ "$code" = 200 ] || [ "$code" = 206 ] || { echo "::error::$T page $i HTTP $code"; exit 1; }
+              total=$(tr -d '\r' < raw/h | awk -F/ 'tolower($0) ~ /^content-range/ {print $2}')
+              n=$(python3 -c 'import json,sys;print(len(json.load(open(sys.argv[1]))))' "raw/$T-$i.json")
+              got=$((got+n))
+              [ "$n" -eq 0 ] && break
+              [ -n "$total" ] && [ "$total" != "*" ] && [ "$got" -ge "$total" ] && break
+              i=$((i+1))
+            done
+            [ -n "$total" ] && [ "$total" != "*" ] && [ "$got" -ne "$total" ] && { echo "::error::$T got $got rows, expected $total"; exit 1; }
+            echo "$T: $got rows"
+          done < tables.tsv
+          rm -f raw/h
+      - name: Pack + manifest
+        run: |
+          set -euo pipefail
+          D=$(date -u +%F); echo "D=$D" >> "$GITHUB_ENV"
+          python3 scripts/backup_tables.py pack raw out "$D" >> "$GITHUB_STEP_SUMMARY"
+          du -sh "out/$D"
+      - name: Private copy on Hugging Face + verify
+        env: {HF_TOKEN: "${{ secrets.HF_TOKEN }}"}
+        run: |
+          set -euo pipefail
+          python3 -m pip install --quiet --disable-pip-version-check "huggingface_hub==0.26.2"
+          python3 scripts/backup_hf.py out "$D"
