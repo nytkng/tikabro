@@ -1,5 +1,5 @@
-// قسائم محفوظة في الجهاز + تقييم كل اختيار من النتيجة.
-export type SavedLeg={id:string;pick:string;odds:string;h:string;a:string;lg:string;ko:string;p:[number,number,number];mk?:number[]};
+// قوائم توقعات محفوظة في الجهاز + تقييم كل اختيار من النتيجة.
+export type SavedLeg={id:string;pick:string;odds?:string;h:string;a:string;lg:string;ko:string;p:[number,number,number];mk?:number[]};
 export type SavedSlip={id:string;at:string;legs:SavedLeg[]};
 import {goalProb} from "./markets";
 export const SLIPS_KEY="hadaf_slips_v1";

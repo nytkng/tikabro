@@ -1,4 +1,4 @@
-// لوحة القيم (مشتركة بين /value و ملخص /me): نفس القاعدة المتعلّمة ونفس المعايرة، ونفس الذاكرة المؤقتة.
+// لوحة "الـ AI ضد السوق" (مشتركة بين /value و ملخص /me): نفس القاعدة المتعلّمة ونفس المعايرة، ونفس الذاكرة المؤقتة.
 import {db,dbAll} from "./db";
 import {memo} from "./memo";
 import {calTable,calibrate} from "./arena";
@@ -21,6 +21,8 @@ export async function valueBoard(){
   const ct=await calTable();
   const H=(hist||[]).map(r=>cal(ct,r));
   const L=learn(H.map(row));const rule:Rule=L.rule;
-  const ups=(up||[]).map(r=>cal(ct,r)).map(r=>({r,v:best(r,rule)})).filter(x=>x.v).sort((a,b)=>b.v!.g-a.v!.g);
+  // الجاية برك: نحّيو أي ماتش بدا (الذاكرة المؤقتة تقدر تخلّي ماتش بدا قبل دقيقة)
+  const t0=Date.now();
+  const ups=(up||[]).filter(r=>Date.parse(r.kickoff)>t0&&!r.outcome).map(r=>cal(ct,r)).map(r=>({r,v:best(r,rule)})).filter(x=>x.v).sort((a,b)=>b.v!.g-a.v!.g);
   return {H,L,rule,ups};
 }

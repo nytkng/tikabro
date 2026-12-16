@@ -4,12 +4,12 @@ import {db} from "@/lib/db";
 import {memo} from "@/lib/memo";
 type A={grp:string;cal_a:number;cal_active:boolean;cal_n:number|null;ll_raw:number|null;ll_cal:number|null;w_mkt:number;mkt_active:boolean;mkt_n:number|null;brier_model:number|null;brier_market:number|null;brier_blend:number|null};
 const TX={
- ar:{t:"ساحة النماذج",d:"الذكاء الاصطناعي يجرّب تحسينات جديدة كل ليلة على الماتشات اللي فاتت. أي تحسين ما يتفعّلش حتى يغلب النسخة الحالية بالأرقام. والأسعار تاع البوكماكر (DraftKings) تتختم مع كل توقع، باش نقارنو بصح: شكون أذكى، الـ AI ولا السوق؟",
-   cal:"المعايرة",mk:"ضد البوكماكر",on:"مفعّلة",off:"تحت التجربة",ai:"الـ AI",mkt:"السوق",bl:"المزيج",n:"ماتش",gain:"تحسّن",wait:"نجمعو الأسعار المختومة… النتيجة تبان بعد 60 ماتش.",low:"الأقل = أحسن"},
- fr:{t:"Arène des modèles",d:"Chaque nuit, l'IA teste des améliorations sur les matchs passés. Aucune n'est activée tant qu'elle ne bat pas la version actuelle. Les cotes des bookmakers (DraftKings) sont scellées avec chaque prono pour une vraie comparaison : qui est le plus fort, l'IA ou le marché ?",
-   cal:"Calibration",mk:"Contre les bookmakers",on:"active",off:"en test",ai:"IA",mkt:"Marché",bl:"Mélange",n:"matchs",gain:"gain",wait:"Collecte des cotes scellées… résultat après 60 matchs.",low:"plus bas = meilleur"},
- en:{t:"Model arena",d:"Every night the AI tests improvements on past matches. Nothing is switched on until it beats the current version. Bookmaker prices (DraftKings) are sealed with every forecast, so the comparison is real: who is smarter, the AI or the market?",
-   cal:"Calibration",mk:"Versus the bookmakers",on:"on",off:"testing",ai:"AI",mkt:"Market",bl:"Blend",n:"matches",gain:"gain",wait:"Collecting sealed prices… result after 60 matches.",low:"lower = better"}};
+ ar:{t:"ساحة النماذج",d:"الذكاء الاصطناعي يجرّب تحسينات جديدة كل ليلة على الماتشات اللي فاتت. أي تحسين ما يتفعّلش حتى يغلب النسخة الحالية بالأرقام. وتقدير السوق (للمقارنة برك) يتختم مع كل توقع، باش نقارنو بصح: شكون أذكى، الـ AI ولا السوق؟",
+   cal:"المعايرة",mk:"ضد السوق",on:"مفعّلة",off:"تحت التجربة",ai:"الـ AI",mkt:"السوق",bl:"المزيج",n:"ماتش",gain:"تحسّن",wait:"نجمعو تقديرات السوق المختومة… النتيجة تبان بعد 60 ماتش.",low:"الأقل = أحسن"},
+ fr:{t:"Arène des modèles",d:"Chaque nuit, l'IA teste des améliorations sur les matchs passés. Aucune n'est activée tant qu'elle ne bat pas la version actuelle. L'estimation du marché (pour comparaison seulement) est scellée avec chaque prono pour une vraie comparaison : qui est le plus fort, l'IA ou le marché ?",
+   cal:"Calibration",mk:"Contre le marché",on:"active",off:"en test",ai:"IA",mkt:"Marché",bl:"Mélange",n:"matchs",gain:"gain",wait:"Collecte des estimations du marché scellées… résultat après 60 matchs.",low:"plus bas = meilleur"},
+ en:{t:"Model arena",d:"Every night the AI tests improvements on past matches. Nothing is switched on until it beats the current version. The market estimate (for comparison only) is sealed with every forecast, so the comparison is real: who is smarter, the AI or the market?",
+   cal:"Calibration",mk:"Versus the market",on:"on",off:"testing",ai:"AI",mkt:"Market",bl:"Blend",n:"matches",gain:"gain",wait:"Collecting sealed market estimates… result after 60 matches.",low:"lower = better"}};
 const GN:Record<string,{ar:string;fr:string;en:string}>={soccer:{ar:"كرة القدم",fr:"Football",en:"Football"},"college-basketball":{ar:"كرة السلة الجامعية",fr:"Basket universitaire",en:"College basketball"},
  "college-hockey":{ar:"الهوكي الجامعي",fr:"Hockey universitaire",en:"College hockey"},nba:{ar:"NBA",fr:"NBA",en:"NBA"},nhl:{ar:"NHL",fr:"NHL",en:"NHL"}};
 export default async function ArenaRecord({lang}:{lang:string}){

@@ -2,7 +2,7 @@
 import {getLang} from "@/lib/lang";
 import MySlips from "@/components/MySlips";
 import type {Lang} from "@/lib/i18n";
-const TITLE:Record<string,string>={ar:"قسائمي",fr:"Mes tickets",en:"My slips"};
+const TITLE:Record<string,string>={ar:"قوائمي",fr:"Mes listes",en:"My lists"};
 export async function generateMetadata(){const l=await getLang();return {title:TITLE[l]||TITLE.ar}}
 export default async function Slips(){
   const lang=await getLang() as Lang;
