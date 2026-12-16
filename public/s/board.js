@@ -35,15 +35,15 @@ var D=root.document,SUPA="https://tyhlxkcyyysyabkyyxtb.supabase.co",KEY="sb_publ
 var TX={
  ar:{t:"🎯 الـ AI في آخر 24 ساعة: صاب ولا غلط؟",ty:"🎯 الـ AI البارح: صاب ولا غلط؟",hit:"صاب",miss:"غلط",pend:"مازال",live:"جاري",of:function(a,b){return a+" صحاح من "+b+" كملو"},
   strong:function(a,b){return "المرشحين القويين: "+a+" من "+b},none:"مازال حتى ماتش ما كمل. النتائج تبان هنا وحدها كي تكمل.",all:"السجل الكامل ←",
-  ai:"الـ AI قال",now:"حاليا",with:"مع الـ AI",against:"ضد الـ AI",more:"شوف الكل",less:"قلّل",women:"👩 النسائي",allS:"الكل",
+  ai:"الـ AI قال",now:"حاليا",with:"مع الـ AI",against:"ضد الـ AI",more:"شوف الكل",det:"التفاصيل: شكون صاب وشكون غلط ↓",hide:"خبّي التفاصيل ↑",less:"قلّل",women:"👩 النسائي",allS:"الكل",
   tHit:"🎯 صاب!",tMiss:"✗ غلط",kick:"يبدا",fair:"كل التوقعات مختومة قبل البداية. نوريو اللي صاب واللي غلط بجوج."},
  fr:{t:"🎯 L'IA ces dernières 24 h : juste ou faux ?",ty:"🎯 L'IA hier : juste ou faux ?",hit:"Juste",miss:"Faux",pend:"En attente",live:"En cours",of:function(a,b){return a+" justes sur "+b+" terminés"},
   strong:function(a,b){return "Grands favoris : "+a+" sur "+b},none:"Aucun match terminé pour l'instant. Les résultats s'affichent ici tout seuls.",all:"Bilan complet →",
-  ai:"L'IA a dit",now:"Pour l'instant",with:"avec l'IA",against:"contre l'IA",more:"Tout voir",less:"Réduire",women:"👩 Féminin",allS:"Tous",
+  ai:"L'IA a dit",now:"Pour l'instant",with:"avec l'IA",against:"contre l'IA",more:"Tout voir",det:"Détails : justes et ratés ↓",hide:"Masquer les détails ↑",less:"Réduire",women:"👩 Féminin",allS:"Tous",
   tHit:"🎯 Juste !",tMiss:"✗ Raté",kick:"Début",fair:"Tous les pronostics sont scellés avant le coup d'envoi. On montre les justes et les faux."},
  en:{t:"🎯 The AI, last 24 hours: right or wrong?",ty:"🎯 The AI yesterday: right or wrong?",hit:"Right",miss:"Wrong",pend:"Pending",live:"Live",of:function(a,b){return a+" right out of "+b+" finished"},
   strong:function(a,b){return "Strong favourites: "+a+" of "+b},none:"No match has finished yet. Results appear here on their own.",all:"Full record →",
-  ai:"AI said",now:"Right now",with:"with the AI",against:"against the AI",more:"See all",less:"Show less",women:"👩 Women",allS:"All",
+  ai:"AI said",now:"Right now",with:"with the AI",against:"against the AI",more:"See all",det:"Details: right and wrong picks ↓",hide:"Hide details ↑",less:"Show less",women:"👩 Women",allS:"All",
   tHit:"🎯 Right!",tMiss:"✗ Wrong",kick:"Starts",fair:"Every prediction is sealed before kick-off. We show the right ones and the wrong ones."}};
 function cookie(n){var m=new RegExp("(?:^|;\\s*)"+n+"=([^;]+)").exec(D.cookie);return m?decodeURIComponent(m[1]):null}
 function dz(o){return new Date(Date.now()+o*864e5).toLocaleDateString("en-CA",{timeZone:"Africa/Algiers"})}
@@ -69,6 +69,7 @@ function row(m){var t=T(),s=state(m),pick=m.pk==="away"?m.a:m.h,pp=m.pp!=null?Ma
   '<div class="sbm"><span class="tn">'+img(m.hl)+'<span>'+esc(m.h)+'</span></span>'+mid+'<span class="tn">'+img(m.al)+'<span>'+esc(m.a)+'</span></span></div>'+
   '<div class="sbp">'+t.ai+': <b>'+esc(pick)+'</b>'+(pp?' <bdi dir="ltr">'+pp+'%</bdi>':"")+mark+'</div></a>'}
 function filt(m){return !fs||(fs==="w"?!!m.w:m.s===fs)}
+var exp=false;
 function render(){var t=T();if(doff>0){el.hidden=true;return}el.hidden=false;
  var S=sum(rows,filt),all=sum(rows);
  var sp=Object.keys(all.by).sort(function(a,b){return all.by[b].n-all.by[a].n});
@@ -84,7 +85,10 @@ function render(){var t=T();if(doff>0){el.hidden=true;return}el.hidden=false;
   return '<button role="tab" aria-selected="'+(tab===x[0])+'" class="'+(tab===x[0]?"on ":"")+x[0]+'" data-t="'+x[0]+'">'+x[1]+' <bdi dir="ltr">'+x[2]+'</bdi></button>'}).join("")+'</div>';
  var l=order(rows.filter(filt),tab),cut=open?l:l.slice(0,3);
  var list='<div class="sbl2">'+(cut.length?cut.map(row).join(""):'<p class="sbs">'+t.none+'</p>')+'</div>'+(l.length>3?'<button class="sbx" data-x="1">'+(open?t.less:t.more+' <bdi dir="ltr">('+l.length+')</bdi>')+'</button>':"");
- el.innerHTML=head+big+bar+line+chips+tabs+list+'<p class="sbq">🔒 '+t.fair+'</p>';tick3()}
+ // V13-2: مضغوطة في الأول (الماتشات هوما اللي يبانو في أول شاشة)، والتفاصيل بضغطة
+ el.classList.toggle("mini",!exp);
+ if(!exp){el.innerHTML=head+big+bar+line+'<button class="sbx" data-d="1" aria-expanded="false">'+t.det+'</button>';tick3();return}
+ el.innerHTML=head+big+bar+line+chips+tabs+list+'<button class="sbx" data-d="1" aria-expanded="true">'+t.hide+'</button><p class="sbq">🔒 '+t.fair+'</p>';tick3()}
 // عدّاد يتحرك من الرقم القديم للجديد (فكرة NumberTicker تاع Magic UI، MIT): كي يكمل ماتش تشوف الرقم يطلع
 var nums=[];function tick3(){var bs=el.querySelectorAll(".sbn b"),rm=root.matchMedia&&root.matchMedia("(prefers-reduced-motion: reduce)").matches;
  Array.prototype.forEach.call(bs,function(b,i){var to=+b.textContent||0,from=nums[i]==null?to:nums[i];nums[i]=to;if(from===to||rm||!root.requestAnimationFrame)return;
@@ -110,7 +114,7 @@ function tick(){clearTimeout(timer);var hot=rows.some(function(m){return m.st===
 el.addEventListener("click",function(e){var a=e.target.closest("a.sbr[data-alt]");if(!a||e.ctrlKey||e.metaKey||e.shiftKey||e.button)return;e.preventDefault();
  fetch(a.getAttribute("href"),{method:"HEAD"}).then(function(r){location.href=r.ok?a.getAttribute("href"):a.getAttribute("data-alt")}).catch(function(){location.href=a.getAttribute("data-alt")})});
 el.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;
- if(b.hasAttribute("data-t")){tab=b.getAttribute("data-t");open=false}else if(b.hasAttribute("data-f")){fs=b.getAttribute("data-f");open=false}else if(b.hasAttribute("data-x"))open=!open;render()});
+ if(b.hasAttribute("data-t")){tab=b.getAttribute("data-t");open=false}else if(b.hasAttribute("data-f")){fs=b.getAttribute("data-f");open=false}else if(b.hasAttribute("data-x"))open=!open;else if(b.hasAttribute("data-d"))exp=!exp;render()});
 ["pointerdown","keydown","scroll","visibilitychange"].forEach(function(e){D.addEventListener(e,function(){last=Date.now()},{passive:true})});
 D.addEventListener("visibilitychange",function(){if(!D.hidden)load()});
 // today.js يقول اللغة والنهار (البارح/اليوم/غدوة)
