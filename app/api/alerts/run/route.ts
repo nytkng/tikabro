@@ -2,17 +2,15 @@
 // محمي بـ CRON_SECRET. الإرسال الفعلي يتكفل بيه /api/push/send.
 import {NextResponse} from "next/server";
 import {db,dbRaw} from "@/lib/db";
+import {cronGuard} from "@/lib/cronAuth";
 
-const same=(a:string,b:string)=>{if(a.length!==b.length)return false;let r=0;for(let i=0;i<a.length;i++)r|=a.charCodeAt(i)^b.charCodeAt(i);return r===0};
 const pct=(x:number|null)=>x==null?null:(x>1?x:x*100);
 
 type F={endpoint:string;team:string;min_pct:number;lang:string|null};
 type P={match_id:string;home:string;away:string;kickoff:string;p_home:number|null;p_draw:number|null;p_away:number|null};
 
 export async function GET(req:Request){
-  const secret=process.env.CRON_SECRET?.trim();if(!secret)return NextResponse.json({error:"CRON_SECRET not set"},{status:503});
-  const got=(req.headers.get("authorization")||"").replace(/^Bearer\s+/i,"").trim();
-  if(!same(got,secret))return NextResponse.json({error:"unauthorized"},{status:401});
+  const denied=cronGuard(req);if(denied)return denied;
 
   const now=new Date(),until=new Date(now.getTime()+6*3600*1000);
   const follows=(await db<F[]>("push_team_follows?select=endpoint,team,min_pct,push_subs(lang)&limit=5000"))||[];

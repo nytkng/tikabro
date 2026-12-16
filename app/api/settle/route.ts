@@ -3,15 +3,11 @@
 export const dynamic="force-dynamic";
 import {NextResponse} from "next/server";
 import {db,dbRaw} from "@/lib/db";
+import {cronGuard} from "@/lib/cronAuth";
 
 type P={match_id:string;league:string;kickoff:string;p_home:number|null;p_draw:number|null;p_away:number|null};
 const LIMIT=20; // حد الطلبات الفرعية في Cloudflare المجاني = 50 (20 ESPN + 20 PATCH + 2)
 
-function same(a:string,b:string){
-  if(a.length!==b.length)return false;
-  let d=0;for(let i=0;i<a.length;i++)d|=a.charCodeAt(i)^b.charCodeAt(i);
-  return d===0;
-}
 
 async function result(p:P):Promise<{rh:number;ra:number}|"skip">{
   const sport=p.league==="nba"||p.league==="wnba"?"basketball":p.league==="nhl"?"hockey":p.league==="nfl"?"football":p.league==="mlb"?"baseball":"soccer";
@@ -29,10 +25,7 @@ async function result(p:P):Promise<{rh:number;ra:number}|"skip">{
 }
 
 export async function GET(req:Request){
-  const secret=process.env.CRON_SECRET?.trim();
-  if(!secret)return NextResponse.json({error:"CRON_SECRET not set"},{status:503});
-  const got=(req.headers.get("authorization")||"").replace(/^Bearer\s+/i,"").trim();
-  if(!same(got,secret))return NextResponse.json({error:"unauthorized"},{status:401});
+  const denied=cronGuard(req);if(denied)return denied;
 
   // ميزانية الطلبات الفرعية في Cloudflare المجاني = 50: 4 ثابتة + 34 تسجيل من الجدول + 4×2 من ESPN مباشرة.
   const before=new Date(Date.now()-2*3600e3).toISOString();

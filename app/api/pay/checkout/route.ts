@@ -15,7 +15,8 @@ const J = (b: object, status = 200) => Response.json(b, { status, headers: { "Ca
 function cookieOf(req: Request, name: string): string | undefined {
   for (const part of (req.headers.get("cookie") ?? "").split(";")) {
     const i = part.indexOf("=");
-    if (i > 0 && part.slice(0, i).trim() === name) return decodeURIComponent(part.slice(i + 1).trim());
+    // كوكي مكسور (%E0…) يرمي URIError: نعتبروه ماكانش (401) بلاصة 500
+    if (i > 0 && part.slice(0, i).trim() === name) { try { return decodeURIComponent(part.slice(i + 1).trim()); } catch { return undefined; } }
   }
 }
 
