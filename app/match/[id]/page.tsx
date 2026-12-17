@@ -9,6 +9,8 @@ import LiveRefresh from "@/components/LiveRefresh";
 export const dynamic="force-dynamic";
 import Crest from "@/components/Crest";
 import {pickOf} from "@/lib/model";
+import {applySeal,sealedCardText,liveCall,stampOf,SEAL_SELECT,type SealRow} from "@/lib/matchView";
+import {SealedCard,ThreeWay} from "./Radar";
 import {currentPlayer} from "@/lib/auth";
 import {db} from "@/lib/db";
 import Markets from "@/components/Markets";
@@ -23,28 +25,27 @@ import FollowMatch from "@/components/FollowMatch";
 import TeamAlerts from "@/components/TeamAlerts";
 import {sha256} from "@/lib/auth";
 import {headers} from "next/headers";
-import ProbRing from "@/components/ui/ProbRing";
-import Seal from "@/components/ui/Seal";
 import {leagueTrust} from "@/lib/trust";
 import GoalMarkets from "@/components/GoalMarkets";
 import MarketVsAI from "@/components/MarketVsAI";
 import {calTable,calibrate} from "@/lib/arena";
 import Countdown from "@/components/ui/Countdown";
-import NotchWidgets from "@/components/ui/NotchWidgets";
 import StickyScore from "./StickyScore";
 import JsonLd from "@/components/JsonLd";
 import {matchMeta,sportsEventLd,SITE_URL} from "@/lib/seo";
 import type {Metadata} from "next";
 import {getLang} from "@/lib/lang";
 import {t,locOf,leagueOf,type Key} from "@/lib/i18n";
-import {ProbTiles,Sparkline,Radar,PercentileBars,Momentum,FormBoxes} from "@/components/viz/Viz";
+import {Sparkline,Radar,PercentileBars,Momentum,FormBoxes} from "@/components/viz/Viz";
 import {probHistory,teamViz} from "@/components/viz/data";
 const TABS=["pred","stats","h2h","line"] as const;type Tab=typeof TABS[number];
 export async function generateMetadata({params}:{params:Promise<{id:string}>}):Promise<Metadata>{
   const key=decodeURIComponent((await params).id);const eid=key.split(":")[1]||"";
   const m=/^\d{3,12}$/.test(eid)?await matchFromDB(eid).catch(()=>null):null;
   if(!m)return {metadataBase:new URL(SITE_URL),title:{absolute:"توقع مباراة | هدف"},robots:{index:false}};
-  return {metadataBase:new URL(SITE_URL),...matchMeta(m)};
+  // الوصف لازم يقول نفس رقم الختم اللي في الصفحة (ثغرة #1)
+  const seal=m.sample?null:(await db<SealRow[]>(`predictions?match_id=eq.${eid}&select=${SEAL_SELECT}&limit=1`).catch(()=>null))?.[0]??null;
+  return {metadataBase:new URL(SITE_URL),...matchMeta(applySeal(m,seal))};
 }
 export default async function MatchPage({params,searchParams}:{params:Promise<{id:string}>;searchParams:Promise<{tab?:string}>}){
   const {id}=await params;const tq=(await searchParams).tab;const tab:Tab=(TABS as readonly string[]).includes(tq||"")?tq as Tab:"pred";const key=decodeURIComponent(id);const lang=await getLang();const W=(x:string)=>t(lang,"win",{t:x}),DR=t(lang,"draw");
@@ -61,15 +62,15 @@ export default async function MatchPage({params,searchParams}:{params:Promise<{i
     // بلا جدول ترتيب: نفس النموذج من نتائجنا المخزنة
     if(!done){try{const g=await dbGoals(eid0,m.slug);if(g){const f=predictDCFull(g.h,g.a,{avg:g.avg});m={...m,probs:f.p,ext:f.ext}}}catch{}}}
   if(!m)return <div className="text-mute py-20 text-center">{t(lang,"m.notfound")} <a className="underline" href="/home">{t(lang,"m.back")}</a></div>;
-  const p=m.probs;const pk=p?pickOf(p):null;
-  const me=await currentPlayer();
   const eid=key.split(":")[1];
+  // الختم أولا: من هنا لتحت كل نسبة في الصفحة (البطاقة، علاش؟، ما بعد الماتش، المشاركة) تجي من سطر الختم كي يكون موجود
+  const sealRow=m.sample?null:(await db<SealRow[]>(`predictions?match_id=eq.${eid}&select=${SEAL_SELECT}&limit=1`).catch(()=>null))?.[0]??null;
+  m=applySeal(m,sealRow);
+  const me=await currentPlayer();
   const mine=me&&!m.sample?(await db<{pick:"home"|"draw"|"away"}[]>(`picks?player_id=eq.${me.id}&match_id=eq.${eid}&select=pick&limit=1`))?.[0]?.pick??null:null;
   const myConf=mine?(await db<{conf:number}[]>(`pick_conf?player_id=eq.${me!.id}&match_id=eq.${eid}&select=conf&limit=1`).catch(()=>null))?.[0]?.conf??null:null;
   const open=m.state==="pre"&&!m.sample;
-  const sealRow=m.sample?null:(await db<{p_home:number;p_draw:number|null;p_away:number;model_version:string;created_at:string}[]>(`predictions?match_id=eq.${eid}&select=p_home,p_draw,p_away,model_version,created_at&limit=1`))?.[0]??null;
-  const sc=(x:number)=>Math.round(x<=1?x*100:x);
-  const pp=sealRow&&m.sport==="football"?{h:sc(sealRow.p_home),d:sc(sealRow.p_draw??0),a:100-sc(sealRow.p_home)-sc(sealRow.p_draw??0)}:p;
+  const pp=m.probs??null;
   type MkRow={p_btts:number;p_over25:number;lam_h?:number|null;lam_a?:number|null};
   const mkQ=`prediction_markets?match_id=eq.${eid}&select=p_btts,p_over25`;
   const mkRow=m.sport==="football"&&!m.sample&&/^\d{3,12}$/.test(eid||"")?(await db<MkRow[]>(mkQ+",lam_h,lam_a").catch(()=>db<MkRow[]>(mkQ)).catch(()=>null))?.[0]??null:null;
@@ -96,6 +97,13 @@ export default async function MatchPage({params,searchParams}:{params:Promise<{i
   const aiLabel=pk2==="h"?W(m.home):pk2==="a"?W(m.away):DR;
   // الخط لازم يوصل لنفس الرقم اللي في البطاقات (المختوم ولا الحالي)، ماشي لآخر لقطة مخزنة برك
   const aiPct=pp&&pk2?pp[pk2]:0;
+  // البطاقة الذهبية: الحكم V9 + العدد من 10 + الحالة (مؤقت وقت الماتش، ✓/✗ من التسوية الرسمية برك)
+  const three=hasDraw&&!!pp&&pp.d>0;
+  const card=pp?sealedCardText(pp,{home:m.home,away:m.away,lang,sealed,three}):null;
+  const lcall=sealed?liveCall(m.state,m.score,pk2):null;
+  const stamp=stampOf(sealRow,m.state);
+  const sealedAt=sealRow?new Date(sealRow.created_at).toLocaleString(locOf(lang),{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit",timeZone:"Africa/Algiers"}):null;
+  const Score=({s,cls}:{s:[number,number];cls:string})=><span className={"inline-flex items-center gap-2 tabular-nums "+cls}><bdi dir="ltr">{s[0]}</bdi><span aria-hidden className="text-mute/70 text-[.6em]">-</span><bdi dir="ltr">{s[1]}</bdi></span>;
   const sp=TEAM_SPORTS.filter(s=>key.split(":")[0].startsWith(s+"-")).sort((a,b)=>b.length-a.length)[0]||key.split("-")[0];const ids=m.sample?null:await teamIds(eid0).catch(()=>null);
   const [hist,viz]=await Promise.all([pk2&&!m.sample?probHistory(`${sp}:${eid0}`,pk2):null,ids&&(tab==="stats"||tab==="h2h")?teamViz(sp,ids,m,lang):null]);
   // الفورمة ضد الترتيب: فريق تحت في الجدول ربح ≥2 أكثر في آخر 5
@@ -117,54 +125,50 @@ export default async function MatchPage({params,searchParams}:{params:Promise<{i
    <LiveRefresh on={live} every={45}/>
    <StickyScore><div className="flex items-center gap-2 px-3 h-12 text-[13px]">
      <Crest name={m.home} size={22} logo={m.homeLogo}/><bdi className="truncate flex-1 text-white">{m.home}</bdi>
-     <b dir="ltr" className={"scoreboard rounded-md px-2.5 leading-7 font-display text-base tabular-nums "+(live?"text-pink":"text-white")}>{m.score?`${m.score[0]} - ${m.score[1]}`:kt}</b>
+     <b className={"scoreboard rounded-md px-2.5 leading-7 font-display text-base "+(live?"text-[#FF6B6B]":"text-white")}>{m.score?<Score s={m.score} cls=""/>:<bdi dir="ltr">{kt}</bdi>}</b>
      <bdi className="truncate flex-1 text-white text-end">{m.away}</bdi><Crest name={m.away} size={22} logo={m.awayLogo}/></div></StickyScore>
-   <div className="flex flex-wrap items-center justify-between gap-2">
-    <a href={leagueHref(key,m.slug,m.league)} className="chip hover:text-white">{m.leagueLogo?<img src={m.leagueLogo} alt="" width={18} height={18} referrerPolicy="no-referrer" className="w-[18px] h-[18px] object-contain"/>:null}<bdi className="truncate max-w-[190px]">{leagueOf(m,lang)}</bdi></a>
-    {!m.sample&&!post&&<FollowMatch id={eid} mkey={key} lang={lang}/>}
-    {!m.sample&&!post&&<TeamAlerts home={m.home} away={m.away} lang={lang}/>}
-    {!m.sample&&<a href={`/live/${encodeURIComponent(key)}`} className="chip hover:text-white hover:bg-hover">{t(lang,"m.live_mode")}</a>}
-   </div>
-   <section id="stage" className="stage relative overflow-hidden rounded-[22px] px-4 pt-6 pb-5 sm:p-8">
-    <div className="relative grid grid-cols-[1fr_auto_1fr] items-start gap-3">
+   {/* المسرح (V13-5): الدوري + شارة المباشر فوق، شعارين كبار، نتيجة ضخمة تتبع جهة الفرق (الدار يمين في العربية) */}
+   <section id="stage" className="stage relative overflow-hidden rounded-[24px] px-4 pt-4 pb-6 sm:p-8">
+    <div className="relative flex items-center justify-between gap-2 mb-5">
+     <a href={leagueHref(key,m.slug,m.league)} className="inline-flex items-center gap-2 min-w-0 text-[12px] font-semibold text-[#C9CCE0] hover:text-white">{m.leagueLogo?<img src={m.leagueLogo} alt="" width={18} height={18} referrerPolicy="no-referrer" className="w-[18px] h-[18px] object-contain"/>:null}<bdi className="truncate max-w-[200px]">{leagueOf(m,lang)}</bdi></a>
+     {live?<span className="live-pill shrink-0 inline-flex items-center gap-1.5 rounded-full px-3 h-7 text-[12px] font-bold"><i aria-hidden className="live-dot live-dot-w !mb-0"/>{t(lang,"live")}</span>
+     :post?<span className="shrink-0 rounded-full bg-white/8 px-3 h-7 inline-flex items-center text-[12px] font-semibold text-[#C9CCE0]">{t(lang,"final")}</span>
+     :<span className="shrink-0 text-[11px] text-mute">{kd}</span>}
+    </div>
+    <div className="relative grid grid-cols-[1fr_auto_1fr] items-start gap-2">
      {side(0)}
-     <div className="flex flex-col items-center gap-2 pt-3">
-      <div className="scoreboard rounded-xl px-4 py-2 min-w-[112px] text-center">
-       {m.score?<b dir="ltr" className={"font-display text-[40px] leading-none tabular-nums "+(live?"text-pink":"text-white")}>{m.score[0]}<span className="text-mute mx-1.5">:</span>{m.score[1]}</b>
-       :<b className="font-display text-[34px] leading-none text-white tabular-nums">{kt}</b>}
-      </div>
-      {live?<span className="inline-flex items-center gap-2 text-pink text-sm font-semibold"><i className="live-dot !mb-0"/>{m.clock&&m.clock!=="0'"?<bdi dir="ltr">{m.clock}</bdi>:t(lang,"live")}</span>
-      :post?<span className="text-xs text-mute rounded-full bg-white/5 px-3 py-1">{t(lang,"final")}</span>
-      :<><span className="text-[11px] text-mute text-center">{kd}</span><Countdown lang={lang} to={m.kickoff} className="text-white text-sm font-semibold tabular-nums"/></>}
+     <div className="flex flex-col items-center gap-2.5 pt-4">
+      {m.score?<b className={"font-display text-[56px] sm:text-[68px] leading-none "+(live?"text-white drop-shadow-[0_0_22px_rgba(255,77,77,.35)]":"text-white")}><Score s={m.score} cls=""/></b>
+      :<b className="font-display text-[40px] leading-none text-white tabular-nums"><bdi dir="ltr">{kt}</bdi></b>}
+      {live?<span className="live-pill inline-flex items-center gap-1.5 rounded-full px-3 h-7 text-[13px] font-bold"><i aria-hidden className="live-dot live-dot-w !mb-0"/>{m.clock&&m.clock!=="0'"?<bdi dir="ltr">{m.clock}</bdi>:t(lang,"live")}</span>
+      :post?null
+      :<Countdown lang={lang} to={m.kickoff} className="text-white text-sm font-semibold tabular-nums"/>}
      </div>
      {side(1)}
     </div>
    </section>
+   {!m.sample&&<div className="flex flex-wrap items-center gap-2 -mt-1">
+    {!post&&<FollowMatch id={eid} mkey={key} lang={lang}/>}
+    {!post&&<TeamAlerts home={m.home} away={m.away} lang={lang}/>}
+    <a href={`/live/${encodeURIComponent(key)}`} className="chip hover:text-white hover:bg-hover">{t(lang,"m.live_mode")}</a>
+   </div>}
    {diverge&&<div role="note" className="flex flex-wrap items-center gap-2.5 rounded-xl border border-line bg-s2 px-3 py-2.5 text-[13px] leading-6"><span className="shrink-0 inline-flex items-center gap-1 rounded-full bg-loss/10 text-[#F08A8D] border border-loss/30 px-2.5 h-7 text-xs font-semibold">⚠️ {t(lang,"d2.diverge")}</span><span className="text-[#C9CCE0] min-w-0">{diverge}</span></div>}
-   {pp&&pk2&&<NotchWidgets lang={lang} kickoff={m.kickoff} state={m.state} clock={m.clock} score={m.score??null} pct={aiPct} pick={aiLabel} sealed={sealed}/>}
+   {pp&&pk2&&card?<>
+    <SealedCard lang={lang} c={card} sealed={sealed} sealedAt={sealedAt} live={lcall} stamp={stamp}
+     verifyHref={sealed&&!m.sample?`/verify?q=${encodeURIComponent(eid)}`:null}
+     ticketHref={sealed&&!m.sample?`/api/card/ticket/${encodeURIComponent(key)}`:null}
+     proof={sealed?{label:t(lang,"m.proof"),intro:<>{t(lang,"m.sealed_at")} <bdi dir="ltr">{new Date(sealRow!.created_at).toLocaleString(locOf(lang),{timeZone:"Africa/Algiers"})}</bdi>{t(lang,"m.proof_txt")}</>,text:sealText,hash:sealHash}:null}/>
+    <ThreeWay lang={lang} p={pp} pick={pk2} three={three} sealed={sealed} labels={{h:m.home,d:DR,a:m.away}}>
+     {trust&&trust.kind!=="ok"&&<p className={"mt-4 rounded-2xl px-4 py-2.5 text-[13px] leading-6 border "+(trust.kind==="low"?"border-amber/40 bg-amber/10 text-amber":"border-line bg-s3 text-mute")}>
+      {trust.kind==="low"?({ar:`ثقة ضعيفة: في هذا الدوري، الذكاء الاصطناعي ما فاتش التخمين العشوائي على ${trust.n} ماتش. خوذ هذا التوقع بحذر.`,fr:`Confiance faible : dans cette ligue, l'IA ne bat pas le hasard sur ${trust.n} matchs. Prudence.`,en:`Low confidence: in this league the AI has not beaten random guessing over ${trust.n} matches. Treat with care.`} as Record<string,string>)[lang]
+       :({ar:trust.n?`دوري جديد عند HADAF: ${trust.n} ماتش برك تقيّمو. الدقة مازال ما تقاستش مليح.`:"دوري جديد عند HADAF: مازال ما تقيّم حتى ماتش فيه. الدقة مازال ما تقاستش.",fr:trust.n?`Ligue récente pour HADAF : ${trust.n} matchs évalués. Précision pas encore mesurée.`:"Ligue récente pour HADAF : aucun match évalué. Précision pas encore mesurée.",en:trust.n?`New league for HADAF: only ${trust.n} matches graded. Accuracy not measured yet.`:"New league for HADAF: no match graded yet. Accuracy not measured yet."} as Record<string,string>)[lang]}</p>}
+     {hist&&<Sparkline vals={aiPct&&hist[hist.length-1]!==aiPct?[...hist,aiPct]:hist} lang={lang}/>}
+    </ThreeWay></>
+   :<section className="panel p-5 text-mute text-sm leading-7">{t(lang,"m.no_pred")}</section>}
    <nav id="tabs" aria-label={t(lang,"viz.tabs")} className="p-1 bg-card grid grid-cols-4 gap-1 rounded-xl border border-line">
     {TABS.map(x=><a key={x} href={tabHref(x)} aria-current={tab===x?"page":undefined} className={"min-h-[44px] grid place-items-center rounded-lg text-[13px] font-semibold "+(tab===x?"bg-violet !text-bg rounded-full":"text-mute hover:text-white hover:bg-hover")}>{t(lang,("viz.tab_"+x) as Key)}</a>)}
    </nav>
    {tab==="pred"&&<>
-   {pp?<section className={"panel relative overflow-hidden p-5 sm:p-6"+(sealed?" ticket-gold":"")}>
-     <div className="flex items-center gap-4">
-      <ProbRing h={pp.h} d={pp.d} a={pp.a} size={104} label={aiLabel} pct={aiPct} lang={lang}/>
-      <div className="flex-1 min-w-0"><div className="text-xs text-mute">{t(lang,sealed?"m.ai_sealed":"m.ai_now")}</div>
-       <div className="font-display text-2xl sm:text-3xl text-white mt-1 leading-tight"><bdi>{aiLabel}</bdi></div></div>
-      <Seal size={64} className={"seal shrink-0 "+(sealed?"":"opacity-40")}>{sealed?<>{t(lang,"sealed")}<br/><span className="text-[9px] font-sans">{t(lang,"m.before")}</span></>:<span className="text-[10px] leading-tight">{t(lang,"m.not_yet")}</span>}</Seal>
-     </div>
-     {trust&&trust.kind!=="ok"&&<p className={"mt-4 rounded-2xl px-4 py-2.5 text-[13px] leading-6 border "+(trust.kind==="low"?"border-amber/40 bg-amber/10 text-amber":"border-line bg-s3 text-mute")}>
-      {trust.kind==="low"?({ar:`ثقة ضعيفة: في هذا الدوري، الذكاء الاصطناعي ما فاتش التخمين العشوائي على ${trust.n} ماتش. خوذ هذا التوقع بحذر.`,fr:`Confiance faible : dans cette ligue, l'IA ne bat pas le hasard sur ${trust.n} matchs. Prudence.`,en:`Low confidence: in this league the AI has not beaten random guessing over ${trust.n} matches. Treat with care.`} as Record<string,string>)[lang]
-       :({ar:trust.n?`دوري جديد عند HADAF: ${trust.n} ماتش برك تقيّمو. الدقة مازال ما تقاستش مليح.`:"دوري جديد عند HADAF: مازال ما تقيّم حتى ماتش فيه. الدقة مازال ما تقاستش.",fr:trust.n?`Ligue récente pour HADAF : ${trust.n} matchs évalués. Précision pas encore mesurée.`:"Ligue récente pour HADAF : aucun match évalué. Précision pas encore mesurée.",en:trust.n?`New league for HADAF: only ${trust.n} matches graded. Accuracy not measured yet.`:"New league for HADAF: no match graded yet. Accuracy not measured yet."} as Record<string,string>)[lang]}</p>}
-     <ProbTiles p={pp} pick={pk2} lang={lang} labels={{h:m.home,d:DR,a:m.away}}/>
-     {hist&&<Sparkline vals={aiPct&&hist[hist.length-1]!==aiPct?[...hist,aiPct]:hist} lang={lang}/>}
-     {sealRow&&<a href={`/api/card/ticket/${encodeURIComponent(key)}`} target="_blank" rel="noopener" className="mt-4 self-start inline-flex items-center gap-2 h-10 px-4 rounded-full text-sm font-semibold text-[#0B0C09] bg-[linear-gradient(120deg,#E9FFB0,#B9F0FF_55%,#FFE3A3)] shadow-[inset_0_1px_0_rgba(255,255,255,.6),0_10px_24px_-12px_rgba(198,244,50,.6)]">🎟 {lang==="fr"?"Ticket du sceau (story)":lang==="en"?"Sealed ticket (story)":"تذكرة الختم (ستوري)"}</a>}
-     {sealed&&<details className="mt-4 text-xs text-mute"><summary className="cursor-pointer min-h-[44px] flex items-center">{t(lang,"m.proof")}</summary>
-       <p className="mt-1 leading-6">{t(lang,"m.sealed_at")} <bdi dir="ltr">{new Date(sealRow!.created_at).toLocaleString(locOf(lang),{timeZone:"Africa/Algiers"})}</bdi>{t(lang,"m.proof_txt")}</p>
-       <code dir="ltr" className="block mt-2 break-all rounded-lg bg-bg border border-line p-2 text-[#C9CCE0]">{sealText}</code>
-       <code dir="ltr" className="block mt-2 break-all rounded-lg bg-bg border border-line p-2 text-[#C9CCE0]">{sealHash}</code></details>}
-     </section>
-   :<section className="panel p-5 text-mute text-sm leading-7">{t(lang,"m.no_pred")}</section>}
    <section className="panel p-5 sm:p-6"><H2 c="bg-violet">{t(lang,"m.your_pick")}</H2>
     {m.sample?<p className="text-sm text-mute">{t(lang,"m.sample")}</p>
     :!open?<><p className="text-sm text-mute leading-7">{mine?<>{t(lang,"m.your_sealed")} <b className="text-white"><bdi>{mine==="home"?W(m.home):mine==="away"?W(m.away):DR}</bdi></b>. </>:""}{t(lang,"m.closed")}</p>
