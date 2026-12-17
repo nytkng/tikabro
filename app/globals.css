@@ -243,6 +243,29 @@ html.lite .bento{animation:none}
 .notch-num{font-family:var(--font-display,inherit);font-weight:300;font-size:40px;line-height:1;color:#E9EAE6;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
 .notch-strip{margin-top:12px;border-radius:12px;padding:7px 10px;color:#0B0C09;font-size:11px;font-weight:700;display:flex;align-items:center;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 10px 22px -12px currentColor}
 
+/* V13-7 نادي الباقات + ترحيب ذهبي: تدرّجات CSS برك (فضة معدنية، ذهب بأشعة ضو، ماس جليدي). كل حركة تتطفى مع reduced-motion و lite */
+.tier{position:relative;isolation:isolate;border-radius:26px;padding:1.5px;box-shadow:0 30px 60px -36px rgba(0,0,0,1)}
+.tier>.tier-in{position:relative;height:100%;border-radius:24.5px;overflow:hidden;background:linear-gradient(180deg,#191A1D,#0F1012);padding:22px}
+.tier-silver{background:linear-gradient(135deg,#5B6068,#D8DCE2 30%,#7C828B 50%,#EEF1F4 70%,#5B6068)}
+.tier-silver .tier-in{background:radial-gradient(120% 60% at 50% 0,rgba(216,220,226,.14),transparent 60%),linear-gradient(180deg,#1B1C1F,#101113)}
+.tier-gold{background:linear-gradient(135deg,#7A4B05,#FFD27A 28%,#FFB020 50%,#FFE7A8 70%,#8A5606);box-shadow:0 30px 70px -30px rgba(255,176,32,.45),0 0 0 1px rgba(255,176,32,.1)}
+.tier-gold .tier-in{background:radial-gradient(90% 55% at 50% 0,rgba(255,176,32,.28),transparent 65%),linear-gradient(180deg,#1F1808,#100D06)}
+.tier-diamond{background:linear-gradient(135deg,#3B6E8F,#CFF3FF 25%,#9AD8FF 45%,#E7D8FF 65%,#B9F0FF 80%,#3B6E8F)}
+.tier-diamond .tier-in{background:radial-gradient(100% 60% at 50% 0,rgba(185,240,255,.18),transparent 62%),radial-gradient(60% 40% at 100% 100%,rgba(217,200,255,.12),transparent 70%),linear-gradient(180deg,#0F1820,#0A0F14)}
+.tier-rays{position:absolute;inset:-40% -20% auto;height:120%;pointer-events:none;z-index:0;opacity:.55;
+ background:repeating-conic-gradient(from 0deg at 50% 0,rgba(255,210,122,.16) 0deg 6deg,transparent 6deg 18deg);
+ mask-image:radial-gradient(70% 60% at 50% 0,#000,transparent 75%);-webkit-mask-image:radial-gradient(70% 60% at 50% 0,#000,transparent 75%);animation:tier-rays 18s linear infinite}
+@keyframes tier-rays{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+.tier-sheen{position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.08) 48%,transparent 60%);background-size:250% 100%;animation:hd-sweep 7s ease-in-out infinite}
+.tier-medal{display:grid;place-items:center;width:56px;height:56px;border-radius:18px;color:#0B0C09;box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 12px 24px -12px rgba(0,0,0,.9)}
+.tier-silver .tier-medal{background:linear-gradient(145deg,#F3F5F7,#9AA1AB 55%,#D8DCE2)}
+.tier-gold .tier-medal{background:linear-gradient(145deg,#FFE7A8,#FFB020 55%,#C77F0A)}
+.tier-diamond .tier-medal{background:linear-gradient(145deg,#EAFBFF,#9AD8FF 50%,#D9C8FF)}
+.tier-cta{min-height:48px;border-radius:14px;font-weight:700;display:grid;place-items:center;width:100%;margin-top:20px}
+.welcome-gold{background:radial-gradient(120% 90% at 50% -10%,#FFE7A8,transparent 60%),linear-gradient(150deg,#FFD27A,#FFB020 45%,#D88E10);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 30px 60px -34px rgba(255,176,32,.6)}
+.welcome-rays{position:absolute;inset:-60% -30% auto;height:150%;pointer-events:none;opacity:.5;background:repeating-conic-gradient(from 0deg at 50% 0,rgba(255,255,255,.35) 0deg 5deg,transparent 5deg 16deg);mask-image:radial-gradient(60% 55% at 50% 0,#000,transparent 75%);-webkit-mask-image:radial-gradient(60% 55% at 50% 0,#000,transparent 75%);animation:tier-rays 20s linear infinite}
+@media (prefers-reduced-motion:reduce){.tier-rays,.tier-sheen,.welcome-rays{animation:none!important}}
+html.lite .tier-rays,html.lite .tier-sheen,html.lite .welcome-rays{display:none}
 /* ===== V13-6 سجل الـ AI المختوم (/ai v2) ===== */
 .ldg-ring{animation:ldg-ring 1.1s cubic-bezier(.2,.8,.2,1) .15s both}
 @keyframes ldg-ring{from{stroke-dasharray:0 999}}

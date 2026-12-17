@@ -12,6 +12,7 @@ import Calibration,{type Bin} from "@/components/charts/Calibration";
 import {getLang} from "@/lib/lang";
 import {t,locOf,dirOf} from "@/lib/i18n";
 import Cockpit from "@/components/Cockpit";
+import WelcomeSteps from "@/components/WelcomeSteps";
 
 type S={n:number;hits:number;ai_hits:number;open:number;points:number;ai_points:number;days:number};
 type C={match_id:string;league:string;kickoff:string;pick:"home"|"draw"|"away";hit:boolean|null;points:number|null;settled:boolean};
@@ -29,11 +30,14 @@ export default async function Me(){
   const [me,lang]=await Promise.all([currentPlayer(),getLang()]);
   const T=(k:Parameters<typeof t>[1],v?:Record<string,string|number>)=>t(lang,k,v);
 
-  if(!me)return(<section className={card}>
+  // زائر بلا حساب: الترحيب الذهبي (3 خطوات) فوق، والدخول تحتو
+  if(!me)return(<div className="flex flex-col gap-5" dir={dirOf(lang)}>
+    <WelcomeSteps lang={lang}/>
+    <section className={card}>
     <h1 className="font-display text-2xl text-white mb-3">{T("me.title")}</h1>
     <p className="text-mute leading-7 mb-4">{T("me.login")}</p>
     <a href="/login" className="btn h-11 rounded-xl bg-violet !text-bg font-semibold px-5 inline-flex items-center">{T("me.login_btn")}</a>
-  </section>);
+  </section></div>);
 
   const id=me.id;
   const [st,calls,confs]=await Promise.all([
@@ -127,6 +131,8 @@ export default async function Me(){
       </div>
     </section>
 
+    {/* لاعب جديد (أقل من 3 توقعات): الترحيب الذهبي باسمو */}
+    {s.n+s.open<3&&<WelcomeSteps lang={lang} nick={me.nick}/>}
     <Brief lang={lang} form={form} weak={weak} top={top} gold={gold}/>
     <Cockpit calls={all} lang={lang}/>
 
@@ -148,7 +154,7 @@ export default async function Me(){
       </>:<p className="text-mute text-sm leading-6">{T("me.calib_none")}</p>}
     </section>
 
-    <section className={card}>
+    <section id="gold" className={card+" scroll-mt-20"}>
       <h2 className="font-display text-xl text-white mb-3">{T("me.div_h")}</h2>
       <p className="text-white font-display text-2xl">{division?T(("div."+division) as Parameters<typeof t>[1]):T("me.div_none")}</p>
       <p className="text-xs text-mute leading-6 mt-1">{T("me.div_note")}</p>
