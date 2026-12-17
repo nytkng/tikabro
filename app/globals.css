@@ -45,6 +45,7 @@ body{background:radial-gradient(1100px 520px at 80% -10%,#1A1838 0%,rgba(11,13,2
 .stage::after{content:"";position:absolute;top:-40%;inset-inline:15%;height:70%;pointer-events:none;background:radial-gradient(closest-side,rgba(255,255,255,.07),transparent);filter:blur(4px)}
 .scoreboard{background:#070A12;border:1px solid rgba(255,255,255,.07);box-shadow:inset 0 0 24px rgba(0,0,0,.6),0 0 0 4px rgba(255,255,255,.02)}
 .crest{background:radial-gradient(circle at 50% 35%,rgba(255,255,255,.09),rgba(255,255,255,.02));box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
+.crest-i::before{content:attr(data-i);user-select:none;-webkit-user-select:none}
 .cta{color:#1A1206;background:linear-gradient(180deg,#FFC857,#FFA90F);box-shadow:0 10px 28px -10px var(--glow-amber),inset 0 1px 0 rgba(255,255,255,.4);transition:transform .12s,filter .12s}
 .cta:hover{filter:brightness(1.06)}.cta:active{transform:scale(.97)}
 /* شريط المباشر */
