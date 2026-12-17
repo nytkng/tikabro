@@ -57,10 +57,10 @@ Running total: before V13 = 21/42 · after V13-1 = about 28/42 · target = 42/42
 1. **V13-1 Home premium v1** ✅ (this PR): bottom tab bar, Live Now rail, Match of the day, league groups with compact rows, ✓/✗ stamps, favourite-coloured bars, no floating CTA, local screenshot harness with real fixtures.
 2. **V13-2 Scoreboard compact** ✅: the right/wrong board collapses to one 72 px strip (✓ 45 · ✗ 35 · ⏳ 53 + bar) that expands on tap, so the first screen shows matches first.
 3. ✅ **V13-3 Trust words** (= V12 1.2): `/slip` and `/value` lose betting language; menu renamed.
-4. **V13-4 Next shell**: the same bottom tabs and a slim header on every Next page; `loading.tsx` skeletons.
-5. **V13-5 Match page v2 top**: sticky compact header, one bar, verdict, seal ticket (the bold moment), client tabs.
-6. **V13-6 `/ai` v2 dashboard**: bento tiles (n, hit, Brier vs baseline vs market), calibration chart, league table with Arabic names.
-7. **V13-7 `/me` v2**: my record vs the AI, followed teams first, local favourites for signed-out fans.
+4. **V13-4 Next shell** (desktop terminal for "/" ✅ #180; Next pages still to do): the same bottom tabs and a slim header on every Next page; `loading.tsx` skeletons.
+5. ✅ **V13-5 Match page v2 top** (#181): sticky compact header, one bar, verdict, seal ticket (the bold moment), client tabs.
+6. ✅ **V13-6 `/ai` v2 dashboard** (#182): bento tiles (n, hit, Brier vs baseline vs market), calibration chart, league table with Arabic names.
+7. ✅ **V13-7 tiers page + welcome steps** (#179); `/me` v2 still to do —: my record vs the AI, followed teams first, local favourites for signed-out fans.
 8. **V13-8 Line-ups pitch with names** (needs V12 item 10 data).
 9. **V13-9 Share cards per stage**.
 10. **V13-10 Light theme + big numbers mode**.
