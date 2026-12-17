@@ -23,7 +23,7 @@ for(const [name,path] of PAGES){
     else{let ok2=false,info="";
       try{await p.evaluate(()=>navigator.serviceWorker&&Promise.race([navigator.serviceWorker.ready,new Promise(r=>setTimeout(r,8000))]));await p.waitForTimeout(800);
         await c.setOffline(true);await p.reload({waitUntil:"load",timeout:30000});await p.waitForTimeout(2000);
-        const n=await p.locator("a.card").count(),ban=await p.locator("#offb").count(),w2=await p.evaluate(()=>document.documentElement.scrollWidth);
+        const n=await p.locator("a.card, a.mr, a.rt").count(),ban=await p.locator("#offb").count(),w2=await p.evaluate(()=>document.documentElement.scrollWidth);
         info=`cards ${n}, banner ${ban}, width ${w2}`;ok2=n>0&&ban===1&&w2<=390;
         await p.screenshot({path:"ui390/home-offline.png"});
       }catch(e){info="error: "+String(e.message).slice(0,100)}
