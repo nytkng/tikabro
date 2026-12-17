@@ -400,11 +400,11 @@ const D={
  "team.ai_rec":{ar:"صاب {h} من {n}",fr:"{h} sur {n} justes",en:"{h} of {n} correct"},
  "team.rankings":{ar:"شوف التصنيف الكامل",fr:"Voir le classement complet",en:"See full rankings"},
  // صفحات: الدوري، الأصحاب، سجل الـ AI، الترتيب، البروفايل، البيانات، اللايف، التعليقات، رسائل API
- "ai.title":{ar:"سجل الـ AI",fr:"Bilan de l'IA",en:"AI track record"},
+ "ai.title":{ar:"سجل الـ AI المختوم",fr:"Registre scellé de l'IA",en:"AI verified ledger"},
  "ai.v1":{ar:"v1 · Dixon-Coles (القديم)",fr:"v1 · Dixon-Coles (ancien)",en:"v1 · Dixon-Coles (old)"},
  "ai.v0":{ar:"v0 · سجل SQL",fr:"v0 · Bilan SQL",en:"v0 · SQL record"},
  "ai.v2":{ar:"v2 · Elo + الجمهور",fr:"v2 · Elo + public",en:"v2 · Elo + crowd"},
- "ai.out.home":{ar:"فوز المستقبل",fr:"victoire à domicile",en:"home win"},
+ "ai.out.home":{ar:"فوز صاحب الأرض",fr:"victoire à domicile",en:"home win"},
  "ai.out.draw":{ar:"تعادل",fr:"nul",en:"draw"},
  "ai.out.away":{ar:"فوز الضيف",fr:"victoire à l'extérieur",en:"away win"},
  "ai.col.name":{ar:"الاسم",fr:"Nom",en:"Name"},
