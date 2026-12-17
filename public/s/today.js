@@ -168,17 +168,20 @@ function norm(s){return String(s||"").normalize("NFKD").replace(/[\u0300-\u036f\
 function tree(){var el=$("#tree");if(!el||!DESK.matches)return;var n={},lg={};
  data.forEach(function(m){n[m.s]=(n[m.s]||0)+1;var g=lg[m.s]||(lg[m.s]={}),k=m.sl||m.l||"?";if(!g[k])g[k]={k:k,n:m.l||k,lg:m.ll,c:0};g[k].c++});
  var lv=data.filter(function(m){return m.st==="in"}).length,sd=data.filter(function(m){return m.p}).length,nd=data.filter(dis).length;
- var b=function(at,on,cls,tx,c){return '<button '+at+' class="'+(on?"on ":"")+(cls||"")+'"'+(on?' aria-pressed="true"':"")+'><span class="tx">'+tx+'</span>'+(c!=null?'<span class="n"><bdi dir="ltr">'+esc(c)+'</bdi></span>':"")+'</button>'};
+ var b=function(at,cls,tx,c){return '<button '+at+' class="'+(cls||"")+'"><span class="tx">'+tx+'</span>'+(c!=null?'<span class="n"><bdi dir="ltr">'+esc(c)+'</bdi></span>':"")+'</button>'};
  var ks=Object.keys(T.sp).filter(function(k){return n[k]});
- var S0=!!sport,L0=league?String(league):"",O0=only?String(only):"",SP0=sport?String(sport):"",allOn=!S0&&!L0&&!O0,lvOn=O0==="live",sdOn=O0==="seal",dsOn=O0==="dis";
+ var S0=!!sport,L0=league?String(league):"",O0=only?String(only):"",SP0=sport?String(sport):"",allOn=!S0&&!L0&&!O0;
  var h='<div class="pnl"><h2 class="twh">'+esc(T.trH)+'</h2><div class="tw">'+
-  b('data-ts=""',allOn,"","🏟️ "+esc(T.all),data.length)+
-  (lv?b('data-to="live"',lvOn,"lv",'<span class="dot"></span>'+esc(T.live),lv):"")+
+  b('data-ts=""',"","🏟️ "+esc(T.all),data.length)+
+  (lv?b('data-to="live"',"lv",'<span class="dot"></span>'+esc(T.live),lv):"")+
   '<div class="tsep"></div>'+
   ks.map(function(k){var op=!!topen[k],ls=Object.keys(lg[k]).map(function(x){return lg[k][x]}).sort(function(a,c){return rank(a.k)-rank(c.k)||c.c-a.c});
-   var K=esc(k);return '<button data-ts="'+K+'" aria-expanded="'+(op?"true":"false")+'" class="'+(SP0===k&&!L0?"on ":"")+(op?"op":"")+'"><span class="tx">'+esc(T.sp[k])+'</span><span class="n"><bdi dir="ltr">'+esc(n[k])+'</bdi></span><span class="chev" aria-hidden="true"></span></button>'+
-    (op?'<div class="tlg">'+ls.map(function(x){return '<button data-ts="'+K+'" data-tl="'+esc(x.k)+'" class="'+(L0===x.k?"on":"")+'">'+(img(x.lg)||'<span class="nl"></span>')+'<span class="tx">'+esc(x.n)+'</span><span class="n"><bdi dir="ltr">'+esc(x.c)+'</bdi></span></button>'}).join("")+'</div>':"")}).join("")+
-  '<div class="tsep"></div>'+b('data-to="seal"',sdOn,"","🔒 "+esc(T.sealed),sd)+(nd?b('data-to="dis"',dsOn,"","⚡ "+esc(T.disChip),nd):"")+'</div></div>';el.innerHTML=h}
+   var K=esc(k);return '<button data-ts="'+K+'" aria-expanded="'+(op?"true":"false")+'" class="'+(op?"op":"")+'"><span class="tx">'+esc(T.sp[k])+'</span><span class="n"><bdi dir="ltr">'+esc(n[k])+'</bdi></span><span class="chev" aria-hidden="true"></span></button>'+
+    (op?'<div class="tlg">'+ls.map(function(x){return '<button data-ts="'+K+'" data-tl="'+esc(x.k)+'">'+(img(x.lg)||'<span class="nl"></span>')+'<span class="tx">'+esc(x.n)+'</span><span class="n"><bdi dir="ltr">'+esc(x.c)+'</bdi></span></button>'}).join("")+'</div>':"")}).join("")+
+  '<div class="tsep"></div>'+b('data-to="seal"',"","🔒 "+esc(T.sealed),sd)+(nd?b('data-to="dis"',"","⚡ "+esc(T.disChip),nd):"")+'</div></div>';el.innerHTML=h;
+ // الزر المختار يتعلّم من بعد بالـ DOM: قيم الرابط (?s ?l) ما يدخلوش أبدا في نص الـ HTML
+ Array.prototype.forEach.call(el.querySelectorAll("button"),function(x){var ts=x.getAttribute("data-ts"),tl=x.getAttribute("data-tl"),to=x.getAttribute("data-to"),
+  on=to?O0===to:tl!=null?L0===tl:ts===""?allOn:(ts===SP0&&!L0);if(on){x.classList.add("on");x.setAttribute("aria-pressed","true")}})}
 // اللوحة (#sb) تروح للعمود اليمين في الكمبيوتر وترجع لبلاصتها في التيليفون (board.js يخدم بنفس العنصر)
 function place(){var sb=$("#sb"),slot=$("#drsb"),dy=$("#days");if(!sb||!slot||!dy)return;
  if(DESK.matches){if(sb.parentNode!==slot)slot.appendChild(sb)}else if(sb.nextElementSibling!==dy)dy.parentNode.insertBefore(sb,dy);tree()}
