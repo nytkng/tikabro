@@ -44,6 +44,8 @@
 | 1.4 | `/match` uses the **V9 verdict** ("✅ Strong favourite" / "🤏 Lean" / "⚖️ Too close"), and the score and % appear once above the tabs. | A snapshot test of the header. | `app/match/[id]/page.tsx`, a shared TS copy of `scripts/verdict.mjs` |
 | 1.5 | Small honesty fixes: `/value` "جايين" shows finished matches; the seal window text says 2 min; the crest fallback has a gap ("Inter KashiI"); `/verify` separates the sequence from the match id; `/ai` shows league names, never slugs ("Ts 5109", "nor.1"), and the duplicate "AI vs crowd" block is removed. | Each covered by a test or a screenshot. | see audit #14, #21, #22, #25 |
 
+Status 2026-12-17: 1.1 + 1.4 in PR #181 (V13-5); 1.2 ✅ (#176); 1.3 ✅ (the floating CTA left with V13-1, the noscript link no longer loops); 1.5 ✅ except `/ai` slugs + duplicate block (PR #182): `/verify` proof card + crest gap done in the 2026-12-17 autopilot PR.
+
 ## 3. Phase 2: the app shell (feels like an app on iPhone)
 
 - **Bottom tab bar** (5 tabs, 56 px, safe-area aware, sticky): Today · Live · Search · Record · Me. It is the same on the static "/" and the Next pages. The header goes from 14 links to the logo, a language switch and a "More" sheet. Streamer tools ("للبث", TikTok live mode) move into More → Creators.
