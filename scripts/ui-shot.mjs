@@ -93,8 +93,8 @@ async function shoot(browser, base, lang) {
   if (await sb.count() && await sb.isVisible()) {
     // اللوحة "صاب / غلط" وحدها (3 صفوف، كيما يشوفها الزائر قبل "شوف الكل")
     const f = path.join(OUT, `scoreboard-${tag}.png`);
-    // الهيدر اللاصق والزر العايم يغطيو اللوحة في صورة العنصر: نخبّيوهم غير لهاد الصورة
-    await page.evaluate(() => { for (const e of document.querySelectorAll("body *")) { const p = getComputedStyle(e).position; if (p === "fixed" || p === "sticky") e.setAttribute("data-shot-hidden", e.style.visibility || "-"), e.style.visibility = "hidden"; } });
+    // الهيدر اللاصق والزر العايم يغطيو اللوحة في صورة العنصر: نخبّيوهم غير لهاد الصورة (ماشي العمود اللاصق اللي فيه اللوحة في الكمبيوتر)
+    await page.evaluate(() => { for (const e of document.querySelectorAll("body *")) { const p = getComputedStyle(e).position; if ((p === "fixed" || p === "sticky") && !e.contains(document.getElementById("sb"))) e.setAttribute("data-shot-hidden", e.style.visibility || "-"), e.style.visibility = "hidden"; } });
     await sb.screenshot({ path: f }); files.push(f);
     await page.evaluate(() => { for (const e of document.querySelectorAll("[data-shot-hidden]")) { const v = e.getAttribute("data-shot-hidden"); e.style.visibility = v === "-" ? "" : v; e.removeAttribute("data-shot-hidden"); } });
   }

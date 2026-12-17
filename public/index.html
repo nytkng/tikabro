@@ -261,6 +261,63 @@ h1{font-size:21px}.sub{font-size:12.5px;margin-bottom:8px}
 .rh{font-size:19px;color:var(--live);text-shadow:0 0 16px rgba(255,77,77,.35)}.rh .n{color:var(--live)}
 .chip .n{display:inline-grid;place-items:center;min-width:22px;height:20px;padding:0 6px;border-radius:999px;background:var(--live);color:#fff;opacity:1;font-weight:800;font-size:11px}
 .chip.on .n{background:rgba(0,0,0,.25);color:var(--bg)}
+/* V13-4 «تيرمينال» الكمبيوتر (≥ 1100 px، بلوبرنت المالك): يسار شجرة الرياضات، الوسط الساحة والماتشات، اليمين النبض والبحث والتحقق.
+   في التيليفون هادو مخبيين (display:none) والصفحة تبقى كيما هي. */
+.dl,.dr,.dnav{display:none}
+@media (min-width:1100px){
+ .hin{max-width:1480px;padding:10px 28px;gap:14px}
+ .dnav{display:flex;align-items:center;gap:2px;margin-inline-start:22px}
+ .dnav a{height:36px;display:inline-flex;align-items:center;padding:0 12px;border-radius:10px;font-size:13.5px;font-weight:600;color:#BFC2BA;text-decoration:none;transition:background .2s,color .2s}
+ .dnav a:hover{background:rgba(255,255,255,.05);color:var(--ink)}
+ .tabs{display:none}
+ .wrap{max-width:1480px;display:grid;grid-template-columns:264px minmax(0,1fr) 352px;gap:26px;align-items:start;padding:22px 28px 56px}
+ .dc{min-width:0}
+ .dl,.dr{display:flex;flex-direction:column;gap:14px;position:sticky;top:82px;max-height:calc(100vh - 98px);overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.12) transparent;padding-bottom:4px}
+ #chips,#lgs{display:none}
+ .chips{margin-inline:0;padding-inline:0}
+ .rail{margin:0}.rs{padding-inline:0}.rh{margin-inline:2px}
+ .arena{display:flex;flex-direction:column;align-items:flex-start;text-align:start;padding:24px 28px 22px;margin-top:0}
+ .arena h1{font-size:26px;margin-bottom:6px}.arena p{margin:0 0 16px;font-size:13.5px}
+ .arena .acta{padding:0 26px;min-height:50px}
+ .mr{grid-template-columns:64px minmax(0,1fr) auto;padding-inline:18px;gap:14px}.mb{inset-inline:18px}
+ .sbn .k span{white-space:nowrap}
+ .hero .tm img{width:56px;height:56px}.hero .mid b{font-size:30px}
+ .sbtoast{bottom:24px;inset-inline:auto 28px;width:360px}
+ .sb{margin:0}
+ .pnl{border-radius:20px;padding:14px;border:1px solid transparent;background:linear-gradient(180deg,var(--s2),var(--s1)) padding-box,linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.03) 50%) border-box;box-shadow:inset 0 1px 0 rgba(255,255,255,.04),0 18px 40px -30px rgba(0,0,0,.95)}
+ /* شجرة الرياضات */
+ .twh{font:800 12px/1.3 "Cairo",sans-serif;color:var(--mute);letter-spacing:.6px;text-transform:uppercase;margin:2px 6px 8px}
+ .tw{display:flex;flex-direction:column;gap:2px}
+ .tw button{display:flex;align-items:center;gap:9px;width:100%;min-height:40px;padding:0 10px;border:0;border-radius:12px;background:none;color:#D8DAD3;font:inherit;font-size:13.5px;text-align:start;cursor:pointer;transition:background .15s,color .15s}
+ .tw button:hover{background:rgba(255,255,255,.04);color:var(--ink)}
+ .tw button.on{background:rgba(198,244,50,.1);color:var(--lime);font-weight:700;box-shadow:inset 0 0 0 1px rgba(198,244,50,.3)}
+ .tw .tx{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .tw .n{font-size:11.5px;font-weight:700;color:var(--mute);min-width:24px;height:20px;padding:0 6px;border-radius:999px;background:rgba(255,255,255,.05);display:inline-grid;place-items:center}
+ .tw button.on .n{color:var(--lime);background:rgba(198,244,50,.12)}
+ .tw .lv .n{background:var(--live);color:#fff}
+ .tw .chev{flex-shrink:0;width:7px;height:7px}
+ .tw .op>.chev,[dir=rtl] .tw .op>.chev{transform:rotate(45deg);margin-top:-3px}
+ .tsep{height:1px;background:var(--edge);margin:6px 4px}
+ .tlg{display:flex;flex-direction:column;gap:1px;margin:2px 0 6px;padding-inline-start:14px;border-inline-start:1px solid var(--edge);margin-inline-start:16px}
+ .tlg button{min-height:34px;font-size:12.5px;color:#BFC2BA}
+ .tlg .tx{unicode-bidi:plaintext}[dir=rtl] .tlg .tx{text-align:right}
+ .tlg img,.tlg .nl{width:16px;height:16px;object-fit:contain;flex-shrink:0}
+ /* البحث */
+ .dsq{display:flex;align-items:center;gap:10px;height:46px;padding:0 12px;border-radius:14px;background:#0E0F0C;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);cursor:text;transition:box-shadow .2s}
+ .dsq:focus-within{box-shadow:inset 0 0 0 1px rgba(198,244,50,.6),0 0 0 4px rgba(198,244,50,.08)}
+ .dsq svg{width:18px;height:18px;flex-shrink:0;fill:none;stroke:var(--mute);stroke-width:2;stroke-linecap:round}
+ .dsq input{flex:1;min-width:0;height:100%;border:0;outline:0;background:none;color:var(--ink);font:inherit;font-size:14px}
+ .dsq input::placeholder{color:#7C8078}
+ .dsq input::-webkit-search-cancel-button{filter:invert(.6)}
+ .dsq kbd{flex-shrink:0;font:700 10.5px/1 system-ui,sans-serif;color:var(--mute);padding:4px 6px;border-radius:6px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14),inset 0 -1px 0 rgba(255,255,255,.08)}
+ .dsn{margin:8px 4px 0;font-size:12px;color:var(--mute)}.dsn:empty{display:none}
+ /* بطاقة التحقق */
+ .dvf{display:flex;flex-direction:column;gap:6px;text-decoration:none;color:inherit;background:radial-gradient(120% 90% at 100% 0%,rgba(255,176,32,.13),transparent 60%),linear-gradient(180deg,var(--s2),var(--s1)) padding-box,linear-gradient(180deg,rgba(255,176,32,.45),rgba(255,255,255,.04) 55%) border-box}
+ .dvf b{font:800 15px/1.3 "Cairo",sans-serif;color:var(--gold)}
+ .dvf span{font-size:12.5px;color:#CFC6AE;line-height:1.7}
+ .dvf .dvb{align-self:flex-start;margin-top:4px;padding:8px 14px;border-radius:12px;font-weight:800;font-size:13px;color:#1A1405;background:linear-gradient(180deg,#FFE39A,#F5B83A 55%,#D9981F);box-shadow:inset 0 1px 0 rgba(255,255,255,.6)}
+ .dvf:hover .dvb{filter:brightness(1.06)}
+}
 @media (prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -268,12 +325,15 @@ h1{font-size:21px}.sub{font-size:12.5px;margin-bottom:8px}
 <header class="hdr">
  <div class="hin">
   <a class="brand" href="/" aria-label="هدف"><span class="logo">ه</span><b id="brand">هدف</b><b class="ai">AI</b></a><span class="lvb" id="livebadge" hidden></span>
+  <nav class="dnav" id="nav" aria-label="Menu"></nav>
   <span class="sp"></span>
   <div class="langs" id="langs" role="group" aria-label="Language"><button data-l="ar">ع</button><button data-l="fr">FR</button><button data-l="en">EN</button></div>
   <a class="in" id="login" href="/login">دخول</a>
  </div>
 </header>
 <div class="wrap">
+ <aside class="dl" id="tree" aria-label="الرياضات"></aside>
+ <div class="dc">
  <section class="arena" id="arena"><h1 id="h1">ماتشات اليوم والتوقعات المختومة</h1><p id="sub">توقعات الـ AI تتختم قبل البداية وما تتبدلش. النتائج تتجدد وحدها.</p></section>
  <p class="trust">🔒 <span id="trustn"></span> <a id="verify" href="/verify">تحقّق بنفسك</a></p>
  <section class="sb" id="sb" aria-labelledby="sb-h"><div class="sk" style="height:180px"></div></section>
@@ -284,6 +344,12 @@ h1{font-size:21px}.sub{font-size:12.5px;margin-bottom:8px}
   <noscript><p class="empty"><a href="/ar/m/">شوف توقعات الماتشات (بلا JavaScript)</a></p></noscript>
  <footer><span id="legal">للتوقع فقط، بلا مراهنة. ماشي نصيحة مالية.</span><br>
   <a href="/legal" id="fl">الشروط</a> · <a href="/data" id="fd">البيانات المفتوحة</a> · <a href="/verify" id="fv">التحقق</a><br><a href="/ar/m/" hreflang="ar">توقعات الماتشات</a> · <a href="/fr/m/" hreflang="fr">Pronostics</a> · <a href="/en/m/" hreflang="en">Match predictions</a> · <a href="/es/m/" hreflang="es">Pronósticos</a> · <a href="/pt/m/" hreflang="pt">Palpites</a> · <a href="/tr/m/" hreflang="tr">Tahminler</a> · <a href="/id/m/" hreflang="id">Prediksi</a><br><a href="https://t.me/hadafbro">Telegram @hadafbro</a> · <a href="/widget/">Widget</a><br><span dir="ltr"><a href="https://www.thesportsdb.com" rel="noopener">Data: TheSportsDB.com</a> · <a href="https://www.espn.com" rel="noopener nofollow">ESPN</a></span><br><span id="upd"></span></footer>
+ </div>
+ <aside class="dr" id="dr">
+  <div class="pnl dsr"><label class="dsq"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="ابحث على فريق ولا دوري"><kbd dir="ltr">Ctrl K</kbd></label><p class="dsn" id="qn" aria-live="polite"></p></div>
+  <div id="drsb"></div>
+  <a class="pnl dvf" href="/verify"><b id="vfT">🔐 تحقّق من ختم</b><span id="vfS"></span><span class="dvb" id="vfB">افتح صفحة التحقق ←</span></a>
+ </aside>
 </div>
 <dialog class="peek" id="peek" aria-labelledby="pk-t"><div class="sheet" id="pk"></div></dialog>
 <nav class="tabs" id="tabs" aria-label="القائمة"></nav>
