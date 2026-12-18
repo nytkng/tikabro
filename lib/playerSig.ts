@@ -18,3 +18,10 @@ export async function verifyCookie(v?:string):Promise<string|null>{
   let d=0;for(let j=0;j<want.length;j++)d|=sig.charCodeAt(j)^want.charCodeAt(j); // مقارنة بوقت ثابت
   return d===0?id:null;
 }
+/** يقرا كوكي من الطلب. كوكي مكسور (%E0…) = ماكانش (بلاصة URIError و 500). */
+export function cookieFrom(req:Request,name:string):string|undefined{
+  for(const part of (req.headers.get("cookie")??"").split(";")){
+    const i=part.indexOf("=");
+    if(i>0&&part.slice(0,i).trim()===name){try{return decodeURIComponent(part.slice(i+1).trim())}catch{return undefined}}
+  }
+}
