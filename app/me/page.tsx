@@ -2,7 +2,9 @@ export const dynamic="force-dynamic";
 import {db} from "@/lib/db";
 import {currentPlayer} from "@/lib/auth";
 import {starsV2,divisionOf,badgesOf} from "@/lib/badges";
-import {goldProgress,earnsGold} from "@/lib/plans";
+import {goldProgress,can} from "@/lib/plans";
+import {planForPlayer} from "@/lib/myPlan";
+import {monthPeerVals} from "@/lib/entitlement";
 import {formOf,weakestOf} from "@/lib/brief";
 import {valueBoard} from "@/lib/valueBoard";
 import Brief,{type TopValue} from "@/components/Brief";
@@ -40,10 +42,11 @@ export default async function Me(){
   </section></div>);
 
   const id=me.id;
-  const [st,calls,confs]=await Promise.all([
+  const [st,calls,confs,plan]=await Promise.all([
     db<S[]>("rpc/player_stats",post({p_player:id})),
     db<C[]>("rpc/profile_calls",post({p_player:id,p_limit:300})),
     db<CF[]>(`pick_conf?player_id=eq.${id}&select=match_id,conf&limit=500`),
+    planForPlayer(id), // الباقة الفعلية: اشتراك حي ولا الذهبية بالمجهود (نفس الحساب تاع /api/me/record.csv)
   ]);
   const all=calls??[];
   const s=st?.[0]??{n:0,hits:0,ai_hits:0,open:0,points:0,ai_points:0,days:0};
@@ -77,11 +80,10 @@ export default async function Me(){
   const vals=peer.map(p=>p.v);
   const stars=starsV2(vals),rate=s.n?Math.round(s.hits/s.n*100):null;
   // الدرجة شهرية: نحسب فقط توقعات الشهر الحالي (توقيت الجزائر)
-  const thisMonth=new Date().toLocaleDateString("sv-SE",{timeZone:"Africa/Algiers"}).slice(0,7);
-  const monthVals=peer.filter(p=>p.c.kickoff.slice(0,7)===thisMonth).map(p=>p.v);
+  const monthVals=monthPeerVals(peer.map(p=>({kickoff:p.c.kickoff,v:p.v})));
   const division=divisionOf(monthVals),gq=goldProgress(monthVals);
-  // ملخص اليوم: الفورمة للجميع، الباقي للذهبية (مكسوبة بالقسم هذا الشهر)
-  const gold=earnsGold(division);
+  // ملخص اليوم: الفورمة للجميع، الباقي للذهبية (مكسوبة بالقسم هذا الشهر ولا اشتراك حي)
+  const gold=plan!=="silver",csvOk=can(plan,"csv");
   const sAll=settled.map(c=>({kickoff:c.kickoff,hit:!!c.hit,league:c.league}));
   const form=formOf(sAll),weak=weakestOf(sAll);
   let top:TopValue=null;
@@ -159,6 +161,18 @@ export default async function Me(){
       <p className="text-white font-display text-2xl">{division?T(("div."+division) as Parameters<typeof t>[1]):T("me.div_none")}</p>
       <p className="text-xs text-mute leading-6 mt-1">{T("me.div_note")}</p>
       <GoldQuest lang={lang} gq={gq}/>
+      {/* أول ميزة ذهبية: سجلك الشخصي CSV. فضية = سطر هادي يشرح كيفاش تتربح، بلا زر شراء وبلا ضغط */}
+      <div className="mt-4 rounded-2xl border border-line bg-white/[0.03] p-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="min-w-0">
+          <p className="text-white text-[15px] font-semibold">{L3("سجلك الشخصي CSV","Ton bilan en CSV","Your record as CSV")}</p>
+          <p className="text-xs text-mute leading-5 mt-0.5">{csvOk
+            ?L3("كل توقعاتك: وقتاش ختمتها، النتيجة، النقاط. يتحل في Excel ولا Sheets.","Tous tes pronos : heure, résultat, points. S'ouvre dans Excel ou Sheets.","Every pick: when you locked it, result, points. Opens in Excel or Sheets.")
+            :L3("ميزة ذهبية. تتربح مجانا: ادخل القسم الذهبي هذا الشهر (المشوار فوق).","Fonction Or. Gratuite si tu atteins la division Or ce mois-ci (voir ci-dessus).","Gold feature. Earn it free by reaching the Gold division this month (see above).")}</p>
+        </div>
+        {csvOk
+          ?<a href="/api/me/record.csv" download className="btn h-10 rounded-xl bg-[#FFB020] !text-[#0B0C09] font-semibold px-4 inline-flex items-center shrink-0">⬇ {L3("حمّل","Télécharger","Download")}</a>
+          :<span className="chip shrink-0" aria-label={L3("مقفول","Verrouillé","Locked")}>🔒 {L3("ذهبية","Or","Gold")}</span>}
+      </div>
       <div className="flex flex-wrap gap-2 mt-4">{badges.length?badges.map(b=><span key={b} className="ai-chip hit">{T(("badge."+b) as Parameters<typeof t>[1])}</span>):<span className="text-mute text-sm">{T("me.badges_none")}</span>}</div>
       <p className="text-xs text-mute leading-6 mt-3">{T("me.badges_note")}</p>
     </section>
