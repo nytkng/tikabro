@@ -19,6 +19,7 @@ HADAF covers football and every major sport (basketball, hockey, American footba
 - Official Telegram channel (daily picks and honest nightly record): https://t.me/hadafbro
 - Atom feeds of sealed picks and results (stable ids, entries update when the result lands, CC BY 4.0): https://tikabro.thenytkng.workers.dev/feeds/all.xml · Arabic: /feeds/ar/all.xml · per league: /feeds/{league}.xml (e.g. /feeds/eng-1.xml, /feeds/nba.xml)
 - Match prediction pages (static, one per match, sealed or preliminary, with result) in 7 languages: https://tikabro.thenytkng.workers.dev/en/m/ · /fr/m/ · /ar/m/ · /es/m/ · /pt/m/ · /tr/m/ · /id/m/
+- Team record pages (how often the AI was right about one team: every sealed pick with lock time, score and ✓/✗, next match) in 7 languages: https://tikabro.thenytkng.workers.dev/en/t/{team} (e.g. /en/t/liverpool, /ar/t/liverpool); listed on /en/m/
 - Source code: https://github.com/nytkng/tikabro (AGPL-3.0)
 
 ## How to cite
