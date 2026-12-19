@@ -166,7 +166,9 @@ export default async function Me(){
         <div className="min-w-0">
           <p className="text-white text-[15px] font-semibold">{L3("سجلك الشخصي CSV","Ton bilan en CSV","Your record as CSV")}</p>
           <p className="text-xs text-mute leading-5 mt-0.5">{csvOk
-            ?L3("كل توقعاتك: وقتاش ختمتها، النتيجة، النقاط. يتحل في Excel ولا Sheets.","Tous tes pronos : heure, résultat, points. S'ouvre dans Excel ou Sheets.","Every pick: when you locked it, result, points. Opens in Excel or Sheets.")
+            ?<>{L3("كل توقعاتك: وقتاش ختمتها، النتيجة، النقاط. يتحل في Excel ولا Sheets.","Tous tes pronos : heure, résultat, points. S'ouvre dans Excel ou Sheets.","Every pick: when you locked it, result, points. Opens in Excel or Sheets.")}{" "}
+              {/* فكرة 022: الملف مثبوت؛ اللي يشك يحطو في /verify/record */}
+              <a href="/verify/record" className="underline text-[#FFC857]">{L3("أي واحد يقدر يتحقق بلي ما تبدّلش","Chacun peut vérifier qu'il n'a pas été modifié","Anyone can check it was not changed")}</a></>
             :L3("ميزة ذهبية. تتربح مجانا: ادخل القسم الذهبي هذا الشهر (المشوار فوق).","Fonction Or. Gratuite si tu atteins la division Or ce mois-ci (voir ci-dessus).","Gold feature. Earn it free by reaching the Gold division this month (see above).")}</p>
         </div>
         {csvOk

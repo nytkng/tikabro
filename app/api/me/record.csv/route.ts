@@ -5,7 +5,8 @@
 // - private + no-store: الملف ما يتخبّاش في الـ CDN. 10 مرات في الساعة لكل لاعب.
 // - توقعات الـ AI المختومة تبقى مجانية للجميع في /api/v1/predictions.csv.
 import { COOKIE, verifyCookie, cookieFrom } from "@/lib/playerSig";
-import { dbAll, db } from "@/lib/db";
+import { dbAll, db, dbRaw } from "@/lib/db";
+import { sha256Hex, exportRow } from "@/lib/recordProof";
 import { limit } from "@/lib/ratelimit";
 import { can } from "@/lib/plans";
 import { planForPlayer } from "@/lib/myPlan";
@@ -37,7 +38,19 @@ export async function GET(req: Request) {
     if (part) matches.push(...part);
   }
 
-  return new Response(recordCsv(picks, matches, SITE_URL), {
-    headers: { ...NO, "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": `attachment; filename="${recordFileName()}"` },
+  // فكرة 022: البصمة تاع الملف كيما يوصل (BOM و CRLF داخلين) تتسجل، باش /verify/record يقدر يقول "ما تبدّلش".
+  // إذا التسجيل فشل (الجدول مازال ما تطبّقش، القاعدة طايحة) الملف يخرج عادي، والرأس يقول بلي الإثبات مطفي.
+  const csv = recordCsv(picks, matches, SITE_URL);
+  const sha = await sha256Hex(csv);
+  const w = await dbRaw("record_exports", {
+    method: "POST", headers: { Prefer: "resolution=ignore-duplicates,return=minimal" },
+    body: JSON.stringify(exportRow(id, sha, picks.length)),
+  });
+
+  return new Response(csv, {
+    headers: {
+      ...NO, "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": `attachment; filename="${recordFileName()}"`,
+      "X-Record-SHA256": sha, "X-Record-Proof": w.ok ? "on" : "off",
+    },
   });
 }
