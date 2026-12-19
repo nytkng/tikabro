@@ -110,5 +110,10 @@ export default async function Verify({searchParams}:{searchParams:Promise<{q?:st
         {r.ots_proof?<><a className="underline" href={`/api/verify/ots/${r.day}?txt=1`}>.txt</a><a className="underline" href={`/api/verify/ots/${r.day}`}>.ots</a></>:<span className="opacity-60">{t(l,"ledger.pending")}</span>}
       </div>)}
     </section>
+    {/* فكرة 022: سجلات اللاعبين (CSV ذهبي) عندها التحقق تاعها */}
+    <a href="/verify/record" className="panel flex items-center justify-between gap-3 p-4 min-h-[56px]">
+      <span className="font-bold">📄 {{ar:"عندك ملف سجل لاعب؟ تحقّق منو",fr:"Un bilan de joueur en CSV ? Vérifie-le",en:"Got a player's record file? Check it"}[lang]}</span>
+      <span aria-hidden className="text-mute">{lang==="ar"?"←":"→"}</span>
+    </a>
   </main>;
 }
