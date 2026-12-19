@@ -36,7 +36,9 @@ test("gate: ما بقاش يحوّل (الأيام والدوريات في ال�
 test("static home: نظرة سريعة على الماتش بلا طلب جديد", ()=>{
   assert.match(html,/<dialog class="peek" id="peek"/);
   assert.match(today,/showModal\(\)/);assert.match(today,/e\.ctrlKey\|\|e\.metaKey/); // ctrl/cmd يفتح الصفحة الكاملة عادي
-  assert.equal((today.match(/fetch\(SUPA/g)||[]).length,1,"طلب بيانات واحد برك (hadaf_today ولا hadaf_day)");
+  assert.equal((today.match(/fetch\(SUPA\+"\/rest\/v1\/rpc\/"\+fn/g)||[]).length,1,"طلب بيانات واحد برك (hadaf_today ولا hadaf_day)");
+  // طلب ثاني وحيد مسموح: الحصيلة المثبوتة (sql/056)، محفوظة 6 سوايع في الجهاز
+  assert.equal((today.match(/fetch\(SUPA/g)||[]).length,2);assert.match(today,/fetch\(SUPA\+"\/rest\/v1\/rpc\/hadaf_trust"/);assert.match(today,/Date\.now\(\)-o\.t<6\*3600e3/)
 });
 
 test("static home: الخلاف يحتاج رأي الجمهور المختوم (sql/038)، وبلاه ما يبان والو", ()=>{
@@ -102,7 +104,7 @@ test("static home: before the seal, the bar uses the model's latest view (q), th
   assert.deepEqual(est({q:[0.68,0,0.32]}),[0.68,0,0.32]);
   assert.equal(est({q:null}),null);assert.equal(est({q:[0,0,0]}),null);assert.equal(est({q:["x",1,2]}),null);
   assert.match(today,/sealed\?m\.p\.map\(function\(x\)\{return x==null\?0:\+x\}\):est\(m\)/);
-  assert.equal((today.match(/:est\(m\)/g)||[]).length,3,"card, peek and compact row");
+  assert.equal((today.match(/:est\(m\)/g)||[]).length,4,"card, peek, compact row and the clearest list");
   assert.match(today,/soon:"Seals before kick-off"/,"never says 'Sealed' before it is");
   const sql=readFileSync(new URL("../sql/052_today_model_view.sql",import.meta.url),"utf8");
   assert.equal((sql.match(/'q', case when p\.match_id is null then/g)||[]).length,2,"q only when not sealed");
@@ -166,7 +168,7 @@ test("static home V13-4: desktop terminal lives inside one ≥1100px media block
   // اللوحة تتنقل للعمود اليمين وترجع قبل الأيام في التيليفون
   assert.match(today,/matchMedia\("\(min-width:1100px\)"\)/);assert.match(today,/function place\(\)/);
   assert.match(today,/function tree\(\)/);assert.match(today,/\(e\.ctrlKey\|\|e\.metaKey\)&&!e\.altKey&&\(e\.key==="k"/);
-  assert.equal((today.match(/fetch\(SUPA/g)||[]).length,1,"no new request: the tree and search reuse today's data");
+  assert.equal((today.match(/fetch\(SUPA/g)||[]).length,2,"no new request: the tree and search reuse today's data (the 2nd is hadaf_trust, cached 6 h)");
 });
 test("static home V13-4: search is accent- and Arabic-letter-insensitive and filters team/league", ()=>{
   const src=today.match(/function norm\(s\)\{[^\n]+\}/)![0];

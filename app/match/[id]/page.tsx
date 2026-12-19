@@ -11,6 +11,7 @@ import Crest from "@/components/Crest";
 import {pickOf} from "@/lib/model";
 import {applySeal,sealedCardText,liveCall,stampOf,SEAL_SELECT,type SealRow} from "@/lib/matchView";
 import {SealedCard,ThreeWay} from "./Radar";
+import {getTrustBands,provenFor} from "@/lib/proven";
 import {currentPlayer} from "@/lib/auth";
 import {db} from "@/lib/db";
 import Markets from "@/components/Markets";
@@ -76,6 +77,8 @@ export default async function MatchPage({params,searchParams}:{params:Promise<{i
   const mkRow=m.sport==="football"&&!m.sample&&/^\d{3,12}$/.test(eid||"")?(await db<MkRow[]>(mkQ+",lam_h,lam_a").catch(()=>db<MkRow[]>(mkQ)).catch(()=>null))?.[0]??null:null;
   const mk=mkRow?(mkRow.lam_h&&mkRow.lam_a?[mkRow.p_btts,mkRow.p_over25,mkRow.lam_h,mkRow.lam_a]:[mkRow.p_btts,mkRow.p_over25]):null;
   const trust=pp?await leagueTrust(m.slug,(pp.d??0)>0).catch(()=>null):null;
+  // الحصيلة المثبوتة (sql/056): «كي قال الـ AI نسبة كيما هادي هنا، صاب X من Y». الماتشات اللي كملو ما يحتاجوهاش
+  const proven=pp&&!m.sample&&m.state!=="post"?provenFor(await getTrustBands(),m.sport,m.slug,pp,lang):null;
   const pk2=pp?pickOf(pp):null;
   type MkSeal={m_home:number|null;m_draw:number|null;m_away:number|null;mkt_home:number|null;mkt_draw:number|null;mkt_away:number|null};
   const mks=sealRow?(await db<MkSeal[]>(`predictions?match_id=eq.${eid}&select=m_home,m_draw,m_away,mkt_home,mkt_draw,mkt_away&limit=1`).catch(()=>null))?.[0]??null:null;
@@ -159,6 +162,7 @@ export default async function MatchPage({params,searchParams}:{params:Promise<{i
      ticketHref={sealed&&!m.sample?`/api/card/ticket/${encodeURIComponent(key)}`:null}
      proof={sealed?{label:t(lang,"m.proof"),intro:<>{t(lang,"m.sealed_at")} <bdi dir="ltr">{new Date(sealRow!.created_at).toLocaleString(locOf(lang),{timeZone:"Africa/Algiers"})}</bdi>{t(lang,"m.proof_txt")}</>,text:sealText,hash:sealHash}:null}/>
     <ThreeWay lang={lang} p={pp} pick={pk2} three={three} sealed={sealed} labels={{h:m.home,d:DR,a:m.away}}>
+     {proven&&<p data-proven className={"mt-4 rounded-2xl px-4 py-2.5 text-[13px] leading-6 border "+(proven.weak?"border-amber/40 bg-amber/10 text-amber":"border-[#C6F432]/25 bg-[#C6F432]/[0.06] text-ink")}>{proven.text}{proven.weak&&<><br/>{proven.weak}</>}</p>}
      {trust&&trust.kind!=="ok"&&<p className={"mt-4 rounded-2xl px-4 py-2.5 text-[13px] leading-6 border "+(trust.kind==="low"?"border-amber/40 bg-amber/10 text-amber":"border-line bg-s3 text-mute")}>
       {trust.kind==="low"?({ar:`ثقة ضعيفة: في هذا الدوري، الذكاء الاصطناعي ما فاتش التخمين العشوائي على ${trust.n} ماتش. خوذ هذا التوقع بحذر.`,fr:`Confiance faible : dans cette ligue, l'IA ne bat pas le hasard sur ${trust.n} matchs. Prudence.`,en:`Low confidence: in this league the AI has not beaten random guessing over ${trust.n} matches. Treat with care.`} as Record<string,string>)[lang]
        :({ar:trust.n?`دوري جديد عند HADAF: ${trust.n} ماتش برك تقيّمو. الدقة مازال ما تقاستش مليح.`:"دوري جديد عند HADAF: مازال ما تقيّم حتى ماتش فيه. الدقة مازال ما تقاستش.",fr:trust.n?`Ligue récente pour HADAF : ${trust.n} matchs évalués. Précision pas encore mesurée.`:"Ligue récente pour HADAF : aucun match évalué. Précision pas encore mesurée.",en:trust.n?`New league for HADAF: only ${trust.n} matches graded. Accuracy not measured yet.`:"New league for HADAF: no match graded yet. Accuracy not measured yet."} as Record<string,string>)[lang]}</p>}
