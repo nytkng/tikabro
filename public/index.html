@@ -115,6 +115,14 @@ dialog.peek::backdrop{background:rgba(0,0,0,.6);-webkit-backdrop-filter:blur(3px
 .facts{font-size:12px;color:var(--mute);line-height:1.9;margin:0 0 14px;padding:0;list-style:none}
 .res{display:inline-block;font-weight:800;border-radius:999px;padding:2px 10px;font-size:12px}
 .res.ok{background:rgba(198,244,50,.14);color:var(--lime)}.res.no{background:rgba(255,77,77,.14);color:var(--live)}
+.duel{margin:12px 0;padding:12px 14px;border-radius:18px;background:linear-gradient(180deg,rgba(198,244,50,.07),rgba(255,255,255,.02));box-shadow:inset 0 0 0 1px rgba(198,244,50,.22)}
+.duel.cta p{margin:0;font-size:13.5px;line-height:1.6;color:var(--ink)}
+.duel .dh{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}.duel .dh b{font-size:15px}.duel .dv{font-size:12.5px;color:var(--mute)}
+.duel .dn{display:flex;gap:14px;margin-top:8px;font-size:13px;color:var(--mute);flex-wrap:wrap}.duel .dn b{font:800 22px/1 "Barlow Condensed",Cairo,sans-serif;color:var(--ink);margin-inline-start:4px}.duel .dn .me b{color:var(--lime)}
+.dsh{display:flex;align-items:center;justify-content:center;min-height:44px;margin-top:10px;border-radius:14px;background:#25D366;color:#06210F;font-weight:800;font-size:14px;text-decoration:none}
+.dbox{margin:12px 0;padding:12px;border-radius:16px;background:rgba(255,255,255,.035)}.dbox>b{font-size:14px}.dbox small{display:block;margin-top:8px;color:var(--mute);font-size:12px;line-height:1.5}
+.dps{display:flex;gap:8px;margin-top:10px}.dp{flex:1;min-width:0;min-height:48px;padding:6px 8px;border-radius:14px;border:1px solid rgba(255,255,255,.14);background:var(--s2);color:var(--ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dp.on{background:var(--lime);border-color:var(--lime);color:var(--bg)}
 .go{display:flex;align-items:center;justify-content:center;height:52px;border-radius:16px;background:var(--lime);color:var(--bg);font-weight:800;text-decoration:none}
 /* لوحة "صاب / غلط اليوم" (V11، public/s/board.js): الصاب والغالط بجوج، لكل الناس */
 .sb{border-radius:22px;padding:16px 14px;margin:0 0 16px;border:1px solid transparent;background:linear-gradient(180deg,#17190F,var(--s1)) padding-box,linear-gradient(180deg,rgba(198,244,50,.35),rgba(255,255,255,.04) 45%) border-box;box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 22px 44px -28px rgba(0,0,0,.95)}
@@ -369,6 +377,7 @@ h1{font-size:21px}.sub{font-size:12.5px;margin-bottom:8px}
 <dialog class="peek" id="peek" aria-labelledby="pk-t"><div class="sheet" id="pk"></div></dialog>
 <nav class="tabs" id="tabs" aria-label="القائمة"></nav>
 <script src="/s/trust.js" defer></script>
+<script src="/s/duel.js" defer></script>
 <script src="/s/today.js" defer></script>
 <script src="/s/board.js" defer></script>
 </body>

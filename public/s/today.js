@@ -75,6 +75,22 @@ function side(m,i){return i===0?m.h:i===2?m.a:T.draw}
 var TR=null,HTX=window.HT||null;
 function pf(m,p){return HTX&&TR&&p?HTX.proof(TR,m,p):null}
 function pfLine(m,p){var x=pf(m,p);if(!x)return "";return '<div class="pf'+(x.weak?" weak":"")+'">'+esc(HTX.line(x,m,L))+(x.weak?'<br>'+esc((HTX.TX[L]||HTX.TX.en).weak):"")+'</div>'}
+// «تحدّى الـ AI» (public/s/duel.js، V14-1): اختيار بضغطة في النظرة السريعة، والحصيلة «أنت ضد الـ AI» فوق القائمة. كلش في التيليفون، صفر طلب
+var HDX=window.HD||null,LS=null;try{LS=window.localStorage}catch(e){LS=null}
+var DS=HDX&&LS?HDX.load(LS):(HDX?HDX.empty():null);
+function dsSave(){if(HDX&&LS)HDX.save(LS,DS)}
+function duelStrip(l){if(!HDX)return "";var X=HDX.TX[L]||HDX.TX.en,sc=HDX.score(DS,dz(0));
+ if(!sc.n){var any=l.some(function(m){return HDX.can(m,Date.now())});return any?'<section class="duel cta" aria-label="'+esc(X.h)+'"><p>'+esc(X.cta)+'</p></section>':""}
+ var w=HDX.wa(sc,L);
+ return '<section class="duel" aria-label="'+esc(X.h)+'"><div class="dh"><b>'+esc(X.h)+'</b><span class="dv">'+esc(HDX.verdict(sc,L))+'</span></div>'+
+  '<div class="dn">'+(sc.both?'<span class="me">'+esc(X.me)+' <b><bdi dir="ltr">'+sc.meB+'</bdi></b></span><span class="ai">'+esc(X.ai)+' <b><bdi dir="ltr">'+sc.ai+'</bdi></b></span>':"")+(sc.open?'<span class="op">⏳ '+esc(X.open)+' <b><bdi dir="ltr">'+sc.open+'</bdi></b></span>':"")+'</div>'+
+  (w?'<a class="dsh" href="'+esc(w)+'" target="_blank" rel="noopener">'+esc(X.share)+'</a>':"")+'</section>'}
+function duelBox(m){if(!HDX)return "";var X=HDX.TX[L]||HDX.TX.en,r=HDX.get(DS,m),three=!!THREE[m.s];
+ var nm=function(k){return k==="home"?m.h:k==="away"?m.a:X.draw};
+ if(HDX.can(m,Date.now())){var b=function(k){return '<button type="button" class="dp'+(r&&r.k===k?" on":"")+'" data-dp="'+k+'" aria-pressed="'+(r&&r.k===k?"true":"false")+'">'+esc(nm(k))+'</button>'};
+  return '<div class="dbox"><b>'+esc(X.q)+'</b><div class="dps">'+b("home")+(three?b("draw"):"")+b("away")+'</div><small>'+esc(X.note)+'</small></div>'}
+ if(!r)return "";var o=r.o;
+ return '<div class="dbox"><b>'+esc(X.mine)+esc(nm(r.k))+'</b> '+(o?'<span class="res '+(o===r.k?"ok":"no")+'">'+esc(o===r.k?X.ok:X.no)+'</span>':'<small>'+esc(X.locked)+'</small>')+'</div>'}
 // الحكم (V9، نسخة مختصرة من scripts/verdict.mjs: نفس العتبات 0.60/0.20 و 0.45/0.08، اختبار يتأكد)
 var VD={ar:{s:"✅ مرشح قوي: ",l:"↗️ يميل لـ ",t:"⚖️ متقارب، ما كاش مرشح واضح",dc:function(t,p){return "الأقرب: "+t+" ولا تعادل "+p}},
  fr:{s:"✅ Grand favori : ",l:"↗️ Penche pour ",t:"⚖️ Match serré, pas de favori clair",dc:function(t,p){return "Le plus probable : "+t+" ou nul "+p}},
@@ -167,6 +183,7 @@ function chips(){var n={};data.forEach(function(m){n[m.s]=(n[m.s]||0)+1});
 var lastView="";
 function vt(f){if(document.startViewTransition&&!matchMedia("(prefers-reduced-motion: reduce)").matches)document.startViewTransition(f);else f()}
 function render(){if(!loaded)return;chips();daysNav();lgNav();sync();
+ if(HDX){var dc=HDX.sync(DS,data),dp=HDX.prune(DS,Date.now());if(dc||dp)dsSave()}
  var view=[sport,league,only,doff,L].join("|"),calm=view===lastView;lastView=view;$("#list").classList.toggle("calm",calm);
  var l=data.filter(function(m){return (!sport||m.s===sport)&&(!league||(m.sl||m.l)===league)});
  if(only==="live")l=l.filter(function(m){return m.st==="in"});if(only==="seal")l=l.filter(function(m){return m.p});if(only==="dis")l=l.filter(dis);
@@ -176,6 +193,7 @@ function render(){if(!loaded)return;chips();daysNav();lgNav();sync();
  var lv=l.filter(function(m){return m.st==="in"}),h=(!league&&!only&&!qn)?heroOf(l):null,out="";
  if(lv.length>1&&only!=="live"&&!qn)out+=rail(lv);
  if(h)out+='<div class="hero" id="motd"><div class="hl">'+esc(T.motd)+'</div>'+card(h,0)+sealBox(h)+'</div>';
+ if(!only&&!qn&&doff===0)out+=duelStrip(l);
  if(!league&&!only&&!qn&&doff>=0)out+=clearest(l);
  $("#list").innerHTML=out+groups(l)}
 // ───── V13-4 «تيرمينال» الكمبيوتر (≥ 1100 px): شجرة الرياضات، البحث (Ctrl+K)، واللوحة في العمود اليمين ─────
@@ -233,18 +251,22 @@ function peek(m){var live=m.st==="in",post=m.st==="post",sealed=!!m.p,p=sealed?m
   :'<b style="font:800 30px/1 \'Barlow Condensed\',Cairo,sans-serif">'+tm(m.k)+'</b><div class="note">'+left(m.k)+'</div>';
  var rows="";if(p){var h=pc(p[0]),d=pc(p[1]),a=pc(p[2]);pk=h>=a&&h>=d?"home":a>=d?"away":"draw";
   var row=function(lbl,v,c){return '<div><span>'+esc(lbl)+'<span class="tr" style="display:block;margin-top:4px"><i style="width:'+v+'%;background:'+c+'"></i></span></span><b><bdi dir="ltr">'+v+'%</bdi></b></div>'};
-  rows='<div class="pct">'+row(T.home+" "+m.h,h,"var(--lime)")+(three&&d?row(T.draw,d,"#6B6F66"):"")+row(T.away+" "+m.a,a,"var(--live)")+'</div>'}
+  var cl=function(k){return k===pk?"var(--lime)":"#6B6F66"};
+  rows='<div class="pct">'+row(T.home+" "+m.h,h,cl("home"))+(three&&d?row(T.draw,d,cl("draw")):"")+row(T.away+" "+m.a,a,cl("away"))+'</div>'}
  if(post&&sealed&&m.o&&pk)res=' <span class="res '+(m.o===pk?"ok":"no")+'">'+(m.o===pk?T.hit:T.miss)+'</span>';
  $("#pk").innerHTML='<div class="grab"></div><button class="x" id="pk-x" aria-label="'+T.close+'">✕</button>'+
   '<div class="top">'+img(m.ll)+'<span class="lg" id="pk-t">'+esc(m.l||"")+'</span></div>'+
   '<div class="big"><div>'+img(m.hl)+'<div class="nm">'+esc(m.h)+'</div></div><div>'+score+'</div><div>'+img(m.al)+'<div class="nm">'+esc(m.a)+'</div></div></div>'+rows+
-  (dis(m)?'<div class="disbox">⚡ <b>'+T.disChip+'</b><br>'+T.aiPick+': <b>'+esc(side(m,argmax(m.p,three)))+'</b><br>'+T.crowdPick+(+m.cn>=PUBLIC_MIN?' (<bdi dir="ltr">'+(+m.cn)+'</bdi> '+T.votes+')':'')+': <b>'+esc(side(m,argmax(m.cr,three)))+'</b> <bdi dir="ltr">'+pc(+m.cr[argmax(m.cr,three)])+'%</bdi><br><a href="/ai">'+T.whoWins+'</a></div>':"")+(p?pfLine(m,p):"")+'<ul class="facts"><li>'+(sealed?"🔒 "+T.sealedAt+res:"⏳ "+(post||live?T.prelim:T.notSealed))+'</li>'+(sealed&&m.v?'<li>'+T.model+': <bdi dir="ltr">'+esc(m.v)+'</bdi></li>':"")+(sealed?'<li>🔐 <a href="/verify?q='+encodeURIComponent(m.e)+'" style="color:var(--gold)">'+T.receipt+'</a></li>':"")+'</ul>'+
+  (dis(m)?'<div class="disbox">⚡ <b>'+T.disChip+'</b><br>'+T.aiPick+': <b>'+esc(side(m,argmax(m.p,three)))+'</b><br>'+T.crowdPick+(+m.cn>=PUBLIC_MIN?' (<bdi dir="ltr">'+(+m.cn)+'</bdi> '+T.votes+')':'')+': <b>'+esc(side(m,argmax(m.cr,three)))+'</b> <bdi dir="ltr">'+pc(+m.cr[argmax(m.cr,three)])+'%</bdi><br><a href="/ai">'+T.whoWins+'</a></div>':"")+(p?pfLine(m,p):"")+duelBox(m)+'<ul class="facts"><li>'+(sealed?"🔒 "+T.sealedAt+res:"⏳ "+(post||live?T.prelim:T.notSealed))+'</li>'+(sealed&&m.v?'<li>'+T.model+': <bdi dir="ltr">'+esc(m.v)+'</bdi></li>':"")+(sealed?'<li>🔐 <a href="/verify?q='+encodeURIComponent(m.e)+'" style="color:var(--gold)">'+T.receipt+'</a></li>':"")+'</ul>'+
   '<a class="go" href="'+esc(stat(m)||href)+'" data-alt="'+href+'">'+T.peekFull+'</a>';
  $("#pk-x").addEventListener("click",function(){dlg.close()});
- try{dlg.showModal();history.pushState({peek:1},"")}catch(e){location.href=href}}
+ if(dlg.open)return;try{dlg.showModal();history.pushState({peek:1},"")}catch(e){location.href=href}}
 if(dlg&&typeof dlg.showModal==="function"){
  $("#list").addEventListener("click",function(e){var a=e.target.closest("a.card,a.mr,a.rt,a.cl");if(!a||e.ctrlKey||e.metaKey||e.shiftKey||e.button)return;var m=byE[a.getAttribute("data-e")];if(!m)return;e.preventDefault();opener=a;peek(m)});
  dlg.addEventListener("click",function(e){if(e.target===dlg)dlg.close()});
+ // اختيار «شكون يربح»: يتحفظ في التيليفون ويتقفل كي يبدا الماتش (HD.set يرجع null بعد البداية)
+ dlg.addEventListener("click",function(e){var b=e.target.closest("button[data-dp]");if(!b||!HDX||!opener)return;var m=byE[opener.getAttribute("data-e")];if(!m)return;
+  var n=HDX.set(DS,m,b.getAttribute("data-dp"),Date.now());if(!n)return;DS=n;dsSave();var sc=$("#pk").scrollTop;peek(m);$("#pk").scrollTop=sc;render()});
  // إذا الصفحة الثابتة مازال ما تبناتش (ماتش جديد)، نروحو للصفحة الكاملة
  dlg.addEventListener("click",function(e){var a=e.target.closest("a.go");if(!a||!a.getAttribute("data-alt")||a.getAttribute("href")===a.getAttribute("data-alt"))return;e.preventDefault();
   fetch(a.getAttribute("href"),{method:"HEAD"}).then(function(r){location.href=r.ok?a.getAttribute("href"):a.getAttribute("data-alt")}).catch(function(){location.href=a.getAttribute("data-alt")})});

@@ -1,0 +1,59 @@
+// «تحدّى الـ AI» (V14-1): الزائر يختار شكون يربح في أي ماتش مازال ما بداش، بلا تسجيل، وفي آخر النهار يشوف: أنا ✓ 2 · الـ AI ✓ 3.
+// علاش: 26 لاعب و 0 توقع في 7 أيام (2026-12-20). اللعب كان مخبّي ورا التسجيل وصفحة أخرى. هنا يولّي ضغطة وحدة في "/".
+// كلش في التيليفون (localStorage، مفتاح واحد، 14 يوم): صفر طلب للسيرفر، صفر كتابة في Supabase، صفر دورو.
+// الصدق: الاختيار يتقفل كي يبدا الماتش (ما يتبدلش من بعد). النتيجة من التسوية الرسمية (m.o) ولا من السكور النهائي.
+// الـ AI يتحسب غير على التوقع المختوم قبل البداية (m.p). بلا كلام «كنت قريب» ولا «عاود باش تعوّض» (hadaf-core 9).
+// ملف واحد لـ today.js (الصفحة الثابتة) وللتستات (tests/duel.test.ts).
+var HD=(function(){
+"use strict";
+var KEY="hadaf_duel_v1",DAYS=14,THREE={soccer:1,rugby:1,"rugby-league":1},PICKS={home:0,draw:1,away:2};
+function key(m){return m.s+":"+m.e}
+function empty(){return {v:1,p:{}}}
+function load(ls){try{var o=JSON.parse(ls.getItem(KEY)||"null");if(o&&o.v===1&&o.p&&typeof o.p==="object")return o}catch(e){}return empty()}
+function save(ls,st){try{ls.setItem(KEY,JSON.stringify(st))}catch(e){}}
+// يقدر يختار: الماتش مازال ما بداش، والوقت قبل البداية
+function can(m,now){var t=Date.parse(m.k);return !!m&&m.st==="pre"&&isFinite(t)&&now<t}
+// اختيار جديد (ولا تبديل قبل البداية). null = مقفول ولا اختيار ماشي صحيح
+function set(st,m,pick,now){if(!can(m,now)||!(pick in PICKS))return null;if(pick==="draw"&&!THREE[m.s])return null;
+ var n={v:1,p:{}},k;for(k in st.p)n.p[k]=st.p[k];
+ n.p[key(m)]={k:pick,at:new Date(now).toISOString(),kt:m.k,h:String(m.h||""),a:String(m.a||""),s:m.s};return n}
+function get(st,m){return st.p[key(m)]||null}
+function argmax(p,three){var h=+p[0]||0,d=three?+p[1]||0:-1,a=+p[2]||0;return h>=a&&h>=d?"home":a>=d?"away":"draw"}
+// النتيجة الرسمية: التسوية (m.o) أولا، وإلا السكور النهائي كي يكمل الماتش
+function outcome(m){if(m.o==="home"||m.o==="draw"||m.o==="away")return m.o;
+ if(m.st!=="post"||m.sh==null||m.sa==null||!isFinite(+m.sh)||!isFinite(+m.sa))return null;
+ var h=+m.sh,a=+m.sa;return h>a?"home":a>h?"away":"draw"}
+// نكمّلو الاختيارات من بيانات اليوم: النتيجة، وتوقع الـ AI المختوم (غير إذا مختوم)
+function sync(st,data){var ch=false;(data||[]).forEach(function(m){var r=st.p[key(m)];if(!r)return;
+ if(m.p&&r.ai==null){r.ai=argmax(m.p,!!THREE[m.s]);ch=true}
+ var o=outcome(m);if(o&&r.o!==o){r.o=o;ch=true}});return ch}
+function prune(st,now){var ch=false;for(var k in st.p){var t=Date.parse(st.p[k].kt);if(!isFinite(t)||now-t>DAYS*864e5){delete st.p[k];ch=true}}return ch}
+// نهار الجزائر تاع البداية
+function dayOf(iso){return new Date(iso).toLocaleDateString("en-CA",{timeZone:"Africa/Algiers"})}
+// الحصيلة تاع نهار (+ الاختيارات المفتوحة تاع الأيام الجاية تتحسب «مازال»): me = صبت كم من done؛ المقارنة وجه لوجه (meB ضد ai) غير على نفس الماتشات اللي فيها توقع مختوم ونتيجة (both)
+function score(st,day){var s={n:0,done:0,me:0,meB:0,ai:0,both:0,open:0};for(var k in st.p){var r=st.p[k];var dd=dayOf(r.kt);if(day&&dd!==day&&!(!r.o&&dd>day))continue;s.n++;
+ if(!r.o){s.open++;continue}s.done++;if(r.k===r.o)s.me++;if(r.ai!=null){s.both++;if(r.ai===r.o)s.ai++;if(r.k===r.o)s.meB++}}return s}
+var N=function(x){return "\u2066"+x+"\u2069"};
+var TX={
+ ar:{h:"⚔️ أنت ضد الـ AI اليوم",cta:"⚔️ تقدر تغلب الـ AI؟ افتح أي ماتش مازال ما بداش واختار شكون يربح. بلا تسجيل.",
+  me:"أنت",ai:"الـ AI",open:"مازال",q:"⚔️ شكون يربح في رايك؟",draw:"تعادل",note:"يتحفظ في تيليفونك، بلا تسجيل. تقدر تبدّل حتى يبدا الماتش.",
+  mine:"اختيارك: ",locked:"🔒 تقفل كي بدا الماتش",ok:"✓ صبت",no:"✗ ما صبتش",
+  won:"غلبت الـ AI اليوم",tie:"متعادلين مع الـ AI اليوم",lost:"الـ AI قدّامك اليوم",wait:"النتيجة تبان كي يكملو الماتشات",
+  share:"📤 بارتاجي في واتساب",msg:function(me,ai,n){return "تحدّيت الـ AI في هدف اليوم: في "+n+" ماتشات مختومة، أنا صبت "+me+" والـ AI صاب "+ai+". جرّب تغلبو، بلا تسجيل:"}},
+ fr:{h:"⚔️ Toi contre l'IA aujourd'hui",cta:"⚔️ Tu peux battre l'IA ? Ouvre un match pas encore commencé et choisis qui gagne. Sans inscription.",
+  me:"Toi",ai:"L'IA",open:"à venir",q:"⚔️ Qui gagne selon toi ?",draw:"Nul",note:"Gardé sur ton téléphone, sans inscription. Modifiable jusqu'au coup d'envoi.",
+  mine:"Ton choix : ",locked:"🔒 Verrouillé au coup d'envoi",ok:"✓ Juste",no:"✗ Raté",
+  won:"Tu bats l'IA aujourd'hui",tie:"Égalité avec l'IA aujourd'hui",lost:"L'IA mène aujourd'hui",wait:"Le score s'affiche quand les matchs finissent",
+  share:"📤 Partager sur WhatsApp",msg:function(me,ai,n){return "J'ai défié l'IA sur HADAF : sur "+n+" matchs scellés, "+me+" justes pour moi, "+ai+" pour l'IA. Essaie de la battre, sans inscription :"}},
+ en:{h:"⚔️ You vs the AI today",cta:"⚔️ Can you beat the AI? Open any match that hasn't started and pick who wins. No sign-up.",
+  me:"You",ai:"AI",open:"open",q:"⚔️ Who wins, in your view?",draw:"Draw",note:"Saved on your phone, no sign-up. You can change it until kick-off.",
+  mine:"Your pick: ",locked:"🔒 Locked at kick-off",ok:"✓ Right",no:"✗ Wrong",
+  won:"You beat the AI today",tie:"Level with the AI today",lost:"The AI is ahead today",wait:"The score shows when the matches finish",
+  share:"📤 Share on WhatsApp",msg:function(me,ai,n){return "I took on the AI on HADAF today: on "+n+" sealed matches I got "+me+" right, the AI got "+ai+". Try to beat it, no sign-up:"}}};
+var URL_="https://hadafbro.pages.dev/?r=duel";
+// جملة النهار: نقارنو غير على نفس الماتشات (اللي فيها توقع مختوم)
+function verdict(s,lang){var X=TX[lang]||TX.en;if(!s.both)return X.wait;return s.meB>s.ai?X.won:s.meB===s.ai?X.tie:X.lost}
+function wa(s,lang){if(!s.both)return ""; var X=TX[lang]||TX.en;return "https://wa.me/?text="+encodeURIComponent(X.msg(N(s.meB),N(s.ai),N(s.both))+" "+URL_)}
+return {KEY:KEY,DAYS:DAYS,key:key,empty:empty,load:load,save:save,can:can,set:set,get:get,outcome:outcome,sync:sync,prune:prune,dayOf:dayOf,score:score,verdict:verdict,wa:wa,TX:TX,N:N};
+})();
+if(typeof module!=="undefined"&&module.exports)module.exports=HD;
