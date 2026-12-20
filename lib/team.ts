@@ -36,6 +36,8 @@ export async function getTeam(sport:string,id:string):Promise<TeamData|null>{
 async function fetchCount(path:string):Promise<number|null>{
   const {supaOrigin}=await import("./supa");const url=supaOrigin(process.env.SUPABASE_URL),key=process.env.SUPABASE_SERVICE_KEY?.trim();
   if(!url||!key)return null;
-  try{const r=await fetch(`${url}/rest/v1/${path}&select=key&limit=1`,{method:"HEAD",headers:{apikey:key,...(key.startsWith("sb_")?{}:{Authorization:`Bearer ${key}`}),Prefer:"count=exact"},cache:"no-store"});
+  const {guardedFetch}=await import("./dbGuard");
+  try{const r=await guardedFetch(`${url}/rest/v1/${path}&select=key&limit=1`,{method:"HEAD",headers:{apikey:key,...(key.startsWith("sb_")?{}:{Authorization:`Bearer ${key}`}),Prefer:"count=exact"},cache:"no-store"});
+    if(!r)return null;
     const m=(r.headers.get("content-range")||"").match(/\/(\d+)$/);return m?Number(m[1]):null}catch{return null}
 }
