@@ -1,0 +1,11 @@
+# 025 — RPC speed guard: catch a slow public query before the fans see a 500
+Status: spec 2026-12-20 (Sunday quality run). Not built.
+Score: impact 2/3 · free 3/3 · provable 3/3 · legal 3/3 · effort 2/3 = 13/15
+Problem: tonight's check found `hadaf_trust()` (sql/056, merged yesterday) costs 1.5 s of database time on every call, and every new phone calls it. Nobody noticed: tests pass, the page looks right, and the cost only shows on a big match night, as `hadaf_today` 500s (seen in ui390 on 19/12) and a dark home for fans. sql/057 fixes this one, but the next new RPC can do the same thing.
+Idea: one read-only, service-role-only RPC `hadaf_rpc_speed()` that reads `pg_stat_statements` (already on in Supabase) and returns, for every `public.hadaf_*` function called by anon, calls / mean ms / max ms / share of total DB time over the last day. The nightly `autopilot.yml` report adds a "Speed" table (top 8) and opens an issue "Slow RPC: <name> <mean> ms" when any public RPC has mean > 300 ms with ≥ 50 calls, or one function takes > 25% of all DB time. Each new `sql/NNN` that adds a public function must include an `explain analyze` line in its proof comment (a test checks the comment is there).
+User moment: none directly; the fan simply never meets a blank home on derby night because the slow query was cached the morning after it shipped.
+Data / free limits used: `pg_stat_statements` view (built into Supabase free), one extra query in the existing nightly workflow (~1 s), no new service, no new secret (the workflow already has the service key).
+How we prove it works: the report lists mean ms before/after each fix (today: hadaf_trust 1543 ms → cache read ~1 ms after sql/057); count of 5xx in `smoke`/`ui390` per week goes down.
+Legal: internal health only; no user data (pg_stat_statements query text is our own SQL; we return function names and timings only, never parameters).
+First PR scope: `sql/058_rpc_speed.sql` (revoke from public, grant service_role), a "Speed" block in `scripts/autopilot.py`, test that every new public function's sql file carries an explain-analyze proof line.
+Done when: the nightly report shows the speed table and a deliberately slow test function in a branch DB trips the issue rule.

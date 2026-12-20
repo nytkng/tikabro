@@ -69,3 +69,28 @@ test("الصفحة الثابتة: trust.js قبل today.js، الطلب لـ ha
   // «حتى واحد ما هو مضمون» يبان مع القائمة ديما
   for (const L of ["ar", "fr", "en"]) assert.ok(js.includes(L === "ar" ? "حتى واحد ما هو مضمون" : L === "fr" ? "Rien n'est garanti" : "Nothing is guaranteed"));
 });
+
+test("sql/057: الخبية تعطي نفس الحساب تاع 056 حرف بحرف، والجمهور ما يقدرش يحسب ولا يكتب", () => {
+  const a = rd("sql/056_trust_bands.sql"), b = rd("sql/057_trust_cache.sql");
+  const body = (s: string, fn: string) => { const i = s.indexOf("function public." + fn + "()"); const j = s.indexOf("as $$", i) + 5; return s.slice(j, s.indexOf("$$", j)).trim(); };
+  assert.equal(body(b, "hadaf_trust_compute"), body(a, "hadaf_trust"));
+  // العمومية تقرا الخبية أولا، والحساب المباشر غير كي الخبية قديمة (> 26 ساعة) ولا فارغة
+  const pub = body(b, "hadaf_trust");
+  assert.ok(pub.indexOf("trust_cache") < pub.indexOf("hadaf_trust_compute()"));
+  assert.match(pub, /interval '26 hours'/);
+  // الحساب والتجديد خاصين؛ الجدول RLS بلا policy؛ ما نمسحو والو
+  assert.match(b, /revoke all on function public\.hadaf_trust_compute\(\) from public, anon, authenticated/);
+  assert.match(b, /revoke all on function public\.hadaf_trust_refresh\(\) from public, anon, authenticated/);
+  assert.match(b, /alter table public\.trust_cache enable row level security/);
+  assert.doesNotMatch(b, /create policy/i);
+  assert.doesNotMatch(b, /\b(drop|delete|truncate)\b/i);
+  assert.match(b, /cron\.schedule\('hadaf-trust-cache', '29 \*\/3 \* \* \*'/);
+});
+
+test("sql/057 يزيد \"t\" (وقت الحساب): trust.js و lib/proven.ts يعطيو نفس الجملة", () => {
+  const withT = { ...TR, t: "2026-12-20T03:29:00Z" };
+  const m = { s: "soccer", sl: "eng.1" }, p = [0.72, 0.18, 0.10];
+  assert.deepEqual(HT.proof(withT, m, p), HT.proof(TR, m, p));
+  assert.equal(HT.line(HT.proof(withT, m, p), m, "ar"), HT.line(HT.proof(TR, m, p), m, "ar"));
+  assert.equal(P.line(P.proof(withT, m, p), m, "ar"), HT.line(HT.proof(TR, m, p), m, "ar"));
+});
