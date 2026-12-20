@@ -1,0 +1,75 @@
+# HADAF V14: Traction. From a site full of features to a site people use every day
+
+Written 2026-12-20 after the owner asked: "what is still missing, honestly, that would make it a million times better, at zero cost, with much more experience, growth and money?" This file is the plan the autopilot follows **before** V12/V13 items, until §3 items 1–7 are done.
+
+## 0. The honest truth (real numbers, read-only queries on 2026-12-20)
+
+| What | Number |
+|---|---|
+| Accounts ever created | **26** (11 in the week of 23/11, 15 in the week of 07/12, none since) |
+| Fan picks ever / in the last 7 days | **27 / 0** |
+| Crowd votes ever / last 7 days | 5 / 2 |
+| Push subscribers, team follows, groups, visitor wishes | **0, 0, 0, 0** |
+| Paid subscriptions, payment events, Gold CSV exports | **0, 0, 0** |
+| Visitor analytics | **none** (no way to know how many people visit) |
+| What we built | ~40 app routes, 57 SQL files, 216 tests, sealing + Bitcoin anchoring, 7 languages of SEO pages |
+| AI record, last 7 days | 1,792 sealed matches, 61% right, Brier 0.4542 |
+| AI vs bookmakers (718 matches) | AI Brier 0.4564 vs market 0.4420 → **the market is still better** |
+| Speed | `hadaf_trust()` took 1.5 s per visit (fixed by sql/057, waits for apply) |
+
+**Diagnosis.** We built a beautiful stadium with no road to it and no reason to come back tomorrow. Every night shipped one more feature; none was measured, and none was built around the one thing a fan does in 3 seconds: *say who wins*. Playing needed an account and a second page, so nobody played. Money features (Gold CSV, proof of export, Chargily) exist for users who do not exist. More features will not fix this. **Traction will.**
+
+## 1. Rules of V14 (on top of `hadaf-core`)
+
+1. **No feature without a number it must move.** Every PR names its metric in the body and in `docs/AUTOPILOT_LOG.md`.
+2. **Measure before building more.** If we cannot count it, we do not know if it worked.
+3. **One action per screen.** The home's job is "pick who wins". Everything else supports that.
+4. **WhatsApp and TikTok first.** That is where Algerian fans are. Every result is shareable in one tap, with a link back.
+5. **Money comes after users.** Ads and paid plans start only at the thresholds in §3. The sealed pick, the record and the open data stay free forever.
+6. **Same honesty.** Local picks are labelled "on your phone"; only picks sealed on the server before kick-off are called "sealed". No near-miss copy, no loss-chasing, no betting words.
+
+## 2. North star and funnel
+
+**North star: weekly players** = devices that made at least one pick this week.
+
+Funnel: visit → first pick (no sign-up) → comes back the next day → shares a result → saves the record in an account → earns or buys Gold.
+
+## 3. Build order (one PR each, metric in brackets)
+
+1. ✅ **V14-1 Beat the AI, no sign-up** (this PR) [picks per visit]: in the match peek on "/", three buttons "who wins in your view?", saved on the phone, locked at kick-off; a "⚔️ You vs the AI today" strip on the home (you ✓ N · AI ✓ N, compared only on the same sealed matches) with a WhatsApp share link to `hadafbro.pages.dev/?r=duel`. Zero server requests, zero DB writes. `public/s/duel.js` + 7 tests.
+2. **V14-2 Count without spying** [everything]: (a) owner turns on Cloudflare Web Analytics (free, no cookies) and we add its beacon to `/` and Next pages (CSP updated); (b) `sql/058` one table `daily_counts(day, kind, n)` + RPC `hadaf_count(kind)` with an allow-list of 5 kinds (`duel_pick`, `duel_share`, `duel_signup`, `visit_ref_tiktok`, `visit_ref_duel`), upsert +1, no IP, no device id, rate-limited; one batched call per page view at most. The nightly report shows the funnel.
+3. **V14-3 Come back tomorrow** [day-2 return]: after the last pick of the day, "tomorrow's 3 biggest matches" with one tap to remind (the `.ics` builder exists) or web push (exists, 0 subscribers today because nobody is asked at the right moment). A calm streak counter ("3 days in a row") with no reward for losing and no "almost" copy.
+4. **V14-4 Duel share card** [shares/week]: a 1080×1350 image built in `next/og` (free): "Me 4 · AI 3 today", the sealed matches with ✓/✗, the HADAF mark and the link. WhatsApp first, Web Share API, download for TikTok/Instagram stories.
+5. **V14-5 Save my record** [accounts from duel]: one tap moves the phone's picks into an account (register exists). Only picks for matches **not started yet** become server-sealed picks; past ones keep the "on your phone" label. The account then feeds the leaderboard and earned Gold.
+6. **V14-6 Friends duel room** [players per share]: `/d/{code}`: same matches for a WhatsApp group, a small table "who beat the AI this week". Reuses `groups` (0 rows today). No prizes, no stakes.
+7. **V14-7 TikTok live kit for the owner** [visits with ref=tiktok]: a full-screen `/creator` overlay "the chat vs the AI" for tonight's match, with a QR and a short link; the owner's lives become the growth engine at zero cost.
+8. **V14-8 Arabic names** (V12 item 10) [time on page in AR]: team and league names in Arabic from Wikidata (CC0), Algerian league first.
+9. **V14-9 Money, in order, only when the numbers are there**:
+   - A. **B2B embed** (can start now, no threshold): the `/embed` widget offered free to Algerian sports pages and creators with a "powered by HADAF" backlink; white-label without the backlink is a paid Diamond feature. Brings traffic now and money later.
+   - B. **Rewarded deep analysis** behind `ADS_LIVE=false` → switch on at **≥ 1,000 weekly players** (ad networks review traffic before approving). Ads never sit next to a miss, never unlock the winner.
+   - C. **Chargily Gold in DZD** at **≥ 300 weekly players** (needs the owner's Chargily account and keys as secrets). Gold = alerts, personal analytics, export, ad-free; never "better picks".
+10. **V14-10 Close the gap with the market** [Brier]: the market beats the AI (0.4420 vs 0.4564). One `hadaf-model-lab` experiment per night on a market blend, walk-forward, shadow first. Say it openly on `/ai` until we win.
+
+## 4. What we stop doing
+
+- New pages and money features for users we do not have yet.
+- A nightly feature without a metric.
+- Any step that adds a server write per visit without a cache (lesson of sql/056 → 057).
+
+## 5. Targets (targets, not promises)
+
+- 30 days: 300 weekly players, 50 shares a week, analytics live.
+- 90 days: 3,000 weekly players, first Algerian pages using the embed, first paid Gold users if Chargily is open.
+
+## 6. Owner steps (one at a time, in this order)
+
+1. Approve applying `sql/057` (the 1.5 s → 1 ms fix).
+2. Turn on Cloudflare Web Analytics and give the beacon token to the agent through a GitHub secret (never in chat).
+3. Put `hadafbro.pages.dev/?r=duel` in the TikTok bio and say "beat the AI" in the next live.
+4. Later: Chargily account (KYC) when §3-9C's threshold is met.
+
+## 7. Done when
+
+- Weekly players and the funnel are visible in the nightly report.
+- A fan on an iPhone can, in 3 taps and without an account: pick a match, see "me vs the AI", and share it to WhatsApp.
+- §3 items 1–7 are shipped, each with its metric before/after written in the log.
