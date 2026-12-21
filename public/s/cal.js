@@ -13,19 +13,25 @@ function bytes(ch){var c=ch.codePointAt(0);return c<0x80?1:c<0x800?2:c<0x10000?3
 function fold(line){var out=[],cur="",n=0,lim=75;
  Array.from(line).forEach(function(ch){var b=bytes(ch);if(n+b>lim){out.push(cur);cur=" ";n=1;lim=75}cur+=ch;n+=b});
  out.push(cur);return out.join("\r\n")}
-// o = {id, start (ISO), mins, title, line, url, now?}
+// o = {id, start (ISO), mins, title, line, url, now?, alarm? (دقايق قبل، 15 إذا ما كاش)}
 function ics(o){var s=Date.parse(o.start);if(!isFinite(s))return "";var mins=Math.max(30,Math.min(600,+o.mins||120));
  var desc=(o.line?o.line+"\n":"")+o.url;
  return ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//HADAF//Kick-off reminder//EN","CALSCALE:GREGORIAN","METHOD:PUBLISH",
   "BEGIN:VEVENT","UID:"+esc(String(o.id).replace(/[^\w.:-]/g,""))+"@"+HOST,"DTSTAMP:"+utc(o.now||Date.now()),
   "DTSTART:"+utc(s),"DTEND:"+utc(s+mins*60000),"SUMMARY:"+esc(o.title+" · HADAF"),"DESCRIPTION:"+esc(desc),"URL:"+esc(o.url),
-  "BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:"+esc(o.title),"TRIGGER:-PT15M","END:VALARM",
+  "BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:"+esc(o.title),"TRIGGER:-PT"+(o.alarm>0&&o.alarm<=1440?Math.round(o.alarm):15)+"M","END:VALARM",
   "END:VEVENT","END:VCALENDAR"].map(fold).join("\r\n")+"\r\n"}
 // رابط Google Calendar (أندرويد): نفس الحدث، بلا ملف
 function gcal(o){var s=Date.parse(o.start);if(!isFinite(s))return "";var mins=Math.max(30,Math.min(600,+o.mins||120));
  return "https://calendar.google.com/calendar/render?action=TEMPLATE&text="+encodeURIComponent(o.title+" · HADAF")+
   "&dates="+utc(s)+"/"+utc(s+mins*60000)+"&details="+encodeURIComponent((o.line?o.line+"\n":"")+o.url)}
 if(typeof module==="object"&&module&&module.exports){module.exports={ics:ics,gcal:gcal,fold:fold,esc:esc,utc:utc};return}
+// ينزّل الملف (Blob). تستعملو صفحة الماتش و "/" (V14-3)
+function dl(o,name){var txt=ics(o);if(!txt)return false;
+ var href=URL.createObjectURL(new Blob([txt],{type:"text/calendar;charset=utf-8"})),a=document.createElement("a");
+ a.href=href;a.download="hadaf-"+String(name).replace(/[^\w-]/g,"")+".ics";document.body.appendChild(a);a.click();a.remove();
+ setTimeout(function(){URL.revokeObjectURL(href)},30000);return true}
+window.HCAL={dl:dl,gcal:gcal};
 
 var TX={
  en:{add:"📅 Remind me at kick-off",g:"Google Calendar",hint:"Alarm 15 min before. After the match, come back to see if the sealed pick was right."},
@@ -42,10 +48,7 @@ var T=TX[d.l]||TX.en,url=d.u+(d.u.indexOf("?")<0?"?":"&")+"r=cal";
 var o={id:d.m,start:d.k,mins:+d.d||120,title:d.t,line:d.v,url:url};
 function el(t,c,txt){var e=document.createElement(t);if(c)e.className=c;if(txt!=null)e.textContent=String(txt);return e}
 var row=el("div","calb"),b=el("button",null,T.add),g=el("a",null,T.g);b.type="button";
-b.addEventListener("click",function(){var txt=ics(o);if(!txt)return;
- var blob=new Blob([txt],{type:"text/calendar;charset=utf-8"}),href=URL.createObjectURL(blob),a=document.createElement("a");
- a.href=href;a.download="hadaf-"+String(d.m).replace(/[^\w-]/g,"")+".ics";document.body.appendChild(a);a.click();a.remove();
- setTimeout(function(){URL.revokeObjectURL(href)},30000)});
+b.addEventListener("click",function(){dl(o,d.m)});
 g.href=gcal(o);g.target="_blank";g.rel="noopener nofollow";
 row.appendChild(b);row.appendChild(g);box.appendChild(row);box.appendChild(el("p","note",T.hint));box.hidden=false;
 })();

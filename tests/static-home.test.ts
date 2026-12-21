@@ -38,7 +38,8 @@ test("static home: نظرة سريعة على الماتش بلا طلب جدي�
   assert.match(today,/showModal\(\)/);assert.match(today,/e\.ctrlKey\|\|e\.metaKey/); // ctrl/cmd يفتح الصفحة الكاملة عادي
   assert.equal((today.match(/fetch\(SUPA\+"\/rest\/v1\/rpc\/"\+fn/g)||[]).length,1,"طلب بيانات واحد برك (hadaf_today ولا hadaf_day)");
   // طلب ثاني وحيد مسموح: الحصيلة المثبوتة (sql/056)، محفوظة 6 سوايع في الجهاز
-  assert.equal((today.match(/fetch\(SUPA/g)||[]).length,2);assert.match(today,/fetch\(SUPA\+"\/rest\/v1\/rpc\/hadaf_trust"/);assert.match(today,/Date\.now\(\)-o\.t<6\*3600e3/)
+  // طلب ثالث (V14-3): نهار فايت، غير اللي عندو اختيار بلا نتيجة (HB.due: مرة في الساعة، نهارين بالكثير)
+  assert.equal((today.match(/fetch\(SUPA/g)||[]).length,3);assert.match(today,/HBX\.due\(DS,BS,Date\.now\(\)\)\.forEach\(function\(d\)\{BS\.c\[d\]=Date\.now\(\);bsSave\(\);/);assert.match(today,/fetch\(SUPA\+"\/rest\/v1\/rpc\/hadaf_trust"/);assert.match(today,/Date\.now\(\)-o\.t<6\*3600e3/)
 });
 
 test("static home: الخلاف يحتاج رأي الجمهور المختوم (sql/038)، وبلاه ما يبان والو", ()=>{
@@ -168,7 +169,7 @@ test("static home V13-4: desktop terminal lives inside one ≥1100px media block
   // اللوحة تتنقل للعمود اليمين وترجع قبل الأيام في التيليفون
   assert.match(today,/matchMedia\("\(min-width:1100px\)"\)/);assert.match(today,/function place\(\)/);
   assert.match(today,/function tree\(\)/);assert.match(today,/\(e\.ctrlKey\|\|e\.metaKey\)&&!e\.altKey&&\(e\.key==="k"/);
-  assert.equal((today.match(/fetch\(SUPA/g)||[]).length,2,"no new request: the tree and search reuse today's data (the 2nd is hadaf_trust, cached 6 h)");
+  assert.equal((today.match(/fetch\(SUPA/g)||[]).length,3,"no new request: the tree and search reuse today's data (2nd = hadaf_trust, cached 6 h; 3rd = a past day, only for a fan with an unsettled pick)");
 });
 test("static home V13-4: search is accent- and Arabic-letter-insensitive and filters team/league", ()=>{
   const src=today.match(/function norm\(s\)\{[^\n]+\}/)![0];
