@@ -37,7 +37,7 @@ Funnel: visit → first pick (no sign-up) → comes back the next day → shares
 ## 3. Build order (one PR each, metric in brackets)
 
 1. ✅ **V14-1 Beat the AI, no sign-up** (this PR) [picks per visit]: in the match peek on "/", three buttons "who wins in your view?", saved on the phone, locked at kick-off; a "⚔️ You vs the AI today" strip on the home (you ✓ N · AI ✓ N, compared only on the same sealed matches) with a WhatsApp share link to `hadafbro.pages.dev/?r=duel`. Zero server requests, zero DB writes. `public/s/duel.js` + 7 tests.
-2. **V14-2 Count without spying** [everything]: (a) owner turns on Cloudflare Web Analytics (free, no cookies) and we add its beacon to `/` and Next pages (CSP updated); (b) `sql/058` one table `daily_counts(day, kind, n)` + RPC `hadaf_count(kind)` with an allow-list of 5 kinds (`duel_pick`, `duel_share`, `duel_signup`, `visit_ref_tiktok`, `visit_ref_duel`), upsert +1, no IP, no device id, rate-limited; one batched call per page view at most. The nightly report shows the funnel.
+2. ✅ **V14-2 Count without spying** [everything] (shipped 2026-12-21, live once `sql/059` is applied): `public/s/count.js` → `/api/count` → one row per day and kind in `daily_counts`. The phone itself knows whether this is its first visit or first pick of the day or week and only sends "+1", so nothing identifies a person: no device id, no IP kept with the counts, no match name, off with Do Not Track / GPC, bots skipped. Kinds: `visit`, `visit_back` (came back on another day), `visit_ref_duel`, `visit_ref_tiktok`, `duel_player` (played today), `duel_week` (= **weekly players, the north star**), `duel_pick`, `duel_share`. One batched call when the page is hidden; a repeat visit the same day sends nothing. The nightly report has a "Funnel" section. Limits, said plainly: home page only, a cleared browser counts as a new visitor, and votes on `/m/` pages are not in it yet. Optional later: Cloudflare Web Analytics for countries and referrers (owner turns it on; needs a CSP line).
 3. **V14-3 Come back tomorrow** [day-2 return]: after the last pick of the day, "tomorrow's 3 biggest matches" with one tap to remind (the `.ics` builder exists) or web push (exists, 0 subscribers today because nobody is asked at the right moment). A calm streak counter ("3 days in a row") with no reward for losing and no "almost" copy.
 4. **V14-4 Duel share card** [shares/week]: a 1080×1350 image built in `next/og` (free): "Me 4 · AI 3 today", the sealed matches with ✓/✗, the HADAF mark and the link. WhatsApp first, Web Share API, download for TikTok/Instagram stories.
 5. **V14-5 Save my record** [accounts from duel]: one tap moves the phone's picks into an account (register exists). Only picks for matches **not started yet** become server-sealed picks; past ones keep the "on your phone" label. The account then feeds the leaderboard and earned Gold.
@@ -63,8 +63,8 @@ Funnel: visit → first pick (no sign-up) → comes back the next day → shares
 
 ## 6. Owner steps (one at a time, in this order)
 
-1. Approve applying `sql/057` (the 1.5 s → 1 ms fix).
-2. Turn on Cloudflare Web Analytics and give the beacon token to the agent through a GitHub secret (never in chat).
+1. Approve applying `sql/057` (the 1.5 s → 1 ms fix) and `sql/059` (the daily counts) together.
+2. Optional: turn on Cloudflare Web Analytics and give the beacon token to the agent through a GitHub secret (never in chat).
 3. Put `hadafbro.pages.dev/?r=duel` in the TikTok bio and say "beat the AI" in the next live.
 4. Later: Chargily account (KYC) when §3-9C's threshold is met.
 
