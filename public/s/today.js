@@ -79,6 +79,8 @@ function pfLine(m,p){var x=pf(m,p);if(!x)return "";return '<div class="pf'+(x.we
 var HDX=window.HD||null,LS=null;try{LS=window.localStorage}catch(e){LS=null}
 var DS=HDX&&LS?HDX.load(LS):(HDX?HDX.empty():null);
 function dsSave(){if(HDX&&LS)HDX.save(LS,DS)}
+// عدّاد مجمّع بلا هوية (public/s/count.js، V14-2). null = مسدود ولا Do Not Track: الصفحة تخدم كيما هي
+var CT=window.HC?window.HC.start(window):null;
 function duelStrip(l){if(!HDX)return "";var X=HDX.TX[L]||HDX.TX.en,sc=HDX.score(DS,dz(0));
  if(!sc.n){var any=l.some(function(m){return HDX.can(m,Date.now())});return any?'<section class="duel cta" aria-label="'+esc(X.h)+'"><p>'+esc(X.cta)+'</p></section>':""}
  var w=HDX.wa(sc,L);
@@ -261,12 +263,13 @@ function peek(m){var live=m.st==="in",post=m.st==="post",sealed=!!m.p,p=sealed?m
   '<a class="go" href="'+esc(stat(m)||href)+'" data-alt="'+href+'">'+T.peekFull+'</a>';
  $("#pk-x").addEventListener("click",function(){dlg.close()});
  if(dlg.open)return;try{dlg.showModal();history.pushState({peek:1},"")}catch(e){location.href=href}}
+$("#list").addEventListener("click",function(e){if(CT&&e.target.closest("a.dsh"))CT.share()});
 if(dlg&&typeof dlg.showModal==="function"){
  $("#list").addEventListener("click",function(e){var a=e.target.closest("a.card,a.mr,a.rt,a.cl");if(!a||e.ctrlKey||e.metaKey||e.shiftKey||e.button)return;var m=byE[a.getAttribute("data-e")];if(!m)return;e.preventDefault();opener=a;peek(m)});
  dlg.addEventListener("click",function(e){if(e.target===dlg)dlg.close()});
  // اختيار «شكون يربح»: يتحفظ في التيليفون ويتقفل كي يبدا الماتش (HD.set يرجع null بعد البداية)
  dlg.addEventListener("click",function(e){var b=e.target.closest("button[data-dp]");if(!b||!HDX||!opener)return;var m=byE[opener.getAttribute("data-e")];if(!m)return;
-  var n=HDX.set(DS,m,b.getAttribute("data-dp"),Date.now());if(!n)return;DS=n;dsSave();var sc=$("#pk").scrollTop;peek(m);$("#pk").scrollTop=sc;render()});
+  var fresh=!HDX.get(DS,m),n=HDX.set(DS,m,b.getAttribute("data-dp"),Date.now());if(!n)return;DS=n;dsSave();if(CT)CT.pick(fresh);var sc=$("#pk").scrollTop;peek(m);$("#pk").scrollTop=sc;render()});
  // إذا الصفحة الثابتة مازال ما تبناتش (ماتش جديد)، نروحو للصفحة الكاملة
  dlg.addEventListener("click",function(e){var a=e.target.closest("a.go");if(!a||!a.getAttribute("data-alt")||a.getAttribute("href")===a.getAttribute("data-alt"))return;e.preventDefault();
   fetch(a.getAttribute("href"),{method:"HEAD"}).then(function(r){location.href=r.ok?a.getAttribute("href"):a.getAttribute("data-alt")}).catch(function(){location.href=a.getAttribute("data-alt")})});

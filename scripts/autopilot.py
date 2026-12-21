@@ -10,6 +10,27 @@ MODE = sys.argv[1] if len(sys.argv) > 1 else "facts"
 def read(name):
     try: return open(name, encoding="utf-8", errors="replace").read()
     except OSError: return ""
+# القمع (V14 §2): زيارة ← أول توقع ← رجع ← بارتاجا. أعداد مجمّعة من hadaf_funnel (sql/059)
+def funnel_lines(raw, today):
+    try: rows = json.loads(raw)
+    except Exception: rows = None
+    head = ["## Funnel (V14, home page, anonymous daily totals)"]
+    if not isinstance(rows, list):  # {"code":"PGRST202",…} = sql/059 مازال ما تطبقش
+        return head + ["- not live yet: apply sql/059", ""]
+    D = {}
+    for r in rows: D.setdefault(r["day"], {})[r["kind"]] = int(r["n"])
+    if not D: return head + ["- no visit counted yet", ""]
+    monday = today - dt.timedelta(days=today.weekday())
+    def week(a): return sum(D.get(str(a + dt.timedelta(days=i)), {}).get("duel_week", 0) for i in range(7))
+    head += [f"- **weekly players (north star)**: {week(monday)} this week so far, {week(monday - dt.timedelta(days=7))} last week", "",
+             "| day | visits | came back | from duel link | from TikTok | played | picks | shares |", "|---|---:|---:|---:|---:|---:|---:|---:|"]
+    ks = ("visit", "visit_back", "visit_ref_duel", "visit_ref_tiktok", "duel_player", "duel_pick", "duel_share")
+    for i in range(7, 0, -1):
+        d = str(today - dt.timedelta(days=i)); v = D.get(d, {})
+        head.append(f"| {d} | " + " | ".join(str(v.get(k, 0)) for k in ks) + " |")
+    v, p = (sum(D.get(str(today - dt.timedelta(days=i)), {}).get(k, 0) for i in range(1, 8)) for k in ("visit", "duel_player"))
+    if v: head += ["", f"- played / visits, last 7 days: {p}/{v} = {p / v:.1%}"]
+    return head + [""]
 today = dt.datetime.now(dt.timezone(dt.timedelta(hours=1))).date()
 frm, to = today - dt.timedelta(days=7), today - dt.timedelta(days=1)
 out = [f"# Autopilot report {today}", ""]
@@ -56,6 +77,7 @@ try:
         out += ["## Visitor wishes (30 days)"] + [f"- {w['topic']}: {w['n']}" for w in W[:8]] + [""]
 except Exception:
     pass
+out += funnel_lines(read("funnel.json"), today)
 facts = "\n".join(out)
 # الموديل المجاني: شواذ + أفكار، بالقواعد تاع hadaf-core
 rules = open(".claude/skills/hadaf-core/SKILL.md").read()[:3500]
