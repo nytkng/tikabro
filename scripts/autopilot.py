@@ -23,13 +23,13 @@ def funnel_lines(raw, today):
     monday = today - dt.timedelta(days=today.weekday())
     def week(a): return sum(D.get(str(a + dt.timedelta(days=i)), {}).get("duel_week", 0) for i in range(7))
     head += [f"- **weekly players (north star)**: {week(monday)} this week so far, {week(monday - dt.timedelta(days=7))} last week", "",
-             "| day | visits | came back | from duel link | from TikTok | played | picks | shares |", "|---|---:|---:|---:|---:|---:|---:|---:|"]
-    ks = ("visit", "visit_back", "visit_ref_duel", "visit_ref_tiktok", "duel_player", "duel_pick", "duel_share")
+             "| day | visits | came back | from duel link | from TikTok | played | picks | shares | reminders set | from reminder |", "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|"]
+    ks = ("visit", "visit_back", "visit_ref_duel", "visit_ref_tiktok", "duel_player", "duel_pick", "duel_share", "duel_remind", "visit_ref_cal")
     for i in range(7, 0, -1):
         d = str(today - dt.timedelta(days=i)); v = D.get(d, {})
         head.append(f"| {d} | " + " | ".join(str(v.get(k, 0)) for k in ks) + " |")
-    v, p = (sum(D.get(str(today - dt.timedelta(days=i)), {}).get(k, 0) for i in range(1, 8)) for k in ("visit", "duel_player"))
-    if v: head += ["", f"- played / visits, last 7 days: {p}/{v} = {p / v:.1%}"]
+    v, p, b = (sum(D.get(str(today - dt.timedelta(days=i)), {}).get(k, 0) for i in range(1, 8)) for k in ("visit", "duel_player", "visit_back"))
+    if v: head += ["", f"- played / visits, last 7 days: {p}/{v} = {p / v:.1%}", f"- came back / visits, last 7 days: {b}/{v} = {b / v:.1%}"]
     return head + [""]
 today = dt.datetime.now(dt.timezone(dt.timedelta(hours=1))).date()
 frm, to = today - dt.timedelta(days=7), today - dt.timedelta(days=1)

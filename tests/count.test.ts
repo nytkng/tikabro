@@ -85,13 +85,14 @@ test("route /api/count: يكتب مرة، بلا IP ولا هوية، ويرفض
   } finally { globalThis.fetch = real; for (const k of ["SUPABASE_URL", "SUPABASE_SERVICE_KEY"]) { if (env[k] === undefined) delete process.env[k]; else process.env[k] = env[k]; } }
 });
 
-test("نفس القائمة في المتصفح، السيرفر، و sql/059؛ والكتابة مقفولة على anon", () => {
-  const sql = rd("sql/059_daily_counts.sql"), lists = [...sql.matchAll(/kind in \(([^)]+)\)|e\.key in \(([^)]+)\)/g)].map(m => (m[1] || m[2]).match(/[a-z_]+/g)!.sort());
+test("نفس القائمة في المتصفح، السيرفر، و sql/060؛ والكتابة مقفولة على anon", () => {
+  const sql = rd("sql/060_count_reminders.sql"), lists = [...sql.matchAll(/kind in \(([^)]+)\)|e\.key in \(([^)]+)\)/g)].map(m => (m[1] || m[2]).match(/[a-z_]+/g)!.sort());
   assert.equal(lists.length, 2); for (const l of lists) assert.deepEqual(l, [...COUNT_KINDS].sort());
   const js = rd("public/s/count.js"); for (const k of COUNT_KINDS) assert.ok(js.includes(`"${k}"`), k);
   assert.ok(Math.max(...Object.values(MAX)) <= 40);
   assert.match(sql, /revoke all on function public\.hadaf_count\(jsonb\) from public, anon, authenticated;/);
-  assert.doesNotMatch(sql.replace(/^\s*--.*$/gm, ""), /\b(drop|delete|truncate)\b/i);
+  // الـ drop الوحيد المسموح: قيد القائمة (constraint) باش يتوسّع، ماشي جدول ولا سطر
+  for (const f of [sql, rd("sql/059_daily_counts.sql")]) assert.doesNotMatch(f.replace(/^\s*--.*$/gm, "").replace("drop constraint if exists daily_counts_kind_check", ""), /\b(drop|delete|truncate)\b/i);
   assert.doesNotMatch(sql, /grant execute on function public\.hadaf_count\(jsonb\) to anon/);
 });
 
@@ -106,5 +107,5 @@ test("تقرير الليل: لاعبين السيمانة والجدول، ور
   const run = (raw: string) => execFileSync("python3", ["-c", `import json,sys,datetime as dt\n${fn}\nprint("\\n".join(funnel_lines(sys.argv[1], dt.date(2026,12,23))))`, raw], { encoding: "utf8" });
   assert.match(run('{"code":"PGRST202"}'), /apply sql\/059/); assert.match(run("[]"), /no visit counted yet/);
   const o = run(JSON.stringify([{ day: "2026-12-21", kind: "duel_week", n: 4 }, { day: "2026-12-20", kind: "duel_week", n: 3 }, { day: "2026-12-22", kind: "visit", n: 10 }, { day: "2026-12-22", kind: "duel_player", n: 2 }]));
-  assert.match(o, /4 this week so far, 3 last week/); assert.match(o, /\| 2026-12-22 \| 10 \| 0 \| 0 \| 0 \| 2 \| 0 \| 0 \|/); assert.match(o, /2\/10 = 20\.0%/);
+  assert.match(o, /4 this week so far, 3 last week/); assert.match(o, /\| 2026-12-22 \| 10 \| 0 \| 0 \| 0 \| 2 \| 0 \| 0 \| 0 \| 0 \|/); assert.match(o, /2\/10 = 20\.0%/);
 });

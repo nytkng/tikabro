@@ -81,11 +81,30 @@ var DS=HDX&&LS?HDX.load(LS):(HDX?HDX.empty():null);
 function dsSave(){if(HDX&&LS)HDX.save(LS,DS)}
 // عدّاد مجمّع بلا هوية (public/s/count.js، V14-2). null = مسدود ولا Do Not Track: الصفحة تخدم كيما هي
 var CT=window.HC?window.HC.start(window):null;
+// «ارجع غدوة» (public/s/back.js، V14-3): نتيجة آخر نهار لعبت فيه، سلسلة الأيام، وماتشات غدوة مع تذكير
+var HBX=HDX&&LS&&window.HB||null,BS=HBX?HBX.load(LS):null,TMR=[];
+function bsSave(){if(HBX)HBX.save(LS,BS)}
+function backCard(){var s=HBX&&HBX.last(DS,Date.now());if(!s)return "";var X=HBX.TX[L]||HBX.TX.en,w=HBX.wa(s,L),t=s.y?X.y:X.l,n=function(v){return ' <b><bdi dir="ltr">'+v+'</bdi></b></span>'};
+ return '<section class="duel" id="back" aria-label="'+esc(t)+'"><div class="dh"><b>'+esc(t)+'</b><span class="dv">'+esc(s.both?HBX.verdict(s,L):X.of(s.me,s.done))+'</span></div>'+
+  (s.both?'<div class="dn"><span class="me">'+esc(X.me)+n(s.meB)+'<span class="ai">'+esc(X.ai)+n(s.ai)+'<span class="op">🔒 '+esc(X.on)+n(s.both)+'</div>':"")+
+  (w?'<a class="dsh" href="'+esc(w)+'" target="_blank" rel="noopener">'+esc(X.share)+'</a>':"")+'</section>'}
+// غير للي لعب اليوم: قبل ما يختار، الصفحة عندها طلب واحد برك (اختار شكون يربح)
+function tomorrow(){TMR=[];if(!HBX||BS.sd!==dz(0))return "";TMR=HBX.next(data,HDX.can,Date.now(),rank);if(!TMR.length)return "";
+ var X=HBX.TX[L]||HBX.TX.en,ev=HBX.event(TMR,L),C=window.HCAL;
+ return '<section class="tmr" aria-labelledby="tmrh"><h2 id="tmrh">'+esc(X.h)+'</h2><p>'+esc(X.sub)+'</p>'+TMR.map(function(m){var key=m.s+":"+m.e,r=HDX.get(DS,m);byE[key]=m;
+  return '<a class="cl" data-e="'+esc(key)+'" href="/match/'+encodeURIComponent(m.s+"-"+(m.sl||"all")+":"+m.e)+'"><span class="clt"><b dir="ltr">'+tm(m.k)+'</b></span><span class="clm"><b>'+esc(m.h)+' × '+esc(m.a)+'</b><small>'+esc(m.l||"")+'</small></span>'+
+   (r?'<span class="clp on"><small>'+esc(X.mine)+'</small><b>'+esc(r.k==="home"?m.h:r.k==="away"?m.a:X.draw)+'</b></span>':'<span class="clp go1"><b>'+esc(X.pick)+'</b></span>')+'</a>'}).join("")+
+  (C?'<div class="tmb"><button type="button" id="rem">'+esc(X.add)+'</button><a id="remg" href="'+esc(C.gcal(ev))+'" target="_blank" rel="noopener nofollow">'+esc(X.g)+'</a></div><p>'+esc(X.hint)+'</p>':"")+'</section>'}
+// نتائج الأيام اللي فاتت: غير كي يكون اختيار بلا نتيجة (HB.due: نهارين بالكثير، مرة في الساعة). فشل = نعاودو من بعد ساعة، والصفحة تبقى كيما هي
+function settle(){if(!HBX)return;HBX.due(DS,BS,Date.now()).forEach(function(d){BS.c[d]=Date.now();bsSave();
+ fetch(SUPA+"/rest/v1/rpc/hadaf_day",{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:JSON.stringify({p_date:d})}).then(function(r){if(!r.ok)throw 0;return r.json()})
+  .then(function(j){if(Array.isArray(j)&&HDX.sync(DS,j)){dsSave();render()}}).catch(function(){})})}
 function duelStrip(l){if(!HDX)return "";var X=HDX.TX[L]||HDX.TX.en,sc=HDX.score(DS,dz(0));
  if(!sc.n){var any=l.some(function(m){return HDX.can(m,Date.now())});return any?'<section class="duel cta" aria-label="'+esc(X.h)+'"><p>'+esc(X.cta)+'</p></section>':""}
  var w=HDX.wa(sc,L);
  return '<section class="duel" aria-label="'+esc(X.h)+'"><div class="dh"><b>'+esc(X.h)+'</b><span class="dv">'+esc(HDX.verdict(sc,L))+'</span></div>'+
   '<div class="dn">'+(sc.both?'<span class="me">'+esc(X.me)+' <b><bdi dir="ltr">'+sc.meB+'</bdi></b></span><span class="ai">'+esc(X.ai)+' <b><bdi dir="ltr">'+sc.ai+'</bdi></b></span>':"")+(sc.open?'<span class="op">⏳ '+esc(X.open)+' <b><bdi dir="ltr">'+sc.open+'</bdi></b></span>':"")+'</div>'+
+  (HBX&&HBX.streak(BS,Date.now())?'<p class="dstk">'+esc((HBX.TX[L]||HBX.TX.en).st(BS.sn))+'</p>':"")+
   (w?'<a class="dsh" href="'+esc(w)+'" target="_blank" rel="noopener">'+esc(X.share)+'</a>':"")+'</section>'}
 function duelBox(m){if(!HDX)return "";var X=HDX.TX[L]||HDX.TX.en,r=HDX.get(DS,m),three=!!THREE[m.s];
  var nm=function(k){return k==="home"?m.h:k==="away"?m.a:X.draw};
@@ -195,7 +214,7 @@ function render(){if(!loaded)return;chips();daysNav();lgNav();sync();
  var lv=l.filter(function(m){return m.st==="in"}),h=(!league&&!only&&!qn)?heroOf(l):null,out="";
  if(lv.length>1&&only!=="live"&&!qn)out+=rail(lv);
  if(h)out+='<div class="hero" id="motd"><div class="hl">'+esc(T.motd)+'</div>'+card(h,0)+sealBox(h)+'</div>';
- if(!only&&!qn&&doff===0)out+=duelStrip(l);
+ if(!only&&!qn&&doff===0)out+=(league||sport?"":backCard())+duelStrip(l)+(league||sport?"":tomorrow());
  if(!league&&!only&&!qn&&doff>=0)out+=clearest(l);
  $("#list").innerHTML=out+groups(l)}
 // ───── V13-4 «تيرمينال» الكمبيوتر (≥ 1100 px): شجرة الرياضات، البحث (Ctrl+K)، واللوحة في العمود اليمين ─────
@@ -263,13 +282,14 @@ function peek(m){var live=m.st==="in",post=m.st==="post",sealed=!!m.p,p=sealed?m
   '<a class="go" href="'+esc(stat(m)||href)+'" data-alt="'+href+'">'+T.peekFull+'</a>';
  $("#pk-x").addEventListener("click",function(){dlg.close()});
  if(dlg.open)return;try{dlg.showModal();history.pushState({peek:1},"")}catch(e){location.href=href}}
-$("#list").addEventListener("click",function(e){if(CT&&e.target.closest("a.dsh"))CT.share()});
+$("#list").addEventListener("click",function(e){if(CT&&e.target.closest("a.dsh"))CT.share();
+ var b=e.target.closest("#rem,#remg");if(!b)return;if(CT)CT.remind();if(b.id==="rem"&&window.HCAL&&TMR.length){var ev=HBX.event(TMR,L);window.HCAL.dl(ev,ev.id)}});
 if(dlg&&typeof dlg.showModal==="function"){
  $("#list").addEventListener("click",function(e){var a=e.target.closest("a.card,a.mr,a.rt,a.cl");if(!a||e.ctrlKey||e.metaKey||e.shiftKey||e.button)return;var m=byE[a.getAttribute("data-e")];if(!m)return;e.preventDefault();opener=a;peek(m)});
  dlg.addEventListener("click",function(e){if(e.target===dlg)dlg.close()});
  // اختيار «شكون يربح»: يتحفظ في التيليفون ويتقفل كي يبدا الماتش (HD.set يرجع null بعد البداية)
  dlg.addEventListener("click",function(e){var b=e.target.closest("button[data-dp]");if(!b||!HDX||!opener)return;var m=byE[opener.getAttribute("data-e")];if(!m)return;
-  var fresh=!HDX.get(DS,m),n=HDX.set(DS,m,b.getAttribute("data-dp"),Date.now());if(!n)return;DS=n;dsSave();if(CT)CT.pick(fresh);var sc=$("#pk").scrollTop;peek(m);$("#pk").scrollTop=sc;render()});
+  var fresh=!HDX.get(DS,m),n=HDX.set(DS,m,b.getAttribute("data-dp"),Date.now());if(!n)return;DS=n;dsSave();if(HBX){HBX.played(BS,Date.now());bsSave()}if(CT)CT.pick(fresh);var sc=$("#pk").scrollTop;peek(m);$("#pk").scrollTop=sc;render()});
  // إذا الصفحة الثابتة مازال ما تبناتش (ماتش جديد)، نروحو للصفحة الكاملة
  dlg.addEventListener("click",function(e){var a=e.target.closest("a.go");if(!a||!a.getAttribute("data-alt")||a.getAttribute("href")===a.getAttribute("data-alt"))return;e.preventDefault();
   fetch(a.getAttribute("href"),{method:"HEAD"}).then(function(r){location.href=r.ok?a.getAttribute("href"):a.getAttribute("data-alt")}).catch(function(){location.href=a.getAttribute("data-alt")})});
@@ -320,7 +340,7 @@ function load(){
   .catch(function(){done=true;clearTimeout(slow);if(me!==doff)return;if(!fallback()){off=false;banner(false)}if(!loaded)$("#list").innerHTML='<div class="err">'+T.err+'</div>'})}
 function tick(){var live=data.some(function(m){return m.st==="in"}),wait=live?60000:300000;
  setTimeout(function(){if(!document.hidden&&Date.now()-last<1200000)load().then(tick);else tick()},wait)}
-document.addEventListener("visibilitychange",function(){if(!document.hidden&&at&&Date.now()-Date.parse(at)>60000)load()});
+document.addEventListener("visibilitychange",function(){if(!document.hidden&&at&&Date.now()-Date.parse(at)>60000)load().then(settle)});
 addEventListener("online",function(){if(off)load()});
 // عامل الخدمة: يحفظ "/" وهاد السكريبت باش الصفحة تتحل حتى بلا شبكة (نفس public/sw.js تاع الموقع)
 if("serviceWorker" in navigator)addEventListener("load",function(){navigator.serviceWorker.register("/sw.js").catch(function(){})});
@@ -328,5 +348,5 @@ if("serviceWorker" in navigator)addEventListener("load",function(){navigator.ser
 var TK="hadaf_trust_v1";function trust(){try{var o=JSON.parse(localStorage.getItem(TK)||"null");if(o&&o.j&&o.j.a){TR=o.j;if(Date.now()-o.t<6*3600e3)return}}catch(e){}
  fetch(SUPA+"/rest/v1/rpc/hadaf_trust",{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:"{}"}).then(function(r){if(!r.ok)throw 0;return r.json()})
   .then(function(j){if(!j||!j.a)return;TR=j;try{localStorage.setItem(TK,JSON.stringify({t:Date.now(),j:j}))}catch(e){}render()}).catch(function(){})}
-texts();place();trust();load().then(tick);
+texts();place();trust();load().then(function(){settle();tick()});
 })();
