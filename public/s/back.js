@@ -37,19 +37,19 @@ var TX={
   won:"غلبت الـ AI",tie:"متعادلين مع الـ AI",lost:"الـ AI كان قدّامك",
   st:function(n){return "🗓️ لعبت "+(n===2?"يومين متتابعين":n<11?N(n)+" أيام متتابعة":N(n)+" يوم متتابعة")},
   h:"🌙 غدوة تقدر تختار في هادو",sub:"اختار من دركا ولا غدوة، حتى يبدا الماتش.",mine:"اختيارك: ",pick:"اختار",draw:"تعادل",
-  add:"📅 ذكّرني غدوة",g:"Google Calendar",hint:"يتزاد في رزنامة تيليفونك، والتنبيه ساعة قبل أول ماتش. بلا حساب.",
+  add:"📅 ذكّرني غدوة",g:"Google Calendar",hint:"يتزاد في رزنامة تيليفونك، والتنبيه ساعة قبل أول ماتش (في Google: وقت التنبيه العادي تاعك). بلا حساب.",
   ti:"تحدّى الـ AI",share:"📤 بارتاجي في واتساب",msg:function(me,ai,n){return "تحدّيت الـ AI في هدف: في "+n+" ماتشات مختومة، أنا صبت "+me+" والـ AI صاب "+ai+". جرّب تغلبو، بلا تسجيل:"}},
  fr:{y:"📬 Ton résultat d'hier",l:"📬 Résultat de ton dernier jour joué",me:"Toi",ai:"L'IA",on:"matchs scellés",of:function(a,b){return N(a)+" juste(s) sur "+N(b)},
   won:"Tu as battu l'IA",tie:"Égalité avec l'IA",lost:"L'IA était devant",
   st:function(n){return "🗓️ "+n+" jours de suite"},
   h:"🌙 Demain, tu peux choisir ici",sub:"Choisis maintenant ou demain, jusqu'au coup d'envoi.",mine:"Ton choix : ",pick:"Choisir",draw:"Nul",
-  add:"📅 Me rappeler demain",g:"Google Agenda",hint:"Ajouté au calendrier de ton téléphone, alarme 1 h avant le premier match. Sans compte.",
+  add:"📅 Me rappeler demain",g:"Google Agenda",hint:"Ajouté au calendrier de ton téléphone, alarme 1 h avant le premier match (Google : ton rappel habituel). Sans compte.",
   ti:"Défie l'IA",share:"📤 Partager sur WhatsApp",msg:function(me,ai,n){return "J'ai défié l'IA sur HADAF : sur "+n+" matchs scellés, "+me+" justes pour moi, "+ai+" pour l'IA. Essaie de la battre, sans inscription :"}},
  en:{y:"📬 Yesterday's result",l:"📬 Result of your last day played",me:"You",ai:"AI",on:"sealed matches",of:function(a,b){return N(a)+" right out of "+N(b)},
   won:"You beat the AI",tie:"Level with the AI",lost:"The AI was ahead",
   st:function(n){return "🗓️ "+n+" days in a row"},
   h:"🌙 Tomorrow you can pick here",sub:"Pick now or tomorrow, until kick-off.",mine:"Your pick: ",pick:"Pick",draw:"Draw",
-  add:"📅 Remind me tomorrow",g:"Google Calendar",hint:"Goes in your phone's calendar, alarm 1 hour before the first match. No account.",
+  add:"📅 Remind me tomorrow",g:"Google Calendar",hint:"Goes in your phone's calendar, alarm 1 hour before the first match (Google: your usual alert). No account.",
   ti:"Beat the AI",share:"📤 Share on WhatsApp",msg:function(me,ai,n){return "I took on the AI on HADAF: on "+n+" sealed matches I got "+me+" right, the AI got "+ai+". Try to beat it, no sign-up:"}}};
 var BASE="https://hadafbro.pages.dev/?r=";
 function verdict(s,L){var X=TX[L]||TX.en;return !s.both?"":s.meB>s.ai?X.won:s.meB===s.ai?X.tie:X.lost}
