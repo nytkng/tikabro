@@ -1,0 +1,12 @@
+# 030 — The WhatsApp link preview *is* the score card
+Status: spec 2026-12-22 (written after V14-4 shipped the card). Build after idea 029 or together with it.
+Score: impact 3/3 · free 3/3 · provable 3/3 · legal 3/3 · effort 2/3 = 14/15
+Problem: the WhatsApp share text ends with `hadafbro.pages.dev/?r=duel`. WhatsApp shows a big preview for that link, and today it is the generic site image, so the one thing a friend sees first says nothing about the duel. The new "🖼️ image" button (V14-4) needs one more tap and a phone that can share files; most people will tap the green WhatsApp button only.
+Idea: the WhatsApp text links to `/c?l=ar&p=soccer:123:h,...` (same compact list the card already reads, no name, no id). `/c` is a tiny server page whose `og:image` is `/api/card/me?...` and whose body redirects a human to `/?r=duel` (plus the challenge of idea 029 when it ships). WhatsApp, Telegram, X and Facebook fetch the preview themselves, so every text share becomes an image share with zero extra taps.
+User moment: a fan taps "Share on WhatsApp" after the evening matches; his group sees a 1080×1350 card "Me 3 · AI 2" in the chat before anyone opens the link.
+Honesty: the card keeps its line "my picks saved on my phone"; the AI side is the sealed public record. The page never shows a pick for a match that has not ended.
+Data / free limits used: one `next/og` render per distinct link (cached 1 h at the edge, max 5 matches = 2 small PostgREST reads), Workers free plan 100k requests/day. Crawlers only fetch once per link.
+Safety: same `parsePicks` allow-list (letters, digits, `-`, `_`; 5 max); the page puts nothing from the URL into HTML except through the escaped `og:image` URL it rebuilds itself; `noindex` so the search engine never sees thousands of card pages.
+How we prove it works: `visit_ref_duel` per `duel_share` (friends who opened per share) for two weeks before and after; keep it only if it goes up. Also count `/c` hits by crawlers vs humans in the nightly report.
+First PR scope: `app/c/route.ts` (HTML with og tags + meta refresh, `noindex`), `HD.wa` builds the `/c` link when the card has ≥ 1 match (else the old link), tests for the URL builder and the escaping, a check with the Facebook/Telegram debugger-style fetch via `probe.yml`.
+Done when: a pasted `/c?...` link shows the card as preview in WhatsApp on the owner's iPhone, a tap lands on the home, and a tampered link shows the plain site preview.
