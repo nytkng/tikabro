@@ -53,7 +53,9 @@ var TX={
 var URL_="https://hadafbro.pages.dev/?r=duel";
 // جملة النهار: نقارنو غير على نفس الماتشات (اللي فيها توقع مختوم)
 function verdict(s,lang){var X=TX[lang]||TX.en;if(!s.both)return X.wait;return s.meB>s.ai?X.won:s.meB===s.ai?X.tie:X.lost}
-function wa(s,lang){if(!s.both)return ""; var X=TX[lang]||TX.en;return "https://wa.me/?text="+encodeURIComponent(X.msg(N(s.meB),N(s.ai),N(s.both))+" "+URL_)}
+// u = رابط البطاقة (card): نبعثو hadafbro.pages.dev/c?... باش معاينة الواتساب تكون البطاقة نفسها (فكرة 030)؛ بلاه الرابط القديم
+function link(u){var q=u&&u.split("?")[1];return q?"https://hadafbro.pages.dev/c?"+q:URL_}
+function wa(s,lang,u){if(!s.both)return ""; var X=TX[lang]||TX.en;return "https://wa.me/?text="+encodeURIComponent(X.msg(N(s.meB),N(s.ai),N(s.both))+" "+link(u))}
 // رابط بطاقة الصورة (V14-4، app/api/card/me): غير الماتشات تاع النهار اللي فيها توقع مختوم ونتيجة، 5 بالكثير.
 // الرابط فيه غير «sport:eid:h|d|a»: بلا اسم، بلا رقم جهاز. السيرفر يجيب النتيجة وتوقع الـ AI بروحو من القاعدة
 var SH={home:"h",draw:"d",away:"a"};
@@ -70,6 +72,6 @@ function savedN(st,now){var n=0,k;for(k in st.p){var t=Date.parse(st.p[k].kt);if
 var SX={ar:{btn:"💾 احفظ اختياراتي في حساب",hint:"غير الماتشات اللي مازال ما بداتش تتختم في حسابك وتدخل الترتيب. اللي بدا يبقى في تيليفونك.",ok:function(n){return "✅ "+n+" اختيارات مختومة في حسابك"},late:"الماتشات اللي بدات بقات في تيليفونك برك.",err:"ما تحفظش، عاود من بعد شوية."},
  fr:{btn:"💾 Garder mes choix dans un compte",hint:"Seuls les matchs pas encore commencés sont scellés dans ton compte et comptent au classement. Le reste reste sur ton téléphone.",ok:function(n){return "✅ "+n+" choix scellés dans ton compte"},late:"Les matchs déjà commencés restent seulement sur ton téléphone.",err:"Pas enregistré, réessaie plus tard."},
  en:{btn:"💾 Save my picks to an account",hint:"Only matches that haven't started get sealed in your account and count on the leaderboard. The rest stays on your phone.",ok:function(n){return "✅ "+n+" picks sealed in your account"},late:"Matches that already started stay on your phone only.",err:"Not saved, try again in a bit."}};
-return {KEY:KEY,card:card,saveList:saveList,markSaved:markSaved,savedN:savedN,SX:SX,DAYS:DAYS,key:key,empty:empty,load:load,save:save,can:can,set:set,get:get,outcome:outcome,sync:sync,prune:prune,dayOf:dayOf,score:score,verdict:verdict,wa:wa,TX:TX,N:N};
+return {KEY:KEY,card:card,link:link,saveList:saveList,markSaved:markSaved,savedN:savedN,SX:SX,DAYS:DAYS,key:key,empty:empty,load:load,save:save,can:can,set:set,get:get,outcome:outcome,sync:sync,prune:prune,dayOf:dayOf,score:score,verdict:verdict,wa:wa,TX:TX,N:N};
 })();
 if(typeof module!=="undefined"&&module.exports)module.exports=HD;
