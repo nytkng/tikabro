@@ -60,6 +60,16 @@ var SH={home:"h",draw:"d",away:"a"};
 function card(st,day,lang){var a=[],k;for(k in st.p){var r=st.p[k];if(!r.o||r.ai==null||!(r.k in SH)||dayOf(r.kt)!==day)continue;a.push([r.kt,k+":"+SH[r.k]])}
  if(!a.length)return "";a.sort(function(x,y){return Date.parse(x[0])-Date.parse(y[0])});
  return "/api/card/me?l="+(TX[lang]?lang:"en")+"&p="+encodeURIComponent(a.slice(0,5).map(function(x){return x[1]}).join(","))}
-return {KEY:KEY,card:card,DAYS:DAYS,key:key,empty:empty,load:load,save:save,can:can,set:set,get:get,outcome:outcome,sync:sync,prune:prune,dayOf:dayOf,score:score,verdict:verdict,wa:wa,TX:TX,N:N};
+// «احفظ سجلّي» (V14-5): الاختيارات اللي مازال ماتشها ما بداش وما تحفظتش، الأقرب أولا، 20 بالكثير → /api/pick/save
+// اللي بدا ولا كمل ما يتبعثش: يبقى «محفوظ في تيليفوني» (السيرفر يعاود يتأكد من الوقت من القاعدة)
+function saveList(st,now){var a=[],k;for(k in st.p){var r=st.p[k],t=Date.parse(r.kt);if(r.sv||!(r.k in SH)||!isFinite(t)||t-now<6e4)continue;if(r.k==="draw"&&!THREE[r.s||k.split(":")[0]])continue;a.push([t,k+":"+SH[r.k]])}
+ a.sort(function(x,y){return x[0]-y[0]});return a.slice(0,20).map(function(x){return x[1]})}
+// السيرفر يرجّع «sport:eid» تاع اللي تختم فعلا: نعلّموهم sv=1 (ما يتبعثوش مرة أخرى). تبديل الاختيار من بعد يرجّع sv=0 (HD.set يكتب سطر جديد)
+function markSaved(st,keys){var ch=false;(keys||[]).forEach(function(k){var r=st.p[k];if(r&&!r.sv){r.sv=1;ch=true}});return ch}
+function savedN(st,now){var n=0,k;for(k in st.p){var t=Date.parse(st.p[k].kt);if(st.p[k].sv&&isFinite(t)&&t>now-864e5)n++}return n}
+var SX={ar:{btn:"💾 احفظ اختياراتي في حساب",hint:"غير الماتشات اللي مازال ما بداتش تتختم في حسابك وتدخل الترتيب. اللي بدا يبقى في تيليفونك.",ok:function(n){return "✅ "+n+" اختيارات مختومة في حسابك"},late:"الماتشات اللي بدات بقات في تيليفونك برك.",err:"ما تحفظش، عاود من بعد شوية."},
+ fr:{btn:"💾 Garder mes choix dans un compte",hint:"Seuls les matchs pas encore commencés sont scellés dans ton compte et comptent au classement. Le reste reste sur ton téléphone.",ok:function(n){return "✅ "+n+" choix scellés dans ton compte"},late:"Les matchs déjà commencés restent seulement sur ton téléphone.",err:"Pas enregistré, réessaie plus tard."},
+ en:{btn:"💾 Save my picks to an account",hint:"Only matches that haven't started get sealed in your account and count on the leaderboard. The rest stays on your phone.",ok:function(n){return "✅ "+n+" picks sealed in your account"},late:"Matches that already started stay on your phone only.",err:"Not saved, try again in a bit."}};
+return {KEY:KEY,card:card,saveList:saveList,markSaved:markSaved,savedN:savedN,SX:SX,DAYS:DAYS,key:key,empty:empty,load:load,save:save,can:can,set:set,get:get,outcome:outcome,sync:sync,prune:prune,dayOf:dayOf,score:score,verdict:verdict,wa:wa,TX:TX,N:N};
 })();
 if(typeof module!=="undefined"&&module.exports)module.exports=HD;

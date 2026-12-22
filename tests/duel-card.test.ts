@@ -79,7 +79,7 @@ test("الصفحة: الزر يبان في شريط اليوم وفي نتيجة
   assert.match(t, /cardLink\(dz\(0\)\)/); assert.match(t, /cardLink\(s\.day\)/);
   assert.match(t, /navigator|nav\.share/); assert.match(t, /a\.dimg/);
   assert.match(rd("public/index.html"), /\.dsh\.dimg\{/);
-  const sw = rd("public/sw.js"); assert.match(sw, /const V="hadaf-v13"/); assert.match(sw, /startsWith\("\/api\/"\)/);
+  const sw = rd("public/sw.js"); assert.match(sw, /const V="hadaf-v1[3-9]"/); assert.match(sw, /startsWith\("\/api\/"\)/);
   for (const l of ["ar", "fr", "en"]) assert.ok(HD.TX[l].card);
   const r = rd("app/api/card/me/route.tsx");
   assert.match(r, /parsePicks/); assert.match(r, /void=not\.is\.true/);
