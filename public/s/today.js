@@ -115,7 +115,23 @@ function duelStrip(l){if(!HDX)return "";var X=HDX.TX[L]||HDX.TX.en,sc=HDX.score(
  return '<section class="duel" aria-label="'+esc(X.h)+'"><div class="dh"><b>'+esc(X.h)+'</b><span class="dv">'+esc(HDX.verdict(sc,L))+'</span></div>'+
   '<div class="dn">'+(sc.both?'<span class="me">'+esc(X.me)+' <b><bdi dir="ltr">'+sc.meB+'</bdi></b></span><span class="ai">'+esc(X.ai)+' <b><bdi dir="ltr">'+sc.ai+'</bdi></b></span>':"")+(sc.open?'<span class="op">⏳ '+esc(X.open)+' <b><bdi dir="ltr">'+sc.open+'</bdi></b></span>':"")+'</div>'+
   (HBX&&HBX.streak(BS,Date.now())?'<p class="dstk">'+esc((HBX.TX[L]||HBX.TX.en).st(BS.sn))+'</p>':"")+
-  (w?'<a class="dsh" href="'+esc(w)+'" target="_blank" rel="noopener">'+esc(X.share)+'</a>':"")+cardLink(dz(0))+'</section>'}
+  (w?'<a class="dsh" href="'+esc(w)+'" target="_blank" rel="noopener">'+esc(X.share)+'</a>':"")+cardLink(dz(0))+saveBox()+'</section>'}
+// «احفظ سجلّي» (V14-5): ضغطة وحدة تبعث اختيارات التيليفون اللي ماتشها مازال ما بداش لـ /api/pick/save (لازم حساب).
+// بلا حساب: نحفظو «راهو حاب يحفظ» (ساعة) ونروحو لـ /login؛ كي يرجع لـ "/" داخل، الحفظ يكمل وحدو. اللي بدا يبقى في التيليفون، وقولناها بصراحة
+var SVK="hadaf_save_go",SVING=false,SVMSG="";
+function signedIn(){return cookie("hadaf_in")==="1"}
+function saveBox(){if(!HDX||!HDX.saveList||!LS)return "";var X=HDX.SX[L]||HDX.SX.en,now=Date.now(),n=HDX.savedN(DS,now),q=HDX.saveList(DS,now);
+ return (n?'<p class="dsv ok">'+esc(X.ok(n))+'</p>':"")+(SVMSG?'<p class="dsv">'+esc(SVMSG)+'</p>':"")+
+  (q.length?'<button type="button" class="dsh dsave" id="dsave"'+(SVING?' disabled aria-busy="true"':'')+'>'+esc(X.btn)+'</button><small class="dsvh">'+esc(X.hint)+'</small>':"")}
+function goLogin(){try{LS.setItem(SVK,String(Date.now()))}catch(e){}location.href="/login"}
+function doSave(){if(!HDX||!HDX.saveList||SVING)return;var q=HDX.saveList(DS,Date.now()),X=HDX.SX[L]||HDX.SX.en;if(!q.length)return;
+ if(!signedIn()){goLogin();return}
+ SVING=true;SVMSG="";render();
+ fetch("/api/pick/save",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({p:q.join(",")})})
+  .then(function(r){if(r.status===401){SVING=false;goLogin();throw 1}if(!r.ok)throw 0;return r.json()})
+  .then(function(j){SVING=false;try{LS.removeItem(SVK)}catch(e){}var ks=j&&Array.isArray(j.sealed)?j.sealed:[];
+   if(HDX.markSaved(DS,ks))dsSave();if(ks.length&&CT)CT.saved();SVMSG=j&&j.late?X.late:j&&j.failed?X.err:"";render()})
+  .catch(function(x){SVING=false;if(x!==1){SVMSG=X.err;render()}})}
 function duelBox(m){if(!HDX)return "";var X=HDX.TX[L]||HDX.TX.en,r=HDX.get(DS,m),three=!!THREE[m.s];
  var nm=function(k){return k==="home"?m.h:k==="away"?m.a:X.draw};
  if(HDX.can(m,Date.now())){var b=function(k){return '<button type="button" class="dp'+(r&&r.k===k?" on":"")+'" data-dp="'+k+'" aria-pressed="'+(r&&r.k===k?"true":"false")+'">'+esc(nm(k))+'</button>'};
@@ -292,7 +308,7 @@ function peek(m){var live=m.st==="in",post=m.st==="post",sealed=!!m.p,p=sealed?m
   '<a class="go" href="'+esc(stat(m)||href)+'" data-alt="'+href+'">'+T.peekFull+'</a>';
  $("#pk-x").addEventListener("click",function(){dlg.close()});
  if(dlg.open)return;try{dlg.showModal();history.pushState({peek:1},"")}catch(e){location.href=href}}
-$("#list").addEventListener("click",function(e){if(CT&&e.target.closest("a.dsh"))CT.share();var ci=e.target.closest("a.dimg");if(ci)cardShare(ci,e);
+$("#list").addEventListener("click",function(e){if(e.target.closest("#dsave")){if(CT)CT.save();doSave();return}if(CT&&e.target.closest("a.dsh"))CT.share();var ci=e.target.closest("a.dimg");if(ci)cardShare(ci,e);
  var b=e.target.closest("#rem,#remg");if(!b)return;if(CT)CT.remind();if(b.id==="rem"&&window.HCAL&&TMR.length){var ev=HBX.event(TMR,L);window.HCAL.dl(ev,ev.id)}});
 if(dlg&&typeof dlg.showModal==="function"){
  $("#list").addEventListener("click",function(e){var a=e.target.closest("a.card,a.mr,a.rt,a.cl");if(!a||e.ctrlKey||e.metaKey||e.shiftKey||e.button)return;var m=byE[a.getAttribute("data-e")];if(!m)return;e.preventDefault();opener=a;peek(m)});
@@ -358,5 +374,7 @@ if("serviceWorker" in navigator)addEventListener("load",function(){navigator.ser
 var TK="hadaf_trust_v1";function trust(){try{var o=JSON.parse(localStorage.getItem(TK)||"null");if(o&&o.j&&o.j.a){TR=o.j;if(Date.now()-o.t<6*3600e3)return}}catch(e){}
  fetch(SUPA+"/rest/v1/rpc/hadaf_trust",{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:"{}"}).then(function(r){if(!r.ok)throw 0;return r.json()})
   .then(function(j){if(!j||!j.a)return;TR=j;try{localStorage.setItem(TK,JSON.stringify({t:Date.now(),j:j}))}catch(e){}render()}).catch(function(){})}
-texts();place();trust();load().then(function(){settle();tick()});
+// رجع من /login داخل وكان ضغط «احفظ» قبل ساعة بالكثير: نكمّلو الحفظ وحدنا (مرة وحدة: المفتاح يتنحّى قبل الطلب)
+function resumeSave(){if(!LS||!signedIn())return;var g=0;try{g=+LS.getItem(SVK)||0;if(g)LS.removeItem(SVK)}catch(e){}if(g&&Date.now()-g<36e5)doSave()}
+texts();place();trust();load().then(function(){settle();tick();resumeSave()});
 })();

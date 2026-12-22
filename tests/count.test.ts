@@ -85,8 +85,8 @@ test("route /api/count: يكتب مرة، بلا IP ولا هوية، ويرفض
   } finally { globalThis.fetch = real; for (const k of ["SUPABASE_URL", "SUPABASE_SERVICE_KEY"]) { if (env[k] === undefined) delete process.env[k]; else process.env[k] = env[k]; } }
 });
 
-test("نفس القائمة في المتصفح، السيرفر، و sql/060؛ والكتابة مقفولة على anon", () => {
-  const sql = rd("sql/060_count_reminders.sql"), lists = [...sql.matchAll(/kind in \(([^)]+)\)|e\.key in \(([^)]+)\)/g)].map(m => (m[1] || m[2]).match(/[a-z_]+/g)!.sort());
+test("نفس القائمة في المتصفح، السيرفر، و sql/061؛ والكتابة مقفولة على anon", () => {
+  const sql = rd("sql/061_count_save.sql"), lists = [...sql.matchAll(/kind in \(([^)]+)\)|e\.key in \(([^)]+)\)/g)].map(m => (m[1] || m[2]).match(/[a-z_]+/g)!.sort());
   assert.equal(lists.length, 2); for (const l of lists) assert.deepEqual(l, [...COUNT_KINDS].sort());
   const js = rd("public/s/count.js"); for (const k of COUNT_KINDS) assert.ok(js.includes(`"${k}"`), k);
   assert.ok(Math.max(...Object.values(MAX)) <= 40);

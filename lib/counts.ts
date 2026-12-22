@@ -1,9 +1,10 @@
-// الأعداد المجمّعة (V14-2): واش نقبلو من /api/count، وبأي حد. نفس القائمة في public/s/count.js و sql/060.
+// الأعداد المجمّعة (V14-2): واش نقبلو من /api/count، وبأي حد. نفس القائمة في public/s/count.js و sql/061.
 // خالص (بلا Next، بلا env) باش يتختبر وحدو.
 export const MAX: Record<string, number> = {
   visit: 1, visit_back: 1, visit_ref_duel: 1, visit_ref_tiktok: 1, visit_ref_cal: 1, // مرة في النهار لكل جهاز
   duel_player: 1, duel_week: 1,                                     // أول توقع في النهار / في السيمانة
   duel_pick: 40, duel_share: 5, duel_remind: 3,
+  duel_save: 3, duel_saved: 3,                                      // V14-5 «احفظ سجلّي»: ضغطة / ختم ناجح
 };
 export const COUNT_KINDS = Object.keys(MAX);
 
