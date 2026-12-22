@@ -87,7 +87,17 @@ function bsSave(){if(HBX)HBX.save(LS,BS)}
 function backCard(){var s=HBX&&HBX.last(DS,Date.now());if(!s)return "";var X=HBX.TX[L]||HBX.TX.en,w=HBX.wa(s,L),t=s.y?X.y:X.l,n=function(v){return ' <b><bdi dir="ltr">'+v+'</bdi></b></span>'};
  return '<section class="duel" id="back" aria-label="'+esc(t)+'"><div class="dh"><b>'+esc(t)+'</b><span class="dv">'+esc(s.both?HBX.verdict(s,L):X.of(s.me,s.done))+'</span></div>'+
   (s.both?'<div class="dn"><span class="me">'+esc(X.me)+n(s.meB)+'<span class="ai">'+esc(X.ai)+n(s.ai)+'<span class="op">🔒 '+esc(X.on)+n(s.both)+'</div>':"")+
-  (w?'<a class="dsh" href="'+esc(w)+'" target="_blank" rel="noopener">'+esc(X.share)+'</a>':"")+'</section>'}
+  (w?'<a class="dsh" href="'+esc(w)+'" target="_blank" rel="noopener">'+esc(X.share)+'</a>':"")+cardLink(s.day)+'</section>'}
+// زر «صورة للستوري» (V14-4): البطاقة تتبنى في السيرفر (next/og) من الماتشات المختومة برك. Web Share بالصورة إذا يقدر التيليفون، وإلا تتحل الصورة (ضغطة طويلة = حفظ)
+function cardLink(day){var u=HDX&&HDX.card?HDX.card(DS,day,L):"";if(!u)return "";var X=HDX.TX[L]||HDX.TX.en;
+ return '<a class="dsh dimg" href="'+esc(u)+'" target="_blank" rel="noopener">'+esc(X.card)+'</a>'}
+var CARDS={};
+function cardShare(a,e){var u=a.getAttribute("href"),nav=navigator;if(!nav.share||!nav.canShare||typeof File!=="function"||!window.fetch)return;
+ e.preventDefault();var go=function(b){var f=new File([b],"hadaf-me-vs-ai.png",{type:"image/png"});
+  if(!nav.canShare({files:[f]})){window.open(u,"_blank","noopener");return}
+  nav.share({files:[f],url:"https://hadafbro.pages.dev/?r=duel"}).catch(function(x){if(x&&x.name==="NotAllowedError")window.open(u,"_blank","noopener")})};
+ if(CARDS[u]){go(CARDS[u]);return}
+ fetch(u).then(function(r){if(!r.ok)throw 0;return r.blob()}).then(function(b){CARDS[u]=b;go(b)}).catch(function(){window.open(u,"_blank","noopener")})}
 // غير للي لعب اليوم: قبل ما يختار، الصفحة عندها طلب واحد برك (اختار شكون يربح)
 function tomorrow(){TMR=[];if(!HBX||BS.sd!==dz(0))return "";TMR=HBX.next(data,HDX.can,Date.now(),rank);if(!TMR.length)return "";
  var X=HBX.TX[L]||HBX.TX.en,ev=HBX.event(TMR,L),C=window.HCAL;
@@ -105,7 +115,7 @@ function duelStrip(l){if(!HDX)return "";var X=HDX.TX[L]||HDX.TX.en,sc=HDX.score(
  return '<section class="duel" aria-label="'+esc(X.h)+'"><div class="dh"><b>'+esc(X.h)+'</b><span class="dv">'+esc(HDX.verdict(sc,L))+'</span></div>'+
   '<div class="dn">'+(sc.both?'<span class="me">'+esc(X.me)+' <b><bdi dir="ltr">'+sc.meB+'</bdi></b></span><span class="ai">'+esc(X.ai)+' <b><bdi dir="ltr">'+sc.ai+'</bdi></b></span>':"")+(sc.open?'<span class="op">⏳ '+esc(X.open)+' <b><bdi dir="ltr">'+sc.open+'</bdi></b></span>':"")+'</div>'+
   (HBX&&HBX.streak(BS,Date.now())?'<p class="dstk">'+esc((HBX.TX[L]||HBX.TX.en).st(BS.sn))+'</p>':"")+
-  (w?'<a class="dsh" href="'+esc(w)+'" target="_blank" rel="noopener">'+esc(X.share)+'</a>':"")+'</section>'}
+  (w?'<a class="dsh" href="'+esc(w)+'" target="_blank" rel="noopener">'+esc(X.share)+'</a>':"")+cardLink(dz(0))+'</section>'}
 function duelBox(m){if(!HDX)return "";var X=HDX.TX[L]||HDX.TX.en,r=HDX.get(DS,m),three=!!THREE[m.s];
  var nm=function(k){return k==="home"?m.h:k==="away"?m.a:X.draw};
  if(HDX.can(m,Date.now())){var b=function(k){return '<button type="button" class="dp'+(r&&r.k===k?" on":"")+'" data-dp="'+k+'" aria-pressed="'+(r&&r.k===k?"true":"false")+'">'+esc(nm(k))+'</button>'};
@@ -282,7 +292,7 @@ function peek(m){var live=m.st==="in",post=m.st==="post",sealed=!!m.p,p=sealed?m
   '<a class="go" href="'+esc(stat(m)||href)+'" data-alt="'+href+'">'+T.peekFull+'</a>';
  $("#pk-x").addEventListener("click",function(){dlg.close()});
  if(dlg.open)return;try{dlg.showModal();history.pushState({peek:1},"")}catch(e){location.href=href}}
-$("#list").addEventListener("click",function(e){if(CT&&e.target.closest("a.dsh"))CT.share();
+$("#list").addEventListener("click",function(e){if(CT&&e.target.closest("a.dsh"))CT.share();var ci=e.target.closest("a.dimg");if(ci)cardShare(ci,e);
  var b=e.target.closest("#rem,#remg");if(!b)return;if(CT)CT.remind();if(b.id==="rem"&&window.HCAL&&TMR.length){var ev=HBX.event(TMR,L);window.HCAL.dl(ev,ev.id)}});
 if(dlg&&typeof dlg.showModal==="function"){
  $("#list").addEventListener("click",function(e){var a=e.target.closest("a.card,a.mr,a.rt,a.cl");if(!a||e.ctrlKey||e.metaKey||e.shiftKey||e.button)return;var m=byE[a.getAttribute("data-e")];if(!m)return;e.preventDefault();opener=a;peek(m)});

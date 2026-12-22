@@ -39,21 +39,27 @@ var TX={
   me:"أنت",ai:"الـ AI",open:"مازال",q:"⚔️ شكون يربح في رايك؟",draw:"تعادل",note:"يتحفظ في تيليفونك، بلا تسجيل. تقدر تبدّل حتى يبدا الماتش.",
   mine:"اختيارك: ",locked:"🔒 تقفل كي بدا الماتش",ok:"✓ صبت",no:"✗ ما صبتش",
   won:"غلبت الـ AI اليوم",tie:"متعادلين مع الـ AI اليوم",lost:"الـ AI قدّامك اليوم",wait:"النتيجة تبان كي يكملو الماتشات",
-  share:"📤 بارتاجي في واتساب",msg:function(me,ai,n){return "تحدّيت الـ AI في هدف اليوم: في "+n+" ماتشات مختومة، أنا صبت "+me+" والـ AI صاب "+ai+". جرّب تغلبو، بلا تسجيل:"}},
+  share:"📤 بارتاجي في واتساب",card:"🖼️ صورة للستوري",msg:function(me,ai,n){return "تحدّيت الـ AI في هدف اليوم: في "+n+" ماتشات مختومة، أنا صبت "+me+" والـ AI صاب "+ai+". جرّب تغلبو، بلا تسجيل:"}},
  fr:{h:"⚔️ Toi contre l'IA aujourd'hui",cta:"⚔️ Tu peux battre l'IA ? Ouvre un match pas encore commencé et choisis qui gagne. Sans inscription.",
   me:"Toi",ai:"L'IA",open:"à venir",q:"⚔️ Qui gagne selon toi ?",draw:"Nul",note:"Gardé sur ton téléphone, sans inscription. Modifiable jusqu'au coup d'envoi.",
   mine:"Ton choix : ",locked:"🔒 Verrouillé au coup d'envoi",ok:"✓ Juste",no:"✗ Raté",
   won:"Tu bats l'IA aujourd'hui",tie:"Égalité avec l'IA aujourd'hui",lost:"L'IA mène aujourd'hui",wait:"Le score s'affiche quand les matchs finissent",
-  share:"📤 Partager sur WhatsApp",msg:function(me,ai,n){return "J'ai défié l'IA sur HADAF : sur "+n+" matchs scellés, "+me+" justes pour moi, "+ai+" pour l'IA. Essaie de la battre, sans inscription :"}},
+  share:"📤 Partager sur WhatsApp",card:"🖼️ Image pour story",msg:function(me,ai,n){return "J'ai défié l'IA sur HADAF : sur "+n+" matchs scellés, "+me+" justes pour moi, "+ai+" pour l'IA. Essaie de la battre, sans inscription :"}},
  en:{h:"⚔️ You vs the AI today",cta:"⚔️ Can you beat the AI? Open any match that hasn't started and pick who wins. No sign-up.",
   me:"You",ai:"AI",open:"open",q:"⚔️ Who wins, in your view?",draw:"Draw",note:"Saved on your phone, no sign-up. You can change it until kick-off.",
   mine:"Your pick: ",locked:"🔒 Locked at kick-off",ok:"✓ Right",no:"✗ Wrong",
   won:"You beat the AI today",tie:"Level with the AI today",lost:"The AI is ahead today",wait:"The score shows when the matches finish",
-  share:"📤 Share on WhatsApp",msg:function(me,ai,n){return "I took on the AI on HADAF today: on "+n+" sealed matches I got "+me+" right, the AI got "+ai+". Try to beat it, no sign-up:"}}};
+  share:"📤 Share on WhatsApp",card:"🖼️ Image for stories",msg:function(me,ai,n){return "I took on the AI on HADAF today: on "+n+" sealed matches I got "+me+" right, the AI got "+ai+". Try to beat it, no sign-up:"}}};
 var URL_="https://hadafbro.pages.dev/?r=duel";
 // جملة النهار: نقارنو غير على نفس الماتشات (اللي فيها توقع مختوم)
 function verdict(s,lang){var X=TX[lang]||TX.en;if(!s.both)return X.wait;return s.meB>s.ai?X.won:s.meB===s.ai?X.tie:X.lost}
 function wa(s,lang){if(!s.both)return ""; var X=TX[lang]||TX.en;return "https://wa.me/?text="+encodeURIComponent(X.msg(N(s.meB),N(s.ai),N(s.both))+" "+URL_)}
-return {KEY:KEY,DAYS:DAYS,key:key,empty:empty,load:load,save:save,can:can,set:set,get:get,outcome:outcome,sync:sync,prune:prune,dayOf:dayOf,score:score,verdict:verdict,wa:wa,TX:TX,N:N};
+// رابط بطاقة الصورة (V14-4، app/api/card/me): غير الماتشات تاع النهار اللي فيها توقع مختوم ونتيجة، 5 بالكثير.
+// الرابط فيه غير «sport:eid:h|d|a»: بلا اسم، بلا رقم جهاز. السيرفر يجيب النتيجة وتوقع الـ AI بروحو من القاعدة
+var SH={home:"h",draw:"d",away:"a"};
+function card(st,day,lang){var a=[],k;for(k in st.p){var r=st.p[k];if(!r.o||r.ai==null||!(r.k in SH)||dayOf(r.kt)!==day)continue;a.push([r.kt,k+":"+SH[r.k]])}
+ if(!a.length)return "";a.sort(function(x,y){return Date.parse(x[0])-Date.parse(y[0])});
+ return "/api/card/me?l="+(TX[lang]?lang:"en")+"&p="+encodeURIComponent(a.slice(0,5).map(function(x){return x[1]}).join(","))}
+return {KEY:KEY,card:card,DAYS:DAYS,key:key,empty:empty,load:load,save:save,can:can,set:set,get:get,outcome:outcome,sync:sync,prune:prune,dayOf:dayOf,score:score,verdict:verdict,wa:wa,TX:TX,N:N};
 })();
 if(typeof module!=="undefined"&&module.exports)module.exports=HD;
