@@ -53,7 +53,7 @@ var TX={
   ti:"Beat the AI",share:"📤 Share on WhatsApp",msg:function(me,ai,n){return "I took on the AI on HADAF: on "+n+" sealed matches I got "+me+" right, the AI got "+ai+". Try to beat it, no sign-up:"}}};
 var BASE="https://hadafbro.pages.dev/?r=";
 function verdict(s,L){var X=TX[L]||TX.en;return !s.both?"":s.meB>s.ai?X.won:s.meB===s.ai?X.tie:X.lost}
-function wa(s,L){if(!s||!s.both)return "";var X=TX[L]||TX.en;return "https://wa.me/?text="+encodeURIComponent(X.msg(N(s.meB),N(s.ai),N(s.both))+" "+BASE+"duel")}
+function wa(s,L,u){if(!s||!s.both)return "";var X=TX[L]||TX.en,q=u&&u.split("?")[1];return "https://wa.me/?text="+encodeURIComponent(X.msg(N(s.meB),N(s.ai),N(s.both))+" "+(q?"https://hadafbro.pages.dev/c?"+q:BASE+"duel"))}
 // حدث واحد في الرزنامة (ماشي 3): عند أول ماتش، والتنبيه ساعة قبل، يعني مازال وقت باش يختار
 function event(ms,L){if(!ms||!ms.length)return null;var X=TX[L]||TX.en;
  return {id:"back-"+dayOf(ms[0].k),start:ms[0].k,mins:60,alarm:60,title:X.ti,line:ms.map(function(m){return m.h+" × "+m.a}).join("\n"),url:BASE+"cal"}}

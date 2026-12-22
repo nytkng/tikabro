@@ -1,5 +1,5 @@
 # 030 — The WhatsApp link preview *is* the score card
-Status: spec 2026-12-22 (written after V14-4 shipped the card). Build after idea 029 or together with it.
+Status: shipped 2026-12-22 evening with V15 (`app/c/route.ts`, `lib/linkPreview.ts`; WhatsApp buttons send `/c?...` when a card exists).
 Score: impact 3/3 · free 3/3 · provable 3/3 · legal 3/3 · effort 2/3 = 14/15
 Problem: the WhatsApp share text ends with `hadafbro.pages.dev/?r=duel`. WhatsApp shows a big preview for that link, and today it is the generic site image, so the one thing a friend sees first says nothing about the duel. The new "🖼️ image" button (V14-4) needs one more tap and a phone that can share files; most people will tap the green WhatsApp button only.
 Idea: the WhatsApp text links to `/c?l=ar&p=soccer:123:h,...` (same compact list the card already reads, no name, no id). `/c` is a tiny server page whose `og:image` is `/api/card/me?...` and whose body redirects a human to `/?r=duel` (plus the challenge of idea 029 when it ships). WhatsApp, Telegram, X and Facebook fetch the preview themselves, so every text share becomes an image share with zero extra taps.

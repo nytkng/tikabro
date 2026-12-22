@@ -84,7 +84,7 @@ var CT=window.HC?window.HC.start(window):null;
 // «ارجع غدوة» (public/s/back.js، V14-3): نتيجة آخر نهار لعبت فيه، سلسلة الأيام، وماتشات غدوة مع تذكير
 var HBX=HDX&&LS&&window.HB||null,BS=HBX?HBX.load(LS):null,TMR=[];
 function bsSave(){if(HBX)HBX.save(LS,BS)}
-function backCard(){var s=HBX&&HBX.last(DS,Date.now());if(!s)return "";var X=HBX.TX[L]||HBX.TX.en,w=HBX.wa(s,L),t=s.y?X.y:X.l,n=function(v){return ' <b><bdi dir="ltr">'+v+'</bdi></b></span>'};
+function backCard(){var s=HBX&&HBX.last(DS,Date.now());if(!s)return "";var X=HBX.TX[L]||HBX.TX.en,w=HBX.wa(s,L,HDX.card&&HDX.card(DS,s.day,L)),t=s.y?X.y:X.l,n=function(v){return ' <b><bdi dir="ltr">'+v+'</bdi></b></span>'};
  return '<section class="duel" id="back" aria-label="'+esc(t)+'"><div class="dh"><b>'+esc(t)+'</b><span class="dv">'+esc(s.both?HBX.verdict(s,L):X.of(s.me,s.done))+'</span></div>'+
   (s.both?'<div class="dn"><span class="me">'+esc(X.me)+n(s.meB)+'<span class="ai">'+esc(X.ai)+n(s.ai)+'<span class="op">🔒 '+esc(X.on)+n(s.both)+'</div>':"")+
   (w?'<a class="dsh" href="'+esc(w)+'" target="_blank" rel="noopener">'+esc(X.share)+'</a>':"")+cardLink(s.day)+'</section>'}
@@ -111,7 +111,7 @@ function settle(){if(!HBX)return;HBX.due(DS,BS,Date.now()).forEach(function(d){B
   .then(function(j){if(Array.isArray(j)&&HDX.sync(DS,j)){dsSave();render()}}).catch(function(){})})}
 function duelStrip(l){if(!HDX)return "";var X=HDX.TX[L]||HDX.TX.en,sc=HDX.score(DS,dz(0));
  if(!sc.n){var any=l.some(function(m){return HDX.can(m,Date.now())});return any?'<section class="duel cta" aria-label="'+esc(X.h)+'"><p>'+esc(X.cta)+'</p></section>':""}
- var w=HDX.wa(sc,L);
+ var w=HDX.wa(sc,L,HDX.card&&HDX.card(DS,dz(0),L));
  return '<section class="duel" aria-label="'+esc(X.h)+'"><div class="dh"><b>'+esc(X.h)+'</b><span class="dv">'+esc(HDX.verdict(sc,L))+'</span></div>'+
   '<div class="dn">'+(sc.both?'<span class="me">'+esc(X.me)+' <b><bdi dir="ltr">'+sc.meB+'</bdi></b></span><span class="ai">'+esc(X.ai)+' <b><bdi dir="ltr">'+sc.ai+'</bdi></b></span>':"")+(sc.open?'<span class="op">⏳ '+esc(X.open)+' <b><bdi dir="ltr">'+sc.open+'</bdi></b></span>':"")+'</div>'+
   (HBX&&HBX.streak(BS,Date.now())?'<p class="dstk">'+esc((HBX.TX[L]||HBX.TX.en).st(BS.sn))+'</p>':"")+
