@@ -136,7 +136,7 @@ Size: S = one run, M = two or three, L = more. "Needs" is the gate. ✅ = shippe
 ### I. A site that repairs itself
 81. ✅ `hadaf-architect`: decides the day's work by fixed rules
 82. ✅ SEO guard with one issue that opens and closes itself
-83. 🟡 Cron health guard: slow or failed jobs listed nightly (built in #209, waits for `sql/062`)
+83. ✅ Cron health guard: slow or failed jobs listed nightly (#209, `sql/062` live)
 84. Nightly analysis that works even when the free model is down · S · V15 P0-4
 85. Weight guard: a PR that makes the home heavier than 200 KB fails · S
 86. Screenshot diff on every UI PR, kept as a file · M
