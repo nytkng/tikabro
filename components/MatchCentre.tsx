@@ -1,6 +1,7 @@
 import {arLeague} from "@/lib/arabic";
 import {t,locOf,type Lang} from "@/lib/i18n";
 import Pitch,{type PP,type Team} from "@/components/viz/Pitch";
+import {loadPlayers,localName} from "@/lib/players";
 /* مركز المباراة: بيانات ESPN summary (أحداث، إحصائيات، تشكيلة، مواجهات، ترتيب) */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Side={id:string;name:string;logo?:string};
@@ -78,7 +79,7 @@ async function load(id:string){
  const lineups:{f?:string;p:P[]}[]=[];const pitch:Team[]=[];
  const rs:any[]=j.rosters||[];
  const pp=(x:any):PP=>{const sv=(n:string)=>num(((x.stats||[]) as any[]).find(s=>s.name===n)?.value);
-  return{n:x.athlete?.displayName||"",sn:x.athlete?.shortName||"",j:String(x.jersey??""),pos:x.position?.abbreviation||"",fp:num(x.formationPlace),st:!!x.starter,g:sv("totalGoals")||sv("goals"),yc:sv("yellowCards"),rc:sv("redCards"),off:sb(x.subbedOut),on:sb(x.subbedIn)}};
+  return{id:/^\d{1,9}$/.test(String(x.athlete?.id??""))?String(x.athlete.id):undefined,n:x.athlete?.displayName||"",sn:x.athlete?.shortName||"",j:String(x.jersey??""),pos:x.position?.abbreviation||"",fp:num(x.formationPlace),st:!!x.starter,g:sv("totalGoals")||sv("goals"),yc:sv("yellowCards"),rc:sv("redCards"),off:sb(x.subbedOut),on:sb(x.subbedIn)}};
  for(const sd of["home","away"] as const){const r=rs.find(x=>x.homeAway===sd);const nm=sd==="home"?home.name:away.name;if(!r){lineups.push({p:[]});pitch.push({name:nm,p:[],bench:[]});continue}
   const all=((r.roster||[]) as any[]);
   const p:P[]=all.filter(x=>x.starter).sort((a,b)=>num(a.formationPlace)-num(b.formationPlace)).map(x=>({n:x.athlete?.displayName||"",j:x.jersey||"",pos:x.position?.abbreviation||""}));
@@ -117,6 +118,10 @@ export default async function MatchCentre({id,lang="ar",part="all"}:{id:string;l
  const on=(x:"stats"|"h2h"|"lineups")=>part==="all"||part===x;
  const empty=<section className="panel p-5 text-sm text-mute">{t(lang,"viz.mc_empty")}</section>;
  const d=await load(id);if(!d)return part==="all"?null:empty;
+ // الأسماء بالعربية والصور الحرّة (sql/063): طلب واحد صغير، غير للكورة وغير كي نعرضو التشكيلة
+ if(d.soccer&&on("lineups")){const all=d.pitch.flatMap(x=>[...x.p,...x.bench]);const W=await loadPlayers(all.map(p=>p.id||""));
+  if(W.size)for(const p of all){const w=p.id?W.get(p.id):undefined;if(!w)continue;const L=localName(w,lang,p.n,p.sn);if(L.n!==p.n){p.la=p.n;p.n=L.n;p.sn=L.sn}
+   if(w.img){p.img=w.img;p.by=w.by;p.lic=w.lic;p.src=w.src}}}
  const has={stats:d.events.length+d.scoring.length+d.leaders.length+d.stats.length+d.table.length>0,h2h:d.h2h.length+d.form.home.length+d.form.away.length>0,lineups:d.lineups.some(l=>l.p.length>0)};
  if(part!=="all"&&!has[part])return empty;
  const kt=(k:Ev["kind"])=>lang==="ar"?KTXT[k]:KTXT_L[lang][k];

@@ -64,7 +64,8 @@ Rule (from `hadaf-data-sources`): a source goes live only after its licence is r
 | ESPN public JSON | **DISPLAY-ONLY** | Disney terms: personal, non-commercial use; no automated copying into a database, no AI training. Live display at a low rate; never republish ESPN-derived rows to Hugging Face/GitHub; plan a fallback. ESPN has **no Algerian Ligue 1** (`soccer/alg.1` → 404). |
 | TheSportsDB free key `123` | **OWNER DECISION** | Terms updated 14/12/2026: the free key is for developing and testing; commercial use needs a paid plan ($9/month). No new uses until the owner decides. |
 | Wikidata | **ALLOW** (CC0) | Arabic/French/English names, birth date, position, nationality, Commons image ids (each image keeps its own licence). |
-| Reep register v0 | **ALLOW** (CC0) | 22,581 ESPN ↔ Wikidata player ids; frozen June 2026, use as seed. |
+| Reep register v0 | **ALLOW** (CC0) | 22,581 ESPN ↔ Wikidata player ids; frozen June 2026, use as seed. **In use since 2026-12-23** (`players.yml` → `players_wd`, sql/063). |
+| Wikimedia Commons player photos | **ALLOW-WITH-CREDIT, per file** | Only `LicenseShortName` CC0 / Public domain / CC BY / CC BY-SA and an empty `Restrictions` field (personality rights, trademark → excluded); author + licence + link under every line-up; thumbnails hotlinked from upload.wikimedia.org, nothing stored. |
 | martj42 international results | **ALLOW** (CC0) | 47,914 national-team matches with named scorers. |
 | openfootball | **ALLOW** (CC0) | Algerian Ligue 1 results 2023-25 (no scorers). |
 | Fjelstul World Cup database | **ALLOW-WITH-CREDIT** (CC BY-SA 4.0) | share-alike on derived datasets. |

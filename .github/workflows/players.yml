@@ -1,0 +1,26 @@
+# أسماء اللاعبين بالعربية وصورهم الحرّة (V18): Reep (CC0) + Wikidata (CC0) + Commons (رخصة كل صورة).
+# كل سيمانة: يبني players.jsonl، يكتبو في Supabase players_wd (sql/063، upsert، ما يمسح والو)، ونسخة عمومية في Hugging Face.
+name: players
+on:
+  schedule: [{cron: "41 2 * * 1"}]
+  workflow_dispatch:
+permissions: {contents: read}
+concurrency: {group: players, cancel-in-progress: false}
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Reep register v0 (CC0, frozen June 2026)
+        run: curl -sfL --max-time 300 -o people.csv https://raw.githubusercontent.com/withqwerty/reep/main/data/people.csv && wc -l people.csv
+      - name: Wikidata names + Commons licences
+        run: python3 scripts/players_wd.py build people.csv out
+      - name: Write to Supabase (service key from secrets, never printed)
+        env: {KEY: "${{ secrets.SUPABASE_SERVICE_KEY }}", URL: "https://tyhlxkcyyysyabkyyxtb.supabase.co"}
+        run: python3 scripts/players_wd.py upsert out
+      - name: Open copy on Hugging Face (optional)
+        env: {HF_TOKEN: "${{ secrets.HF_TOKEN }}"}
+        run: |
+          pip install -q "huggingface_hub>=0.24"
+          python3 scripts/players_wd.py upload out
