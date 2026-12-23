@@ -371,6 +371,8 @@ const D={
  "pitch.aria":{ar:"تشكيلة {h} ({hf}) ضد {a} ({af}) على أرضية الملعب",fr:"Compositions {h} ({hf}) contre {a} ({af}) sur le terrain",en:"{h} ({hf}) vs {a} ({af}) line-ups on the pitch"},
  "pitch.subs":{ar:"البدلاء",fr:"Remplaçants",en:"Substitutes"},
  "pitch.coach":{ar:"المدرب",fr:"Entraîneur",en:"Coach"},
+ "m.listen":{ar:"اسمع التحليل",fr:"Écouter l'analyse",en:"Listen to the analysis"},
+ "m.listen_stop":{ar:"حبّس",fr:"Arrêter",en:"Stop"},
  "pitch.credits":{ar:"📷 الصور والأسماء: {n} صورة حرّة من Wikimedia Commons",fr:"📷 Photos et noms : {n} photos libres de Wikimedia Commons",en:"📷 Photos and names: {n} free photos from Wikimedia Commons"},
  "pitch.credits_note":{ar:"الأسماء بالعربية من Wikidata (CC0). كل صورة بالرخصة تاعها وصاحبها؛ اللاعب اللي ما عندوش صورة حرّة يبان بالقميص. اضغط باش تشوف الملف.",fr:"Noms en arabe : Wikidata (CC0). Chaque photo garde sa licence et son auteur ; sans photo libre, le joueur reste en maillot. Touchez pour voir le fichier.",en:"Arabic names: Wikidata (CC0). Each photo keeps its own licence and author; a player with no free photo stays a shirt. Tap to see the file."},
  "pitch.goal":{ar:"هدف",fr:"but",en:"goal"},
