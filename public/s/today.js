@@ -4,8 +4,8 @@
 "use strict";
 var SUPA="https://tyhlxkcyyysyabkyyxtb.supabase.co",KEY="sb_publishable_Xw5FDIZ_M4iWlNu6yYbW4w_BNq_zD_0";
 var TX={
- ar:{trH:"الرياضات",sq:"ابحث على فريق ولا دوري",sqN:function(n){return "⁦"+n+"⁩ ماتش فيه هاد الاسم"},noRes:"ماكانش ماتش بهاد الاسم في هاد النهار.",vfT:"🔐 تحقّق من ختم",vfS:"كل توقع عندو بصمة SHA-256 تتسجل قبل البداية، والسلسلة تتثبّت كل نهار في بيتكوين (OpenTimestamps). شوف بعينيك.",vfB:"افتح صفحة التحقق ←",arena:function(n,s){return "🔥 ساحة الـ AI: ⁦"+n+"⁩ ماتش اليوم، ⁦"+s+"⁩ مختوم"},arenaSub:"توقعات الـ AI تتختم قبل البداية وما تتبدلش. النتائج تتجدد وحدها.",arenaCta:"شوف ماتش النهار المختوم ⚡",trustN:function(n){return n+" توقع مختوم اليوم قبل البداية · مسجّل في سلسلة بصمات"},liveTag:"مباشر",sbTitle:"توقع الـ AI المختوم قبل البداية",sbVerify:"تحقق من الختم ←",sbOut:function(k){return "يعني تقريبا "+k+" من 10 ماتشات كيما هذي تخرج هكا"},withS:"مع الـ AI",vsS:"ضد الـ AI",liveNow:"مباشر دركا",motd:"⭐ ماتش النهار",withAI:"مع الـ AI دركا",vsAI:"ضد الـ AI دركا",tabs:["اليوم","مباشر","سجل الـ AI","الترتيب","حسابي"],tLogin:"دخول",ft:"نهاية",hitS:"✓ صاب",missS:"✗ غلط",sealedS:"🔒 مختوم",days:["البارح","اليوم","غدوة","بعد غدوة"],allLg:"كل الدوريات",receipt:"إيصال الختم: تحقّق بنفسك",dis:"ضد الجمهور",disChip:"الـ AI ضد الجمهور",crowd:"الجمهور",votes:"صوت",crowdPick:"الجمهور اختار",aiPick:"الـ AI اختار",whoWins:"شكون يصيب أكثر كي يختلفو؟",peekFull:"الصفحة الكاملة: التحليل، الأسواق، توقعك ←",close:"سكّر",model:"النموذج",sealedAt:"مختوم قبل البداية وما يتبدلش",notSealed:"مازال ما تختمش: يتختم قبل البداية بـ 2 حتى 45 دقيقة",hit:"صاب ✓",miss:"غلط ✗",home:"فوز",away:"فوز",brand:"هدف",h1:"ماتشات اليوم والتوقعات المختومة",sub:"توقعات الـ AI تتختم قبل البداية وما تتبدلش. النتائج تتجدد وحدها.",
-  clrH:"🎯 أوضح الماتشات اليوم",clrSub:"الـ AI قال 70% ولا أكثر، وفي الماتشات اللي كيما هادو صاب 75% ولا أكثر (مختوم قبل البداية، آخر 90 يوم).",clrNote:function(k){return "حتى واحد ما هو مضمون: من 10 ماتشات كيما هادو، حوالي ⁦"+k+"⁩ يخيّبو."},clrStar:"حصيلة مثبوتة عالية",vsW:"ضد",
+ ar:{stQ:"شكون يربح؟",stK:"أكبر الماتشات الجايين",stAI:"الـ AI اختار",stMe:"اختيارك",stSame:"نفس اختيار الـ AI",stDiff:"راك ضد الـ AI",stSeal:"مختوم قبل البداية",stPre:"رأي أولي، يتبدل حتى الختم",stNext:"الماتش الجاي",stDone:"شوف الماتشات",stNote:"بلا تسجيل. رأي الـ AI يبان بعد اختيارك.",kM:"ماتش",kL:"مباشر دركا",kS:"مختوم قبل البداية",kA:"الـ AI صاب، آخر 24 ساعة",kF:"صاب في المرشحين القويين",today:"ماتشات اليوم",trH:"الرياضات",sq:"ابحث على فريق ولا دوري",sqN:function(n){return "⁦"+n+"⁩ ماتش فيه هاد الاسم"},noRes:"ماكانش ماتش بهاد الاسم في هاد النهار.",vfT:"تحقّق من ختم",vfS:"كل توقع عندو بصمة SHA-256 تتسجل قبل البداية، والسلسلة تتثبّت كل نهار في بيتكوين (OpenTimestamps). شوف بعينيك.",vfB:"افتح صفحة التحقق ←",liveTag:"مباشر",sbTitle:"توقع الـ AI المختوم قبل البداية",sbVerify:"تحقق من الختم ←",sbOut:function(k){return "يعني تقريبا "+k+" من 10 ماتشات كيما هذي تخرج هكا"},withS:"مع الـ AI",vsS:"ضد الـ AI",liveNow:"مباشر دركا",motd:"ماتش النهار",withAI:"مع الـ AI دركا",vsAI:"ضد الـ AI دركا",tabs:["اليوم","مباشر","سجل الـ AI","الترتيب","حسابي"],tLogin:"دخول",ft:"نهاية",hitS:"✓ صاب",missS:"✗ غلط",sealedS:"🔒 مختوم",days:["البارح","اليوم","غدوة","بعد غدوة"],allLg:"كل الدوريات",receipt:"إيصال الختم: تحقّق بنفسك",dis:"ضد الجمهور",disChip:"الـ AI ضد الجمهور",crowd:"الجمهور",votes:"صوت",crowdPick:"الجمهور اختار",aiPick:"الـ AI اختار",whoWins:"شكون يصيب أكثر كي يختلفو؟",peekFull:"الصفحة الكاملة: التحليل، الأسواق، توقعك ←",close:"سكّر",model:"النموذج",sealedAt:"مختوم قبل البداية وما يتبدلش",notSealed:"مازال ما تختمش: يتختم قبل البداية بـ 2 حتى 45 دقيقة",hit:"صاب ✓",miss:"غلط ✗",home:"فوز",away:"فوز",brand:"هدف",h1:"ماتشات اليوم والتوقعات المختومة",sub:"توقعات الـ AI تتختم قبل البداية وما تتبدلش. النتائج تتجدد وحدها.",
+  clrH:"أوضح الماتشات اليوم",clrSub:"الـ AI قال 70% ولا أكثر، وفي الماتشات اللي كيما هادو صاب 75% ولا أكثر (مختوم قبل البداية، آخر 90 يوم).",clrNote:function(k){return "حتى واحد ما هو مضمون: من 10 ماتشات كيما هادو، حوالي ⁦"+k+"⁩ يخيّبو."},clrStar:"حصيلة مثبوتة عالية",vsW:"ضد",
   trust:"كل توقع مختوم ومسجّل في سلسلة مشفّرة.",verify:"تحقّق بنفسك",login:"دخول",me:"حسابي",hi:"✅ راك داخل بحسابك. التوقعات اللي تختمها تتسجل باسمك.",ctaIn:"ختار ماتش وختم توقعك ↓",more:"كل الماتشات والأيام الأخرى ←",cta:"ختم توقعك وتحدّى الـ AI ←",
   legal:"للتوقع فقط، بلا مراهنة. ماشي نصيحة مالية.",fl:"الشروط",fd:"البيانات المفتوحة",fv:"التحقق",upd:"آخر تحديث",off:"📴 بلا انترنت: آخر نسخة مختومة على ",offNote:"التوقعات المختومة ما تتبدلش، كي ترجع الشبكة تتجدد وحدها.",offLive:"السكور كي ترجع الشبكة",
   nav:[["سجل الـ AI","/ai"],["الـ AI ضد السوق","/value"],["الترتيب","/leaders"],["توقعاتي","/slip"],["للبث","/creator"]],
@@ -14,8 +14,8 @@ var TX={
   in:function(h,m){return h?"بعد "+h+"س "+m+"د":"بعد "+m+" دقيقة"},
   empty:"ماكانش ماتشات هنا دركا. جرّب رياضة أخرى ولا شوف",emptyA:"كل الماتشات",err:"ما قدرناش نجيبو الماتشات دركا.",errA:"دخل للنسخة الكاملة",
   sp:{soccer:"⚽ كرة القدم",basketball:"🏀 السلة",hockey:"🏒 الهوكي",football:"🏈 الأمريكية",baseball:"⚾ البيسبول",handball:"🤾 اليد",volleyball:"🏐 الطائرة",rugby:"🏉 الرغبي",lacrosse:"🥍 اللاكروس"}},
- fr:{trH:"Sports",sq:"Chercher une équipe ou une ligue",sqN:function(n){return n+" match(s) avec ce nom"},noRes:"Aucun match avec ce nom ce jour-là.",vfT:"🔐 Vérifier un sceau",vfS:"Chaque prono a une empreinte SHA-256 enregistrée avant le coup d'envoi, et la chaîne est ancrée chaque jour dans Bitcoin (OpenTimestamps). Vérifie toi-même.",vfB:"Ouvrir la vérification →",arena:function(n,s){return "🔥 Arène IA : "+n+" matchs aujourd'hui, "+s+" scellés"},arenaSub:"Les pronos de l'IA sont scellés avant le coup d'envoi et ne changent plus.",arenaCta:"Voir le match du jour scellé ⚡",trustN:function(n){return n+" pronos scellés aujourd'hui avant le coup d'envoi · inscrits dans une chaîne d'empreintes"},liveTag:"EN DIRECT",sbTitle:"Prono de l'IA scellé avant le coup d'envoi",sbVerify:"Vérifier le sceau →",sbOut:function(k){return "Soit environ "+k+" matchs sur 10 comme celui-ci"},withS:"avec l'IA",vsS:"contre l'IA",liveNow:"En direct maintenant",motd:"⭐ Match du jour",withAI:"Avec l'IA pour l'instant",vsAI:"Contre l'IA pour l'instant",tabs:["Aujourd'hui","Direct","Bilan IA","Classement","Compte"],tLogin:"Connexion",ft:"Fin",hitS:"✓ Juste",missS:"✗ Raté",sealedS:"🔒 Scellé",days:["Hier","Aujourd'hui","Demain","Après-demain"],allLg:"Toutes les ligues",receipt:"Reçu du scellé : vérifie toi-même",dis:"contre la foule",disChip:"L'IA contre la foule",crowd:"La foule",votes:"votes",crowdPick:"La foule a choisi",aiPick:"L'IA a choisi",whoWins:"Qui a raison le plus souvent quand ils divergent ?",peekFull:"Page complète : analyse, marchés, ton prono →",close:"Fermer",model:"Modèle",sealedAt:"Scellé avant le coup d'envoi, ne change plus",notSealed:"Pas encore scellé : il le sera 2 à 45 min avant le match",hit:"Juste ✓",miss:"Raté ✗",home:"Victoire",away:"Victoire",brand:"HADAF",h1:"Matchs du jour et pronos scellés",sub:"Les pronos de l'IA sont scellés avant le coup d'envoi et ne changent plus. Les scores se mettent à jour seuls.",
-  clrH:"🎯 Les matchs les plus clairs du jour",clrSub:"L'IA dit 70 % ou plus, et sur les matchs de ce type elle a eu juste au moins 75 % du temps (scellé avant le match, 90 derniers jours).",clrNote:function(k){return "Rien n'est garanti : sur 10 matchs de ce type, environ "+k+" ratent."},clrStar:"Bilan prouvé élevé",vsW:"contre",
+ fr:{stQ:"Qui gagne ?",stK:"Prochains grands matchs",stAI:"L'IA a choisi",stMe:"Ton choix",stSame:"Même choix que l'IA",stDiff:"Tu es contre l'IA",stSeal:"Scellé avant le coup d'envoi",stPre:"Avis provisoire, peut changer jusqu'au scellé",stNext:"Match suivant",stDone:"Voir les matchs",stNote:"Sans inscription. L'avis de l'IA apparaît après ton choix.",kM:"matchs",kL:"en direct",kS:"scellés avant le match",kA:"IA juste, 24 dernières h",kF:"IA juste sur les grands favoris",today:"Matchs du jour",trH:"Sports",sq:"Chercher une équipe ou une ligue",sqN:function(n){return n+" match(s) avec ce nom"},noRes:"Aucun match avec ce nom ce jour-là.",vfT:"Vérifier un sceau",vfS:"Chaque prono a une empreinte SHA-256 enregistrée avant le coup d'envoi, et la chaîne est ancrée chaque jour dans Bitcoin (OpenTimestamps). Vérifie toi-même.",vfB:"Ouvrir la vérification →",liveTag:"EN DIRECT",sbTitle:"Prono de l'IA scellé avant le coup d'envoi",sbVerify:"Vérifier le sceau →",sbOut:function(k){return "Soit environ "+k+" matchs sur 10 comme celui-ci"},withS:"avec l'IA",vsS:"contre l'IA",liveNow:"En direct maintenant",motd:"Match du jour",withAI:"Avec l'IA pour l'instant",vsAI:"Contre l'IA pour l'instant",tabs:["Aujourd'hui","Direct","Bilan IA","Classement","Compte"],tLogin:"Connexion",ft:"Fin",hitS:"✓ Juste",missS:"✗ Raté",sealedS:"🔒 Scellé",days:["Hier","Aujourd'hui","Demain","Après-demain"],allLg:"Toutes les ligues",receipt:"Reçu du scellé : vérifie toi-même",dis:"contre la foule",disChip:"L'IA contre la foule",crowd:"La foule",votes:"votes",crowdPick:"La foule a choisi",aiPick:"L'IA a choisi",whoWins:"Qui a raison le plus souvent quand ils divergent ?",peekFull:"Page complète : analyse, marchés, ton prono →",close:"Fermer",model:"Modèle",sealedAt:"Scellé avant le coup d'envoi, ne change plus",notSealed:"Pas encore scellé : il le sera 2 à 45 min avant le match",hit:"Juste ✓",miss:"Raté ✗",home:"Victoire",away:"Victoire",brand:"HADAF",h1:"Matchs du jour et pronos scellés",sub:"Les pronos de l'IA sont scellés avant le coup d'envoi et ne changent plus. Les scores se mettent à jour seuls.",
+  clrH:"Les matchs les plus clairs du jour",clrSub:"L'IA dit 70 % ou plus, et sur les matchs de ce type elle a eu juste au moins 75 % du temps (scellé avant le match, 90 derniers jours).",clrNote:function(k){return "Rien n'est garanti : sur 10 matchs de ce type, environ "+k+" ratent."},clrStar:"Bilan prouvé élevé",vsW:"contre",
   trust:"Chaque prono est scellé et inscrit dans une chaîne chiffrée.",verify:"Vérifie toi-même",login:"Connexion",me:"Mon compte",hi:"✅ Tu es connecté. Tes pronos scellés sont enregistrés à ton nom.",ctaIn:"Choisis un match et scelle ton prono ↓",more:"Tous les matchs et les autres jours →",cta:"Scelle ton prono et défie l'IA →",
   legal:"Pronostics uniquement, sans paris. Pas un conseil financier.",fl:"Conditions",fd:"Données ouvertes",fv:"Vérification",upd:"Mis à jour",off:"📴 Hors ligne : dernière copie scellée à ",offNote:"Les pronos scellés ne changent pas ; tout se met à jour au retour du réseau.",offLive:"score au retour du réseau",
   nav:[["Bilan de l'IA","/ai"],["IA vs marché","/value"],["Classement","/leaders"],["Mes pronos","/slip"],["Streamers","/creator"]],
@@ -24,8 +24,8 @@ var TX={
   in:function(h,m){return h?"dans "+h+" h "+m+" min":"dans "+m+" min"},
   empty:"Aucun match ici pour l'instant. Essaie un autre sport ou vois",emptyA:"tous les matchs",err:"Impossible de charger les matchs pour l'instant.",errA:"Ouvrir la version complète",
   sp:{soccer:"⚽ Football",basketball:"🏀 Basket",hockey:"🏒 Hockey",football:"🏈 Foot US",baseball:"⚾ Baseball",handball:"🤾 Handball",volleyball:"🏐 Volley",rugby:"🏉 Rugby",lacrosse:"🥍 Lacrosse"}},
- en:{trH:"Sports",sq:"Search a team or league",sqN:function(n){return n+" match"+(n===1?"":"es")+" with that name"},noRes:"No match with that name on this day.",vfT:"🔐 Verify a seal",vfS:"Every forecast gets a SHA-256 fingerprint before kick-off, and the chain is anchored in Bitcoin every day (OpenTimestamps). Check it yourself.",vfB:"Open the verifier →",arena:function(n,s){return "🔥 Live AI arena: "+n+" matches today, "+s+" sealed"},arenaSub:"AI forecasts are sealed before kick-off and can never change.",arenaCta:"See today's sealed match of the day ⚡",trustN:function(n){return n+" forecasts sealed today before kick-off · written to a hash chain"},liveTag:"LIVE",sbTitle:"AI forecast sealed before kick-off",sbVerify:"Verify the seal →",sbOut:function(k){return "About "+k+" in 10 matches like this one"},withS:"with AI",vsS:"vs AI",liveNow:"Live now",motd:"⭐ Match of the day",withAI:"With the AI right now",vsAI:"Against the AI right now",tabs:["Today","Live","AI record","Leaders","Me"],tLogin:"Sign in",ft:"FT",hitS:"✓ Right",missS:"✗ Wrong",sealedS:"🔒 Sealed",days:["Yesterday","Today","Tomorrow","In 2 days"],allLg:"All leagues",receipt:"Seal receipt: verify it yourself",dis:"vs the crowd",disChip:"AI vs the crowd",crowd:"The crowd",votes:"votes",crowdPick:"The crowd picked",aiPick:"The AI picked",whoWins:"Who is right more often when they disagree?",peekFull:"Full page: analysis, markets, your pick →",close:"Close",model:"Model",sealedAt:"Sealed before kick-off, never changes",notSealed:"Not sealed yet: sealed 2 to 45 min before kick-off",hit:"Right ✓",miss:"Wrong ✗",home:"Win",away:"Win",brand:"HADAF",h1:"Today's matches and sealed forecasts",sub:"AI forecasts are sealed before kick-off and never change. Scores update by themselves.",
-  clrH:"🎯 Today's clearest matches",clrSub:"The AI says 70% or more, and on matches like these it was right at least 75% of the time (sealed before kick-off, last 90 days).",clrNote:function(k){return "Nothing is guaranteed: out of 10 matches like these, about "+k+" go the other way."},clrStar:"High proven record",vsW:"vs",
+ en:{stQ:"Who wins?",stK:"Next big matches",stAI:"The AI picked",stMe:"Your pick",stSame:"Same pick as the AI",stDiff:"You're against the AI",stSeal:"Sealed before kick-off",stPre:"Early view, may change until sealed",stNext:"Next match",stDone:"See the matches",stNote:"No sign-up. The AI's view shows after your pick.",kM:"matches",kL:"live now",kS:"sealed before kick-off",kA:"AI right, last 24 h",kF:"AI right on strong favourites",today:"Today's matches",trH:"Sports",sq:"Search a team or league",sqN:function(n){return n+" match"+(n===1?"":"es")+" with that name"},noRes:"No match with that name on this day.",vfT:"Verify a seal",vfS:"Every forecast gets a SHA-256 fingerprint before kick-off, and the chain is anchored in Bitcoin every day (OpenTimestamps). Check it yourself.",vfB:"Open the verifier →",liveTag:"LIVE",sbTitle:"AI forecast sealed before kick-off",sbVerify:"Verify the seal →",sbOut:function(k){return "About "+k+" in 10 matches like this one"},withS:"with AI",vsS:"vs AI",liveNow:"Live now",motd:"Match of the day",withAI:"With the AI right now",vsAI:"Against the AI right now",tabs:["Today","Live","AI record","Leaders","Me"],tLogin:"Sign in",ft:"FT",hitS:"✓ Right",missS:"✗ Wrong",sealedS:"🔒 Sealed",days:["Yesterday","Today","Tomorrow","In 2 days"],allLg:"All leagues",receipt:"Seal receipt: verify it yourself",dis:"vs the crowd",disChip:"AI vs the crowd",crowd:"The crowd",votes:"votes",crowdPick:"The crowd picked",aiPick:"The AI picked",whoWins:"Who is right more often when they disagree?",peekFull:"Full page: analysis, markets, your pick →",close:"Close",model:"Model",sealedAt:"Sealed before kick-off, never changes",notSealed:"Not sealed yet: sealed 2 to 45 min before kick-off",hit:"Right ✓",miss:"Wrong ✗",home:"Win",away:"Win",brand:"HADAF",h1:"Today's matches and sealed forecasts",sub:"AI forecasts are sealed before kick-off and never change. Scores update by themselves.",
+  clrH:"Today's clearest matches",clrSub:"The AI says 70% or more, and on matches like these it was right at least 75% of the time (sealed before kick-off, last 90 days).",clrNote:function(k){return "Nothing is guaranteed: out of 10 matches like these, about "+k+" go the other way."},clrStar:"High proven record",vsW:"vs",
   trust:"Every forecast is sealed and written to a hash chain.",verify:"Verify it yourself",login:"Sign in",me:"My account",hi:"✅ You're signed in. The picks you seal are saved to your name.",ctaIn:"Pick a match and seal your forecast ↓",more:"All matches and other days →",cta:"Seal your pick and take on the AI →",
   legal:"Forecasts only, no betting. Not financial advice.",fl:"Terms",fd:"Open data",fv:"Verify",upd:"Updated",off:"📴 Offline: last sealed copy at ",offNote:"Sealed forecasts never change; everything refreshes when the network is back.",offLive:"score when back online",
   nav:[["AI track record","/ai"],["AI vs market","/value"],["Leaderboard","/leaders"],["My picks","/slip"],["Streamers","/creator"]],
@@ -55,6 +55,9 @@ var DOFF=[-1,0,1,2],d0=q.get("d")||"",doff=0;DOFF.forEach(function(o){if(dz(o)==
 var league=q.get("l")||"";if(q.get("live"))only="live";
 function sync(){var u=new URLSearchParams();if(sport)u.set("s",sport);if(doff)u.set("d",dz(doff));if(league)u.set("l",league);if(only==="live")u.set("live","1");
  var t=u.toString();try{history.replaceState(null,"",t?"/?"+t:"/")}catch(e){}}
+// الإيموجي يبان مختلف في كل تيليفون: في الواجهة نستعملو كلام وأيقونات SVG برك (الإيموجي يبقى في رسائل الواتساب)
+function clean(t){return String(t==null?"":t).replace(/^[^\p{L}\p{N}\u2066]+/u,"")}
+var LOCK='<svg class="ic lk" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.6"/><path d="M5.2 7V5a2.8 2.8 0 0 1 5.6 0v2"/></svg>',WAIT='<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.6"/><path d="M8 5v3.2l2 1.3"/></svg>';
 function img(u){return u&&/^https:\/\//.test(u)?'<img src="'+esc(u)+'" alt="" loading="lazy" referrerpolicy="no-referrer">':""}
 function rec(s){if(!s||!/^\d+(-\d+){1,2}$/.test(s))return null;var a=s.split("-").map(Number);return a.length===3?{w:a[0],d:a[1],l:a[2]}:{w:a[0],d:0,l:a[1]}}
 function str(r){return (r.w+0.4*r.d+2)/(r.w+r.d+r.l+4)}
@@ -66,6 +69,8 @@ function prelim(m){var h=rec(m.hr),a=rec(m.ar);if(!h||!a)return null;
 function est(m){var q=m.q;if(q&&q.length===3&&q.every(function(x){return x==null||isFinite(+x)})&&(+q[0]||0)+(+q[2]||0)>0)return q.map(function(x){return x==null?0:+x});return prelim(m)}
 function pc(x){return Math.round(x>1?x:x*100)}
 function tm(iso){return new Date(iso).toLocaleTimeString(L==="en"?"en-GB":"fr-FR",{hour:"2-digit",minute:"2-digit",timeZone:"Africa/Algiers"})}
+// نهار الجزائر: ماتش غدوة لازم يبان «غدوة» (القائمة تاع اليوم توصل 30 ساعة لقدام)
+function dayTag(iso){var d=new Date(iso).toLocaleDateString("en-CA",{timeZone:"Africa/Algiers"});return doff===0&&d===dz(1)?T.days[2]:""}
 function left(iso){var s=Math.floor((Date.parse(iso)-Date.now())/1000);if(s<=0)return "";return T.in(Math.floor(s/3600),Math.floor(s%3600/60))}
 // خلاف: التوقع المختوم والجمهور المختوم (3 أصوات ولا أكثر، من sql/038) ما اختاروش نفس النتيجة
 function argmax(v,three){var h=+v[0]||0,d=three?+v[1]||0:-1,a=+v[2]||0;return h>=a&&h>=d?0:a>=d?2:1}
@@ -74,7 +79,7 @@ function side(m,i){return i===0?m.h:i===2?m.a:T.draw}
 // الحصيلة المثبوتة (public/s/trust.js + rpc/hadaf_trust، sql/056): «كي قال الـ AI 80%+ هنا، صاب 451 من 481». بلا بيانات = والو
 var TR=null,HTX=window.HT||null;
 function pf(m,p){return HTX&&TR&&p?HTX.proof(TR,m,p):null}
-function pfLine(m,p){var x=pf(m,p);if(!x)return "";return '<div class="pf'+(x.weak?" weak":"")+'">'+esc(HTX.line(x,m,L))+(x.weak?'<br>'+esc((HTX.TX[L]||HTX.TX.en).weak):"")+'</div>'}
+function pfLine(m,p){var x=pf(m,p);if(!x)return "";return '<div class="pf'+(x.weak?" weak":"")+'">'+esc(clean(HTX.line(x,m,L)))+(x.weak?'<br>'+esc((HTX.TX[L]||HTX.TX.en).weak):"")+'</div>'}
 // «تحدّى الـ AI» (public/s/duel.js، V14-1): اختيار بضغطة في النظرة السريعة، والحصيلة «أنت ضد الـ AI» فوق القائمة. كلش في التيليفون، صفر طلب
 var HDX=window.HD||null,LS=null;try{LS=window.localStorage}catch(e){LS=null}
 var DS=HDX&&LS?HDX.load(LS):(HDX?HDX.empty():null);
@@ -85,12 +90,12 @@ var CT=window.HC?window.HC.start(window):null;
 var HBX=HDX&&LS&&window.HB||null,BS=HBX?HBX.load(LS):null,TMR=[];
 function bsSave(){if(HBX)HBX.save(LS,BS)}
 function backCard(){var s=HBX&&HBX.last(DS,Date.now());if(!s)return "";var X=HBX.TX[L]||HBX.TX.en,w=HBX.wa(s,L,HDX.card&&HDX.card(DS,s.day,L)),t=s.y?X.y:X.l,n=function(v){return ' <b><bdi dir="ltr">'+v+'</bdi></b></span>'};
- return '<section class="duel" id="back" aria-label="'+esc(t)+'"><div class="dh"><b>'+esc(t)+'</b><span class="dv">'+esc(s.both?HBX.verdict(s,L):X.of(s.me,s.done))+'</span></div>'+
-  (s.both?'<div class="dn"><span class="me">'+esc(X.me)+n(s.meB)+'<span class="ai">'+esc(X.ai)+n(s.ai)+'<span class="op">🔒 '+esc(X.on)+n(s.both)+'</div>':"")+
-  (w?'<a class="dsh" href="'+esc(w)+'" target="_blank" rel="noopener">'+esc(X.share)+'</a>':"")+cardLink(s.day)+'</section>'}
+ return '<section class="duel" id="back" aria-label="'+esc(t)+'"><div class="dh"><b>'+esc(clean(t))+'</b><span class="dv">'+esc(s.both?HBX.verdict(s,L):X.of(s.me,s.done))+'</span></div>'+
+  (s.both?'<div class="dn"><span class="me">'+esc(X.me)+n(s.meB)+'<span class="ai">'+esc(X.ai)+n(s.ai)+'<span class="op">'+esc(X.on)+n(s.both)+'</div>':"")+
+  (w?'<a class="dsh" href="'+esc(w)+'" target="_blank" rel="noopener">'+esc(clean(X.share))+'</a>':"")+cardLink(s.day)+'</section>'}
 // زر «صورة للستوري» (V14-4): البطاقة تتبنى في السيرفر (next/og) من الماتشات المختومة برك. Web Share بالصورة إذا يقدر التيليفون، وإلا تتحل الصورة (ضغطة طويلة = حفظ)
 function cardLink(day){var u=HDX&&HDX.card?HDX.card(DS,day,L):"";if(!u)return "";var X=HDX.TX[L]||HDX.TX.en;
- return '<a class="dsh dimg" href="'+esc(u)+'" target="_blank" rel="noopener">'+esc(X.card)+'</a>'}
+ return '<a class="dsh dimg" href="'+esc(u)+'" target="_blank" rel="noopener">'+esc(clean(X.card))+'</a>'}
 var CARDS={};
 function cardShare(a,e){var u=a.getAttribute("href"),nav=navigator;if(!nav.share||!nav.canShare||typeof File!=="function"||!window.fetch)return;
  e.preventDefault();var go=function(b){var f=new File([b],"hadaf-me-vs-ai.png",{type:"image/png"});
@@ -101,28 +106,28 @@ function cardShare(a,e){var u=a.getAttribute("href"),nav=navigator;if(!nav.share
 // غير للي لعب اليوم: قبل ما يختار، الصفحة عندها طلب واحد برك (اختار شكون يربح)
 function tomorrow(){TMR=[];if(!HBX||BS.sd!==dz(0))return "";TMR=HBX.next(data,HDX.can,Date.now(),rank);if(!TMR.length)return "";
  var X=HBX.TX[L]||HBX.TX.en,ev=HBX.event(TMR,L),C=window.HCAL;
- return '<section class="tmr" aria-labelledby="tmrh"><h2 id="tmrh">'+esc(X.h)+'</h2><p>'+esc(X.sub)+'</p>'+TMR.map(function(m){var key=m.s+":"+m.e,r=HDX.get(DS,m);byE[key]=m;
+ return '<section class="tmr" aria-labelledby="tmrh"><h2 id="tmrh">'+esc(clean(X.h))+'</h2><p>'+esc(X.sub)+'</p>'+TMR.map(function(m){var key=m.s+":"+m.e,r=HDX.get(DS,m);byE[key]=m;
   return '<a class="cl" data-e="'+esc(key)+'" href="/match/'+encodeURIComponent(m.s+"-"+(m.sl||"all")+":"+m.e)+'"><span class="clt"><b dir="ltr">'+tm(m.k)+'</b></span><span class="clm"><b>'+esc(m.h)+' × '+esc(m.a)+'</b><small>'+esc(m.l||"")+'</small></span>'+
    (r?'<span class="clp on"><small>'+esc(X.mine)+'</small><b>'+esc(r.k==="home"?m.h:r.k==="away"?m.a:X.draw)+'</b></span>':'<span class="clp go1"><b>'+esc(X.pick)+'</b></span>')+'</a>'}).join("")+
-  (C?'<div class="tmb"><button type="button" id="rem">'+esc(X.add)+'</button><a id="remg" href="'+esc(C.gcal(ev))+'" target="_blank" rel="noopener nofollow">'+esc(X.g)+'</a></div><p>'+esc(X.hint)+'</p>':"")+'</section>'}
+  (C?'<div class="tmb"><button type="button" id="rem">'+esc(clean(X.add))+'</button><a id="remg" href="'+esc(C.gcal(ev))+'" target="_blank" rel="noopener nofollow">'+esc(X.g)+'</a></div><p>'+esc(X.hint)+'</p>':"")+'</section>'}
 // نتائج الأيام اللي فاتت: غير كي يكون اختيار بلا نتيجة (HB.due: نهارين بالكثير، مرة في الساعة). فشل = نعاودو من بعد ساعة، والصفحة تبقى كيما هي
 function settle(){if(!HBX)return;HBX.due(DS,BS,Date.now()).forEach(function(d){BS.c[d]=Date.now();bsSave();
  fetch(SUPA+"/rest/v1/rpc/hadaf_day",{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:JSON.stringify({p_date:d})}).then(function(r){if(!r.ok)throw 0;return r.json()})
   .then(function(j){if(Array.isArray(j)&&HDX.sync(DS,j)){dsSave();render()}}).catch(function(){})})}
 function duelStrip(l){if(!HDX)return "";var X=HDX.TX[L]||HDX.TX.en,sc=HDX.score(DS,dz(0));
- if(!sc.n){var any=l.some(function(m){return HDX.can(m,Date.now())});return any?'<section class="duel cta" aria-label="'+esc(X.h)+'"><p>'+esc(X.cta)+'</p></section>':""}
+ if(!sc.n)return "";
  var w=HDX.wa(sc,L,HDX.card&&HDX.card(DS,dz(0),L));
- return '<section class="duel" aria-label="'+esc(X.h)+'"><div class="dh"><b>'+esc(X.h)+'</b><span class="dv">'+esc(HDX.verdict(sc,L))+'</span></div>'+
-  '<div class="dn">'+(sc.both?'<span class="me">'+esc(X.me)+' <b><bdi dir="ltr">'+sc.meB+'</bdi></b></span><span class="ai">'+esc(X.ai)+' <b><bdi dir="ltr">'+sc.ai+'</bdi></b></span>':"")+(sc.open?'<span class="op">⏳ '+esc(X.open)+' <b><bdi dir="ltr">'+sc.open+'</bdi></b></span>':"")+'</div>'+
-  (HBX&&HBX.streak(BS,Date.now())?'<p class="dstk">'+esc((HBX.TX[L]||HBX.TX.en).st(BS.sn))+'</p>':"")+
-  (w?'<a class="dsh" href="'+esc(w)+'" target="_blank" rel="noopener">'+esc(X.share)+'</a>':"")+cardLink(dz(0))+saveBox()+'</section>'}
+ return '<section class="duel" aria-label="'+esc(X.h)+'"><div class="dh"><b>'+esc(clean(X.h))+'</b><span class="dv">'+esc(HDX.verdict(sc,L))+'</span></div>'+
+  '<div class="dn">'+(sc.both?'<span class="me">'+esc(X.me)+' <b><bdi dir="ltr">'+sc.meB+'</bdi></b></span><span class="ai">'+esc(X.ai)+' <b><bdi dir="ltr">'+sc.ai+'</bdi></b></span>':"")+(sc.open?'<span class="op">'+esc(X.open)+' <b><bdi dir="ltr">'+sc.open+'</bdi></b></span>':"")+'</div>'+
+  (HBX&&HBX.streak(BS,Date.now())?'<p class="dstk">'+esc((HBX.TX[L]||HBX.TX.en).st(BS.sn).replace(/^[^\p{L}\p{N}\u2066]+/u,""))+'</p>':"")+
+  (w?'<a class="dsh" href="'+esc(w)+'" target="_blank" rel="noopener">'+esc(clean(X.share))+'</a>':"")+cardLink(dz(0))+saveBox()+'</section>'}
 // «احفظ سجلّي» (V14-5): ضغطة وحدة تبعث اختيارات التيليفون اللي ماتشها مازال ما بداش لـ /api/pick/save (لازم حساب).
 // بلا حساب: نحفظو «راهو حاب يحفظ» (ساعة) ونروحو لـ /login؛ كي يرجع لـ "/" داخل، الحفظ يكمل وحدو. اللي بدا يبقى في التيليفون، وقولناها بصراحة
 var SVK="hadaf_save_go",SVING=false,SVMSG="";
 function signedIn(){return cookie("hadaf_in")==="1"}
 function saveBox(){if(!HDX||!HDX.saveList||!LS)return "";var X=HDX.SX[L]||HDX.SX.en,now=Date.now(),n=HDX.savedN(DS,now),q=HDX.saveList(DS,now);
  return (n?'<p class="dsv ok">'+esc(X.ok(n))+'</p>':"")+(SVMSG?'<p class="dsv">'+esc(SVMSG)+'</p>':"")+
-  (q.length?'<button type="button" class="dsh dsave" id="dsave"'+(SVING?' disabled aria-busy="true"':'')+'>'+esc(X.btn)+'</button><small class="dsvh">'+esc(X.hint)+'</small>':"")}
+  (q.length?'<button type="button" class="dsh dsave" id="dsave"'+(SVING?' disabled aria-busy="true"':'')+'>'+esc(clean(X.btn))+'</button><small class="dsvh">'+esc(X.hint)+'</small>':"")}
 function goLogin(){try{LS.setItem(SVK,String(Date.now()))}catch(e){}location.href="/login"}
 function doSave(){if(!HDX||!HDX.saveList||SVING)return;var q=HDX.saveList(DS,Date.now()),X=HDX.SX[L]||HDX.SX.en;if(!q.length)return;
  if(!signedIn()){goLogin();return}
@@ -132,10 +137,11 @@ function doSave(){if(!HDX||!HDX.saveList||SVING)return;var q=HDX.saveList(DS,Dat
   .then(function(j){SVING=false;try{LS.removeItem(SVK)}catch(e){}var ks=j&&Array.isArray(j.sealed)?j.sealed:[];
    if(HDX.markSaved(DS,ks))dsSave();if(ks.length&&CT)CT.saved();SVMSG=j&&j.late?X.late:j&&j.failed?X.err:"";render()})
   .catch(function(x){SVING=false;if(x!==1){SVMSG=X.err;render()}})}
+function doPick(m,k){var fresh=!HDX.get(DS,m),n=HDX.set(DS,m,k,Date.now());if(!n)return false;DS=n;dsSave();if(HBX){HBX.played(BS,Date.now());bsSave()}if(CT)CT.pick(fresh);return true}
 function duelBox(m){if(!HDX)return "";var X=HDX.TX[L]||HDX.TX.en,r=HDX.get(DS,m),three=!!THREE[m.s];
  var nm=function(k){return k==="home"?m.h:k==="away"?m.a:X.draw};
  if(HDX.can(m,Date.now())){var b=function(k){return '<button type="button" class="dp'+(r&&r.k===k?" on":"")+'" data-dp="'+k+'" aria-pressed="'+(r&&r.k===k?"true":"false")+'">'+esc(nm(k))+'</button>'};
-  return '<div class="dbox"><b>'+esc(X.q)+'</b><div class="dps">'+b("home")+(three?b("draw"):"")+b("away")+'</div><small>'+esc(X.note)+'</small></div>'}
+  return '<div class="dbox"><b>'+esc(clean(X.q))+'</b><div class="dps">'+b("home")+(three?b("draw"):"")+b("away")+'</div><small>'+esc(X.note)+'</small></div>'}
  if(!r)return "";var o=r.o;
  return '<div class="dbox"><b>'+esc(X.mine)+esc(nm(r.k))+'</b> '+(o?'<span class="res '+(o===r.k?"ok":"no")+'">'+esc(o===r.k?X.ok:X.no)+'</span>':'<small>'+esc(X.locked)+'</small>')+'</div>'}
 // الحكم (V9، نسخة مختصرة من scripts/verdict.mjs: نفس العتبات 0.60/0.20 و 0.45/0.08، اختبار يتأكد)
@@ -151,14 +157,14 @@ function vd(p,three,m){var v=[+p[0]||0,three?+p[1]||0:0,+p[2]||0],srt=v.slice().
 function card(m,i){
  var live=m.st==="in",post=m.st==="post",sealed=!!m.p,p=sealed?m.p.map(function(x){return x==null?0:+x}):est(m);
  var three=!!THREE[m.s],href="/match/"+encodeURIComponent(m.s+"-"+(m.sl||"all")+":"+m.e);
- var badge=live?'<span class="badge b-live"><span class="dot"></span>'+T.live+'</span>':sealed?'<span class="badge b-seal">🔒 '+T.sealed+'</span>':post?'<span class="badge b-pre">'+T.post+'</span>':'<span class="badge b-pre">'+T.soon+'</span>';
+ var badge=live?'<span class="badge b-live"><span class="dot"></span>'+T.live+'</span>':sealed?'<span class="badge b-seal">'+LOCK+T.sealed+'</span>':post?'<span class="badge b-pre">'+T.post+'</span>':'<span class="badge b-pre">'+T.soon+'</span>';
  var mid=live&&off?'<b>–</b><small>'+T.offLive+'</small>':live||post?'<b dir="ltr">'+(L==="ar"?esc(m.sa==null?"–":m.sa)+" : "+esc(m.sh==null?"–":m.sh):esc(m.sh==null?"–":m.sh)+" : "+esc(m.sa==null?"–":m.sa))+'</b><small>'+(live?'<bdi dir="ltr">'+esc(m.c||"")+'</bdi>':T.end)+'</small>':'<b>'+tm(m.k)+'</b><small>'+left(m.k)+'</small>';
  var pr="";if(p){var h=pc(p[0]),d=pc(p[1]),a=pc(p[2]),k=h>=a&&h>=d?m.h:a>=d?m.a:T.draw,o=L==="ar"?"right":"left";
   var F=favOf(p,three);pr='<div class="bar" aria-hidden="true"><i class="ph'+(F===0?" f":"")+'" style="width:'+h+'%;transform-origin:'+o+'"></i>'+(three&&d?'<i class="pd'+(F===1?" f":"")+'" style="width:'+d+'%"></i>':"")+'<i class="pa'+(F===2?" f":"")+'" style="width:'+a+'%"></i></div>'+
   '<div class="lab"><span><bdi dir="ltr">'+h+'%</bdi></span>'+(three&&d?'<span>'+T.draw+' <bdi dir="ltr">'+d+'%</bdi></span>':"")+'<span><bdi dir="ltr">'+a+'%</bdi></span></div>'+
-  (function(){var V=vd(p,three,m);return '<div class="pick vd-'+V.t+'"><b>'+esc(V.head)+'</b>'+(sealed?"":' <span class="note">⏳ '+T.changes+'</span>')+'<div class="note">'+esc(V.sub)+'</div></div>'+pfLine(m,p)})()}
- else if(!live&&!post)pr='<div class="bar wait" aria-hidden="true"><i></i></div><div class="pick"><span class="note">⏳ '+T.wait+'</span></div>'
- var key=m.s+":"+m.e;byE[key]=m;return '<a class="card" data-e="'+esc(key)+'" href="'+href+'" style="animation-delay:'+Math.min(i,8)*40+'ms"><div class="top">'+img(m.ll)+'<span class="lg">'+esc(m.l||"")+'</span>'+(dis(m)?'<span class="badge b-dis">⚡ '+T.dis+'</span>':"")+badge+'</div>'+
+  (function(){var V=vd(p,three,m);return '<div class="pick vd-'+V.t+'"><b>'+esc(clean(V.head))+'</b>'+(sealed?"":' <span class="note">'+T.changes+'</span>')+'<div class="note">'+esc(V.sub)+'</div></div>'+pfLine(m,p)})()}
+ else if(!live&&!post)pr='<div class="bar wait" aria-hidden="true"><i></i></div><div class="pick"><span class="note">'+T.wait+'</span></div>'
+ var key=m.s+":"+m.e;byE[key]=m;return '<a class="card" data-e="'+esc(key)+'" href="'+href+'" style="animation-delay:'+Math.min(i,8)*40+'ms"><div class="top">'+img(m.ll)+'<span class="lg">'+esc(m.l||"")+'</span>'+(dis(m)?'<span class="badge b-dis">'+T.dis+'</span>':"")+badge+'</div>'+
  '<div class="row"><div class="tm">'+img(m.hl)+'<span>'+esc(m.h)+'</span></div><div class="mid">'+mid+'</div><div class="tm">'+img(m.al)+'<span>'+esc(m.a)+'</span></div></div>'+pr+'</a>'}
 
 // ───── V13 «حي وبريميوم»: صف مضغوط (كيما SofaScore/FotMob)، شريط المباشر، ماتش النهار، وتجميع بالدوري ─────
@@ -169,35 +175,60 @@ function nowMark(m,short){if(m.st!=="in"||!m.p||m.sh==null||m.sa==null||+m.sh===
 function mrow(m){var live=m.st==="in",post=m.st==="post",sealed=!!m.p,p=sealed?m.p.map(function(x){return x==null?0:+x}):est(m),three=!!THREE[m.s];
  var href="/match/"+encodeURIComponent(m.s+"-"+(m.sl||"all")+":"+m.e),key=m.s+":"+m.e;byE[key]=m;
  var f=p?favOf(p,three):-1,V=p?vd(p,three,m):null;
- var st=live?'<b class="lvm"><span class="dot"></span><bdi dir="ltr">'+esc(off?"–":(m.c||T.live))+'</bdi></b>'+nowMark(m,1):post?'<b>'+T.ft+'</b>':'<b dir="ltr">'+tm(m.k)+'</b>'+(left(m.k)&&Date.parse(m.k)-Date.now()<3*3600e3?'<small>'+left(m.k)+'</small>':"");
+ var st=live?'<b class="lvm"><span class="dot"></span><bdi dir="ltr">'+esc(off?"–":(m.c||T.live))+'</bdi></b>'+nowMark(m,1):post?'<b>'+T.ft+'</b>':'<b dir="ltr">'+tm(m.k)+'</b>'+(left(m.k)&&Date.parse(m.k)-Date.now()<3*3600e3?'<small>'+left(m.k)+'</small>':dayTag(m.k)?'<small>'+esc(dayTag(m.k))+'</small>':"");
  var sc=function(v){return live||post?'<span class="ms">'+(live&&off?"–":esc(v==null?"–":v))+'</span>':""};
  var tl=function(i,nm,lg,v){return '<div class="tl'+(f===i?" fav":"")+'">'+(img(lg)||'<span class="nl"></span>')+'<span class="tn">'+esc(nm)+'</span>'+sc(v)+'</div>'};
  var right="";
  if(post&&sealed&&m.o){var pk=f===0?"home":f===2?"away":"draw";right='<span class="stamp '+(m.o===pk?"ok":"no")+'">'+(m.o===pk?T.hitS:T.missS)+'</span>'}
- else if(p&&f!==1)right='<span class="pp vd-'+V.t+'">'+(HTX&&!post&&HTX.clear(pf(m,p))?'<i class="star" role="img" aria-label="'+esc(T.clrStar)+'" title="'+esc(T.clrStar)+'">★</i>':"")+'<b><bdi dir="ltr">'+pc(p[f])+'%</bdi></b><small>'+(sealed?"🔒 AI":"⏳")+'</small></span>';
- else if(p)right='<span class="pp vd-tossup"><b>⚖️</b><small>'+T.draw+' <bdi dir="ltr">'+pc(p[1])+'%</bdi></small></span>';
+ else if(p&&f!==1)right='<span class="pp vd-'+V.t+'">'+(HTX&&!post&&HTX.clear(pf(m,p))?'<i class="star" role="img" aria-label="'+esc(T.clrStar)+'" title="'+esc(T.clrStar)+'">★</i>':"")+'<b><bdi dir="ltr">'+pc(p[f])+'%</bdi></b><small>'+(sealed?LOCK+"AI":WAIT)+'</small></span>';
+ else if(p)right='<span class="pp vd-tossup"><b><bdi dir="ltr">'+pc(p[1])+'%</bdi></b><small>'+T.draw+'</small></span>';
  var bar=p?'<i class="mb" aria-hidden="true"><i'+(f===0?' class="f"':"")+' style="width:'+pc(p[0])+'%"></i>'+(three&&p[1]?'<i'+(f===1?' class="f"':"")+' style="width:'+pc(p[1])+'%"></i>':"")+'<i'+(f===2?' class="f"':"")+' style="width:'+pc(p[2])+'%"></i></i>':"";
- return '<a class="mr'+(live?" in":post?" post":"")+'" data-e="'+esc(key)+'" href="'+href+'"><div class="mt">'+st+'</div><div class="mtm">'+tl(0,m.h,m.hl,m.sh)+tl(2,m.a,m.al,m.sa)+nowMark(m)+'</div><div class="mpr">'+(dis(m)?'<span class="badge b-dis">⚡</span>':"")+right+'</div>'+bar+'</a>'}
+ return '<a class="mr'+(live?" in":post?" post":"")+'" data-e="'+esc(key)+'" href="'+href+'"><div class="mt">'+st+'</div><div class="mtm">'+tl(0,m.h,m.hl,m.sh)+tl(2,m.a,m.al,m.sa)+nowMark(m)+'</div><div class="mpr">'+(dis(m)?'<span class="badge b-dis">'+T.dis+'</span>':"")+right+'</div>'+bar+'</a>'}
 function rail(lv){return '<section class="rail" aria-label="'+esc(T.liveNow)+'"><h2 class="rh"><span class="dot"></span>'+esc(T.liveNow)+' <span class="n">'+lv.length+'</span></h2><div class="rs">'+lv.slice(0,12).map(function(m){var key=m.s+":"+m.e;byE[key]=m;
  var href="/match/"+encodeURIComponent(m.s+"-"+(m.sl||"all")+":"+m.e);
  return '<a class="rt" data-e="'+esc(key)+'" href="'+href+'"><div class="rl">'+esc(m.l||"")+'</div><div class="rr">'+(img(m.hl)||'<span class="nl"></span>')+'<span class="tn">'+esc(m.h)+'</span><b class="ms">'+(off?"–":esc(m.sh==null?"–":m.sh))+'</b></div><div class="rr">'+(img(m.al)||'<span class="nl"></span>')+'<span class="tn">'+esc(m.a)+'</span><b class="ms">'+(off?"–":esc(m.sa==null?"–":m.sa))+'</b></div><div class="rm"><span class="lvm"><span class="dot"></span><bdi dir="ltr">'+esc(m.c||T.live)+'</bdi></span>'+nowMark(m)+'</div></a>'}).join("")+'</div></section>'}
 // صندوق «توقع الـ AI المختوم» الذهبي (بلوبرنت المالك): الاختيار، النسبة بالعدد من 10، ورابط التحقق. بلا «ثقة 89%» ولا «Edge».
 function sealBox(m){if(!m.p)return "";var three=!!THREE[m.s],p=m.p.map(function(x){return x==null?0:+x}),f=favOf(p,three),k=Math.round(p[f]*10);
  var who=f===1?T.draw:(f===0?m.h:m.a);
- return '<div class="sealbox"><div class="sbt1">🔒 '+esc(T.sbTitle)+'</div><div class="sbp1"><b>'+esc(who)+'</b> <bdi dir="ltr">'+pc(p[f])+'%</bdi></div><div class="sbn1">'+esc(T.sbOut(k))+'</div><a class="sbv" href="/verify?q='+encodeURIComponent(m.e)+'">'+esc(T.sbVerify)+'</a></div>'}
-// لافتة «ساحة الـ AI» الذهبية + شريط الثقة (بلوبرنت المالك): أرقام اليوم الحقيقية برك
-function arena(){var el=$("#arena");if(!el)return;
- if(doff!==0){el.innerHTML='<h1 id="h1">'+esc(T.days[DOFF.indexOf(doff)]+" · "+new Date(dz(doff)+"T12:00:00Z").toLocaleDateString(LOC[L]||"en-GB",{day:"numeric",month:"long",timeZone:"UTC"}))+'</h1>';return}
+ return '<div class="sealbox"><div class="sbt1">'+LOCK+esc(T.sbTitle)+'</div><div class="sbp1"><b>'+esc(who)+'</b> <bdi dir="ltr">'+pc(p[f])+'%</bdi></div><div class="sbn1">'+esc(T.sbOut(k))+'</div><a class="sbv" href="/verify?q='+encodeURIComponent(m.e)+'">'+esc(T.sbVerify)+'</a></div>'}
+// المنصة (فكرة 028): أول شاشة = أول اختيار. أكبر 3 ماتشات اللي مازال ما بداوش، واحد بواحد. رأي الـ AI ما يبان غير بعد اختيار الزائر،
+// والأزرار بروحهم يتمددو ويولّيو النسب (flex-grow). نفس HD.set ونفس القفل عند البداية، صفر طلب جديد.
+var STMAX=3,SHOW=null;
+function stagePool(){if(!HDX||doff!==0)return [];var now=Date.now();return data.filter(function(m){return HDX.can(m,now)&&!HDX.get(DS,m)&&(m.p||est(m))}).sort(function(a,b){var far=function(m){return Date.parse(m.k)-now>14*36e5?1:0};return far(a)-far(b)||rank(a.sl)-rank(b.sl)||Date.parse(a.k)-Date.parse(b.k)})}
+function stagePicked(){return HDX?HDX.score(DS,dz(0)).n:0}
+function stageNow(){if(SHOW&&byE[SHOW]&&HDX.get(DS,byE[SHOW]))return byE[SHOW];SHOW=null;return stagePicked()<STMAX?stagePool()[0]||null:null}
+function stage(m){var r=HDX.get(DS,m),three=!!THREE[m.s],p=(m.p||est(m)||[]).map(function(x){return x==null?0:+x}),key=m.s+":"+m.e,f=p.length?favOf(p,three):-1;byE[key]=m;
+ var ks=three?["home","draw","away"]:["home","away"],ix={home:0,draw:1,away:2},nm={home:m.h,draw:T.draw,away:m.a},open=!!(r&&p.length);
+ var team=function(n,lg){return '<div class="stt">'+(img(lg)||'<span class="nl"></span>')+'<b>'+esc(n)+'</b></div>'};
+ var btn=ks.map(function(k){var v=open?pc(p[ix[k]]):0,me=r&&r.k===k;return '<button type="button" data-sp="'+k+'"'+(r?' disabled':'')+' aria-pressed="'+(me?"true":"false")+'" class="'+(me?"me ":"")+(open&&f===ix[k]?"ai":"")+'" style="flex-grow:'+(open?Math.max(v,1):1)+'"><span class="sn">'+esc(nm[k])+'</span>'+(open?'<b dir="ltr">'+v+'%</b>':"")+'</button>'}).join("");
+ var left3=stagePicked()<STMAX&&stagePool().length>0;
+ return '<div class="stg'+(open?" open":"")+'" data-e="'+esc(key)+'"><div class="sth"><span>'+esc(m.l||"")+'</span><span>'+esc(T.stK)+'</span></div>'+
+  '<div class="stm">'+team(m.h,m.hl)+'<div class="stc"><b dir="ltr">'+tm(m.k)+'</b><small>'+esc((dayTag(m.k)?dayTag(m.k)+" · ":"")+left(m.k))+'</small></div>'+team(m.a,m.al)+'</div>'+
+  (open?'<p class="stq">'+esc(f>=0&&ks[three?f:f?1:0]===r.k?T.stSame:T.stDiff)+'</p>':'<h2 class="stq">'+esc(T.stQ)+'</h2>')+
+  '<div class="sts" role="group" aria-label="'+esc(T.stQ)+'">'+btn+'</div>'+
+  (open?'<div class="stf"><span>'+(m.p?LOCK+esc(T.stSeal):WAIT+esc(T.stPre))+'</span><button type="button" class="stn" data-sn="1">'+esc(left3?T.stNext:T.stDone)+'</button></div>':'<p class="sto">'+esc(T.stNote)+'</p>')+'</div>'}
+// رأس الصفحة + المنصة + شريط الأرقام: أرقام اليوم الحقيقية برك
+// hadaf_today يرجّع 120 ماتش بالكثير (sql/052): كي نوصلو للحد نكتبو «120+» بلاصة ما نقولو هادو كامل
+var KB=null;function cnt(n){return doff===0&&n>=120?"120+":n}
+function put(el,h){if(el&&el._h!==h){el._h=h;el.innerHTML=h}}
+function arena(){var el=$("#arena"),h1=$("#h1"),tr=$("#trustn");if(!el)return;
  var n=data.length,sd=data.filter(function(m){return m.p}).length,lv=data.filter(function(m){return m.st==="in"}).length;
- el.innerHTML='<h1 id="h1">'+esc(T.arena(n,sd))+'</h1><p>'+esc(T.arenaSub)+'</p><a class="acta" href="#motd">'+esc(T.arenaCta)+'</a>';
- var tr=$("#trustn");if(tr)tr.textContent=T.trustN(sd);var lb=$("#livebadge");if(lb){lb.hidden=!lv;lb.innerHTML='<span class="dot"></span><span class="t">'+esc(T.liveTag)+' </span><bdi dir="ltr">'+lv+'</bdi>'}}
+ if(h1)h1.textContent=doff===0?T.today:T.days[DOFF.indexOf(doff)]+" · "+new Date(dz(doff)+"T12:00:00Z").toLocaleDateString(LOC[L]||"en-GB",{day:"numeric",month:"long",timeZone:"UTC"});
+ put(tr,'<bdi dir="ltr">'+cnt(n)+'</bdi> '+esc(T.kM)+' · <bdi>'+sd+'</bdi> '+esc(T.kS)+' · ');
+ var m=doff===0?stageNow():null;el.hidden=!m;put(el,m?stage(m):"");
+ var lb=$("#livebadge");if(lb){lb.hidden=!lv;lb.innerHTML='<span class="dot"></span><span class="t">'+esc(T.liveTag)+' </span><bdi dir="ltr">'+lv+'</bdi>'}
+ kpi(n,lv,sd)}
+function kpi(n,lv,sd){var el=$("#kpi");if(!el||!DESK.matches)return;var c=function(v,sub,t,cl){return '<div class="kc '+(cl||"")+'"><b dir="ltr">'+v+(sub?'<small>'+sub+'</small>':"")+'</b><span>'+esc(t)+'</span></div>'};
+ var B=doff===0?KB:null;el.hidden=doff!==0;
+ put(el,c(cnt(n),"",T.kM)+c(lv,"",T.kL,lv?"lv":"")+c(sd,"",T.kS)+(B&&B.done?c(B.pct+"%",B.hit+"/"+B.done,T.kA,"ok"):"")+(B&&B.strongN?c(Math.round(B.strongHit*100/B.strongN)+"%",B.strongHit+"/"+B.strongN,T.kF):""))}
+document.addEventListener("hadaf:board",function(e){KB=e.detail||null;if(loaded)arena()});
 // «أوضح الماتشات اليوم» (اللي مازال ما بداوش، باش الفان يقدر يختار): ماشي كاملين، غير اللي الـ AI قال فيهم ≥ 70% وحصيلتهم المثبوتة ≥ 75%. الأعلى حصيلة أولا، 5 برك.
 function clearest(l){if(!HTX||!TR)return "";var c=l.filter(function(m){if(m.st!=="pre"||Date.parse(m.k)<=Date.now())return false;var three=!!THREE[m.s],p=m.p?m.p.map(function(x){return x==null?0:+x}):est(m);if(!p||favOf(p,three)===1)return false;m._pf=pf(m,p);m._p=p;return HTX.clear(m._pf)});
  if(!c.length)return "";c.sort(function(a,b){return b._pf.r-a._pf.r||HTX.top(b._p,b.s)-HTX.top(a._p,a.s)});c=c.slice(0,5);
  var miss=Math.max(1,Math.round(10-10*c.reduce(function(s,m){return s+m._pf.r},0)/c.length));
  return '<section class="clr" aria-labelledby="clrh"><h2 id="clrh">'+esc(T.clrH)+'</h2><p class="clrs">'+esc(T.clrSub)+'</p>'+c.map(function(m){var three=!!THREE[m.s],f=favOf(m._p,three),key=m.s+":"+m.e;byE[key]=m;
   var href="/match/"+encodeURIComponent(m.s+"-"+(m.sl||"all")+":"+m.e);
-  return '<a class="cl" data-e="'+esc(key)+'" href="'+href+'"><span class="clt"><b dir="ltr">'+tm(m.k)+'</b><small>'+(m.p?'🔒':'⏳')+'</small></span>'+
+  return '<a class="cl" data-e="'+esc(key)+'" href="'+href+'"><span class="clt"><b dir="ltr">'+tm(m.k)+'</b><small>'+(m.p?LOCK:WAIT)+esc(dayTag(m.k))+'</small></span>'+
    '<span class="clm"><b>'+esc(side(m,f))+'</b><small>'+esc(T.vsW)+' '+esc(f===0?m.a:m.h)+' · '+esc(m.l||"")+'</small></span>'+
    '<span class="clp"><b><bdi dir="ltr">'+pc(m._p[f])+'%</bdi></b><small>✓ '+(HTX.TX[L]||HTX.TX.en).short(m._pf.w,m._pf.n)+'</small></span></a>'}).join("")+
   '<p class="clrn">'+esc(T.clrNote(miss))+'</p></section>'}
@@ -222,10 +253,10 @@ function chips(){var n={};data.forEach(function(m){n[m.s]=(n[m.s]||0)+1});
  var lv=data.filter(function(m){return m.st==="in"}).length;var nd=data.filter(dis).length;
  // 🔴 مباشر ثاني زر بعد «الكل»: في 390 px كان في الآخر ومخبّي برّا الشاشة
  $("#chips").innerHTML='<button class="chip'+(!sport?" on":"")+'" data-s="">'+T.all+'<span class="n">'+data.length+'</span></button>'+
-  (lv?'<button class="chip'+(only==="live"?" on":"")+'" data-o="live">🔴 '+T.live+'<span class="n">'+lv+'</span></button>':"")+
-  ks.map(function(k){return '<button class="chip'+(k===sport?" on":"")+'" data-s="'+k+'">'+T.sp[k]+'<span class="n">'+(n[k]||0)+'</span></button>'}).join("")+
-  '<button class="chip'+(only==="seal"?" on":"")+'" data-o="seal">🔒 '+T.sealed+'</button>'+
-  (nd?'<button class="chip'+(only==="dis"?" on":"")+'" data-o="dis">⚡ '+T.disChip+'<span class="n">'+nd+'</span></button>':"")}
+  (lv?'<button class="chip'+(only==="live"?" on":"")+'" data-o="live"><span class="dot"></span>'+T.live+'<span class="n">'+lv+'</span></button>':"")+
+  ks.map(function(k){return '<button class="chip'+(k===sport?" on":"")+'" data-s="'+k+'">'+clean(T.sp[k])+'<span class="n">'+(n[k]||0)+'</span></button>'}).join("")+
+  '<button class="chip'+(only==="seal"?" on":"")+'" data-o="seal">'+T.sealed+'</button>'+
+  (nd?'<button class="chip'+(only==="dis"?" on":"")+'" data-o="dis">'+T.disChip+'<span class="n">'+nd+'</span></button>':"")}
 // نفس الفلاتر = تحديث هادئ (بلا ما تعاود الكروت تطلع وتتعمّر)؛ فلتر جديد = حركة الدخول
 var lastView="";
 function vt(f){if(document.startViewTransition&&!matchMedia("(prefers-reduced-motion: reduce)").matches)document.startViewTransition(f);else f()}
@@ -239,7 +270,7 @@ function render(){if(!loaded)return;chips();daysNav();lgNav();sync();
  tabs();arena();tree();if(!l.length){$("#list").innerHTML='<div class="empty">'+(qn?esc(T.noRes):T.empty+' <a href="/?d='+dz(1)+'">'+T.emptyA+'</a>.')+'</div>';return}
  var lv=l.filter(function(m){return m.st==="in"}),h=(!league&&!only&&!qn)?heroOf(l):null,out="";
  if(lv.length>1&&only!=="live"&&!qn)out+=rail(lv);
- if(h)out+='<div class="hero" id="motd"><div class="hl">'+esc(T.motd)+'</div>'+card(h,0)+sealBox(h)+'</div>';
+ var sg=doff===0?stageNow():null;if(h&&!(sg&&sg.e===h.e&&sg.s===h.s))out+='<div class="hero" id="motd"><div class="hl">'+esc(T.motd)+'</div>'+card(h,0)+sealBox(h)+'</div>';
  if(!only&&!qn&&doff===0)out+=(league||sport?"":backCard())+duelStrip(l)+(league||sport?"":tomorrow());
  if(!league&&!only&&!qn&&doff>=0)out+=clearest(l);
  $("#list").innerHTML=out+groups(l)}
@@ -255,19 +286,19 @@ function tree(){var el=$("#tree");if(!el||!DESK.matches)return;var n={},lg={};
  var ks=Object.keys(T.sp).filter(function(k){return n[k]});
  var S0=!!sport,L0=league?String(league):"",O0=only?String(only):"",SP0=sport?String(sport):"",allOn=!S0&&!L0&&!O0;
  var h='<div class="pnl"><h2 class="twh">'+esc(T.trH)+'</h2><div class="tw">'+
-  b('data-ts=""',"","🏟️ "+esc(T.all),data.length)+
+  b('data-ts=""',"",esc(T.all),data.length)+
   (lv?b('data-to="live"',"lv",'<span class="dot"></span>'+esc(T.live),lv):"")+
   '<div class="tsep"></div>'+
   ks.map(function(k){var op=!!topen[k],ls=Object.keys(lg[k]).map(function(x){return lg[k][x]}).sort(function(a,c){return rank(a.k)-rank(c.k)||c.c-a.c});
-   var K=esc(k);return '<button data-ts="'+K+'" aria-expanded="'+(op?"true":"false")+'" class="'+(op?"op":"")+'"><span class="tx">'+esc(T.sp[k])+'</span><span class="n"><bdi dir="ltr">'+esc(n[k])+'</bdi></span><span class="chev" aria-hidden="true"></span></button>'+
+   var K=esc(k);return '<button data-ts="'+K+'" aria-expanded="'+(op?"true":"false")+'" class="'+(op?"op":"")+'"><span class="tx">'+esc(clean(T.sp[k]))+'</span><span class="n"><bdi dir="ltr">'+esc(n[k])+'</bdi></span><span class="chev" aria-hidden="true"></span></button>'+
     (op?'<div class="tlg">'+ls.map(function(x){return '<button data-ts="'+K+'" data-tl="'+esc(x.k)+'">'+(img(x.lg)||'<span class="nl"></span>')+'<span class="tx">'+esc(x.n)+'</span><span class="n"><bdi dir="ltr">'+esc(x.c)+'</bdi></span></button>'}).join("")+'</div>':"")}).join("")+
-  '<div class="tsep"></div>'+b('data-to="seal"',"","🔒 "+esc(T.sealed),sd)+(nd?b('data-to="dis"',"","⚡ "+esc(T.disChip),nd):"")+'</div></div>';el.innerHTML=h;
+  '<div class="tsep"></div>'+b('data-to="seal"',"",esc(T.sealed),sd)+(nd?b('data-to="dis"',"",esc(T.disChip),nd):"")+'</div></div>';el.innerHTML=h;
  // الزر المختار يتعلّم من بعد بالـ DOM: قيم الرابط (?s ?l) ما يدخلوش أبدا في نص الـ HTML
  Array.prototype.forEach.call(el.querySelectorAll("button"),function(x){var ts=x.getAttribute("data-ts"),tl=x.getAttribute("data-tl"),to=x.getAttribute("data-to"),
   on=to?O0===to:tl!=null?L0===tl:ts===""?allOn:(ts===SP0&&!L0);if(on){x.classList.add("on");x.setAttribute("aria-pressed","true")}})}
 // اللوحة (#sb) تروح للعمود اليمين في الكمبيوتر وترجع لبلاصتها في التيليفون (board.js يخدم بنفس العنصر)
 function place(){var sb=$("#sb"),slot=$("#drsb"),dy=$("#days");if(!sb||!slot||!dy)return;
- if(DESK.matches){if(sb.parentNode!==slot)slot.appendChild(sb)}else if(sb.nextElementSibling!==dy)dy.parentNode.insertBefore(sb,dy);tree()}
+ if(DESK.matches){if(sb.parentNode!==slot)slot.appendChild(sb)}else if(sb.nextElementSibling!==dy)dy.parentNode.insertBefore(sb,dy);tree();if(loaded)arena()}
 if(DESK.addEventListener)DESK.addEventListener("change",place);else if(DESK.addListener)DESK.addListener(place);
 // شريط التبويبات تحت (كيما التطبيقات): اليوم · مباشر · السجل · الترتيب · حسابي
 function tabs(){var el=$("#tabs");if(!el)return;var lv=data.filter(function(m){return m.st==="in"}).length,t=T.tabs;
@@ -277,11 +308,10 @@ function tabs(){var el=$("#tabs");if(!el)return;var lv=data.filter(function(m){r
 // لوحة "صاب / غلط" (public/s/board.js) تتبع اللغة والنهار
 function ctx(){try{document.dispatchEvent(new CustomEvent("hadaf:ctx",{detail:{lang:L,doff:doff}}))}catch(e){}}
 function texts(){document.documentElement.lang=L;document.documentElement.dir=L==="ar"?"rtl":"ltr";ctx();
- ["brand","h1","sub","trust","verify","login","more","cta","legal","fl","fd","fv","vfT","vfS","vfB"].forEach(function(k){var e=document.getElementById(k);if(e)e.textContent=T[k]});
+ ["brand","trust","verify","login","more","cta","legal","fl","fd","fv","vfT","vfS","vfB"].forEach(function(k){var e=document.getElementById(k);if(e)e.textContent=T[k]});
  // داخل (علامة hadaf_in من الـ middleware/الدخول): "حسابي" بلاصة "دخول"، والزر الكبير يهبط للماتشات بلاصة ما يرجع للدخول
  if(IN){var lg=$("#login"),ct=$("#cta");if(lg){lg.textContent=T.me;lg.setAttribute("href","/me")}if(ct){ct.textContent=T.ctaIn;ct.setAttribute("href","#list")}}
  if(HI){var hb=$("#hib");if(!hb){hb=document.createElement("p");hb.id="hib";hb.className="hib";hb.setAttribute("role","status");var tr=document.querySelector(".trust");if(tr)tr.parentNode.insertBefore(hb,tr.nextSibling)}hb.textContent=T.hi}
- if(doff!==0&&$("#h1"))$("#h1").textContent=T.days[DOFF.indexOf(doff)]+" · "+new Date(dz(doff)+"T12:00:00Z").toLocaleDateString(LOC[L]||"en-GB",{day:"numeric",month:"long",timeZone:"UTC"});
  if($("#nav"))$("#nav").innerHTML=T.nav.map(function(x){return '<a href="'+x[1]+'">'+esc(x[0])+'</a>'}).join("");
  var qi=$("#q");if(qi)qi.placeholder=T.sq;var tw=$("#tree");if(tw)tw.setAttribute("aria-label",T.trH);
  Array.prototype.forEach.call(document.querySelectorAll("#langs button"),function(b){b.className=b.getAttribute("data-l")===L?"on":"";b.setAttribute("aria-pressed",b.getAttribute("data-l")===L?"true":"false")})}
@@ -295,7 +325,7 @@ function stat(m){if(m.s!=="soccer"&&!SEO_SL[m.sl])return null;var h=slug(m.h)||"
 function peek(m){var live=m.st==="in",post=m.st==="post",sealed=!!m.p,p=sealed?m.p.map(function(x){return x==null?0:+x}):est(m),three=!!THREE[m.s];
  var href="/match/"+encodeURIComponent(m.s+"-"+(m.sl||"all")+":"+m.e),pk=null,res="";
  var score=live&&off?'<b style="font:800 30px/1 \'Barlow Condensed\',Cairo,sans-serif">–</b><div class="note">'+T.offLive+'</div>':live||post?'<b dir="ltr" style="font:800 34px/1 \'Barlow Condensed\',Cairo,sans-serif">'+(L==="ar"?esc(m.sa==null?"–":m.sa)+" : "+esc(m.sh==null?"–":m.sh):esc(m.sh==null?"–":m.sh)+" : "+esc(m.sa==null?"–":m.sa))+'</b><div class="note">'+(live?'<span class="dot"></span>'+esc(m.c||T.live):T.end)+'</div>'
-  :'<b style="font:800 30px/1 \'Barlow Condensed\',Cairo,sans-serif">'+tm(m.k)+'</b><div class="note">'+left(m.k)+'</div>';
+  :'<b style="font:800 30px/1 \'Barlow Condensed\',Cairo,sans-serif">'+tm(m.k)+'</b><div class="note">'+esc((dayTag(m.k)?dayTag(m.k)+" · ":"")+left(m.k))+'</div>';
  var rows="";if(p){var h=pc(p[0]),d=pc(p[1]),a=pc(p[2]);pk=h>=a&&h>=d?"home":a>=d?"away":"draw";
   var row=function(lbl,v,c){return '<div><span>'+esc(lbl)+'<span class="tr" style="display:block;margin-top:4px"><i style="width:'+v+'%;background:'+c+'"></i></span></span><b><bdi dir="ltr">'+v+'%</bdi></b></div>'};
   var cl=function(k){return k===pk?"var(--lime)":"#6B6F66"};
@@ -304,10 +334,14 @@ function peek(m){var live=m.st==="in",post=m.st==="post",sealed=!!m.p,p=sealed?m
  $("#pk").innerHTML='<div class="grab"></div><button class="x" id="pk-x" aria-label="'+T.close+'">✕</button>'+
   '<div class="top">'+img(m.ll)+'<span class="lg" id="pk-t">'+esc(m.l||"")+'</span></div>'+
   '<div class="big"><div>'+img(m.hl)+'<div class="nm">'+esc(m.h)+'</div></div><div>'+score+'</div><div>'+img(m.al)+'<div class="nm">'+esc(m.a)+'</div></div></div>'+rows+
-  (dis(m)?'<div class="disbox">⚡ <b>'+T.disChip+'</b><br>'+T.aiPick+': <b>'+esc(side(m,argmax(m.p,three)))+'</b><br>'+T.crowdPick+(+m.cn>=PUBLIC_MIN?' (<bdi dir="ltr">'+(+m.cn)+'</bdi> '+T.votes+')':'')+': <b>'+esc(side(m,argmax(m.cr,three)))+'</b> <bdi dir="ltr">'+pc(+m.cr[argmax(m.cr,three)])+'%</bdi><br><a href="/ai">'+T.whoWins+'</a></div>':"")+(p?pfLine(m,p):"")+duelBox(m)+'<ul class="facts"><li>'+(sealed?"🔒 "+T.sealedAt+res:"⏳ "+(post||live?T.prelim:T.notSealed))+'</li>'+(sealed&&m.v?'<li>'+T.model+': <bdi dir="ltr">'+esc(m.v)+'</bdi></li>':"")+(sealed?'<li>🔐 <a href="/verify?q='+encodeURIComponent(m.e)+'" style="color:var(--gold)">'+T.receipt+'</a></li>':"")+'</ul>'+
+  (dis(m)?'<div class="disbox"><b>'+T.disChip+'</b><br>'+T.aiPick+': <b>'+esc(side(m,argmax(m.p,three)))+'</b><br>'+T.crowdPick+(+m.cn>=PUBLIC_MIN?' (<bdi dir="ltr">'+(+m.cn)+'</bdi> '+T.votes+')':'')+': <b>'+esc(side(m,argmax(m.cr,three)))+'</b> <bdi dir="ltr">'+pc(+m.cr[argmax(m.cr,three)])+'%</bdi><br><a href="/ai">'+T.whoWins+'</a></div>':"")+(p?pfLine(m,p):"")+duelBox(m)+'<ul class="facts"><li>'+(sealed?LOCK+T.sealedAt+res:WAIT+(post||live?T.prelim:T.notSealed))+'</li>'+(sealed&&m.v?'<li>'+T.model+': <bdi dir="ltr">'+esc(m.v)+'</bdi></li>':"")+(sealed?'<li><a href="/verify?q='+encodeURIComponent(m.e)+'" style="color:var(--gold)">'+T.receipt+'</a></li>':"")+'</ul>'+
   '<a class="go" href="'+esc(stat(m)||href)+'" data-alt="'+href+'">'+T.peekFull+'</a>';
  $("#pk-x").addEventListener("click",function(){dlg.close()});
  if(dlg.open)return;try{dlg.showModal();history.pushState({peek:1},"")}catch(e){location.href=href}}
+$("#arena").addEventListener("click",function(e){var b=e.target.closest("button");if(!b||!HDX)return;
+ if(b.hasAttribute("data-sn")){var more=stagePicked()<STMAX&&stagePool().length>0;SHOW=null;render();if(more){var q1=$("#arena [data-sp]");if(q1)q1.focus({preventScroll:true})}else $("#days").scrollIntoView({behavior:"smooth",block:"start"});return}
+ var k=b.getAttribute("data-sp"),bx=b.closest(".stg"),m=k&&bx&&byE[bx.getAttribute("data-e")];if(!m||!doPick(m,k)){render();return}
+ SHOW=m.s+":"+m.e;render();var g=$("#arena .sts"),x=$("#arena .stn");if(g&&!matchMedia("(prefers-reduced-motion: reduce)").matches){var bs=[].slice.call(g.children),to=bs.map(function(c){return c.style.flexGrow});bs.forEach(function(c){c.style.transition="none";c.style.flexGrow=1});void g.offsetWidth;bs.forEach(function(c,i){c.style.transition="";c.style.flexGrow=to[i]})}if(x)x.focus({preventScroll:true})});
 $("#list").addEventListener("click",function(e){if(e.target.closest("#dsave")){if(CT)CT.save();doSave();return}if(CT&&e.target.closest("a.dsh"))CT.share();var ci=e.target.closest("a.dimg");if(ci)cardShare(ci,e);
  var b=e.target.closest("#rem,#remg");if(!b)return;if(CT)CT.remind();if(b.id==="rem"&&window.HCAL&&TMR.length){var ev=HBX.event(TMR,L);window.HCAL.dl(ev,ev.id)}});
 if(dlg&&typeof dlg.showModal==="function"){
@@ -315,7 +349,7 @@ if(dlg&&typeof dlg.showModal==="function"){
  dlg.addEventListener("click",function(e){if(e.target===dlg)dlg.close()});
  // اختيار «شكون يربح»: يتحفظ في التيليفون ويتقفل كي يبدا الماتش (HD.set يرجع null بعد البداية)
  dlg.addEventListener("click",function(e){var b=e.target.closest("button[data-dp]");if(!b||!HDX||!opener)return;var m=byE[opener.getAttribute("data-e")];if(!m)return;
-  var fresh=!HDX.get(DS,m),n=HDX.set(DS,m,b.getAttribute("data-dp"),Date.now());if(!n)return;DS=n;dsSave();if(HBX){HBX.played(BS,Date.now());bsSave()}if(CT)CT.pick(fresh);var sc=$("#pk").scrollTop;peek(m);$("#pk").scrollTop=sc;render()});
+  if(!doPick(m,b.getAttribute("data-dp")))return;var sc=$("#pk").scrollTop;peek(m);$("#pk").scrollTop=sc;render()});
  // إذا الصفحة الثابتة مازال ما تبناتش (ماتش جديد)، نروحو للصفحة الكاملة
  dlg.addEventListener("click",function(e){var a=e.target.closest("a.go");if(!a||!a.getAttribute("data-alt")||a.getAttribute("href")===a.getAttribute("data-alt"))return;e.preventDefault();
   fetch(a.getAttribute("href"),{method:"HEAD"}).then(function(r){location.href=r.ok?a.getAttribute("href"):a.getAttribute("data-alt")}).catch(function(){location.href=a.getAttribute("data-alt")})});

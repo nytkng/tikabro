@@ -1,5 +1,5 @@
 # 028 — First screen = first pick
-Status: spec 2026-12-21. Build after V14-3, or earlier if the first week of counts shows played / visits under 5%.
+Status: shipped 2026-12-23 with the V17 home (`stage()` in today.js). Original spec, 2026-12-21: Build after V14-3, or earlier if the first week of counts shows played / visits under 5%.
 Score: impact 3/3 · free 3/3 · provable 3/3 · legal 3/3 · effort 2/3 = 14/15
 Problem: at 390×844 the first screen of "/" holds the arena box, the seal line, the 24 h pulse and two rows of chips. The one action V14 is built on ("⚔️ Can you beat the AI?") starts under the bottom bar, and picking takes three steps: scroll, open a match, tap a team. Most fans never see it.
 Idea: the top box becomes the pick itself. Today's biggest match that has not started, two crests, the kick-off time and the three buttons "who wins in your view?" right there (same `HD.set`, same lock at kick-off). After the tap: "Your pick is saved. The AI says 61%" (sealed or "not sealed yet", said plainly), then the next match slides in, up to 3. The arena numbers and the 24 h pulse move just under it. Fans who already picked 3 today see the "You vs the AI" strip there instead.
