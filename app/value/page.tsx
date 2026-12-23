@@ -25,7 +25,8 @@ const TX={
   o:{home:"Home win",draw:"Draw",away:"Away win"},few:"Not enough record yet (30 disagreements needed).",won:"AI right",lost:"AI wrong",last:"Latest results",
   rule:"The rule",gap:"gap",ptsMore:"points or more",learned:"learned and proven",fixed:"fixed (the learned rule has not beaten it out-of-sample yet)",
   bt:"Walk-forward test: each day is judged with the rule learned from earlier days only.",lrn:"Learned",fx:"Fixed 8 points",days:"days",fit:"Latest learned rule"}};
-export async function generateMetadata(){const l=await getLang();return {title:(TX[l as "ar"]||TX.ar).t}}
+import {basicMeta} from "@/lib/seo";
+export async function generateMetadata(){const l=await getLang();return basicMeta("/value",(TX[l as "ar"]||TX.ar).t)}
 export default async function Value(){
   const lang=(await getLang()) as "ar"|"fr"|"en";const tx=TX[lang]||TX.ar;const since30=new Date(Date.now()-30*864e5).toISOString();
   const {H,L,rule,ups}=await valueBoard();

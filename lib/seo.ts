@@ -34,3 +34,6 @@ export function sportsEventLd(m:Match){
     awayTeam:{"@type":"SportsTeam",name:m.away,...(m.awayLogo?{logo:m.awayLogo}:{})},
     competitor:[{"@type":"SportsTeam",name:m.home},{"@type":"SportsTeam",name:m.away}]};
 }
+// عنوان + وصف + canonical للصفحات العامة (لقاها حارس البحث 2026-12-23: صفحات بلا canonical، والتنس والسباقات بنفس العنوان).
+// الوصف من lib/i18n باش يكون بلغة الصفحة؛ canonical بلا ?s ولا ?d باش الفلاتر ما يولّوش صفحات مكررة
+export const basicMeta=(path:string,title:string,description?:string)=>({metadataBase:new URL(SITE_URL),title,...(description?{description}:{}),alternates:{canonical:path}});

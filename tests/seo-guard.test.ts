@@ -27,3 +27,9 @@ test("budget and empty build are alarms; the sample covers the whole list", ()=>
   assert.equal(summarize([],BUDGET+1).ok,false);assert.equal(summarize([],0).ok,false);assert.equal(summarize([],100).ok,true);
   const l=Array.from({length:1000},(_,i)=>i),s=sample(l,20,7);assert.equal(s.length,20);assert.ok(Math.max(...s)>900&&Math.min(...s)<60);
 });
+test("every public page we list in sitemap.xml declares its canonical (found by the guard on its first run)", ()=>{
+  const rd=(f:string)=>readFileSync(new URL("../"+f,import.meta.url),"utf8");
+  for(const p of ["rankings","ai","leaders","groups","value"])assert.match(rd(`app/${p}/page.tsx`),new RegExp(`basicMeta\\("/${p}"`),p);
+  const i=rd("app/individual/[sport]/page.tsx");assert.match(i,/basicMeta\(`\/individual\/\$\{sport\}`,indLabel\(sport,lang\)\)/);assert.match(i,/isIndSport\(sport\)\?/);
+  assert.match(rd("lib/seo.ts"),/basicMeta=[^\n]*alternates:\{canonical:path\}/);
+});
