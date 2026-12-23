@@ -1,5 +1,5 @@
 # 041 — "Be a forecaster": a probability slider, scored like the AI
-Status: spec 2026-12-23. Not built.
+Status: **first version built 2026-12-23** on the match page (phone-only, no account, no leaderboard yet). Next: weekly table with accounts.
 Score: impact 3/3 · free 3/3 · provable 3/3 · legal 3/3 · effort 2/3 = 14/15
 Problem: a who-wins button rewards luck; it teaches nothing and looks like every tipster site.
 Idea: on any match, the fan can open "my numbers": three sliders (home / draw / away, always summing to 100). After the match the fan gets the same Brier score as the AI, on the same sealed matches, and a calm weekly table "best calibrated fans" (min 10 matches). Phone-only first (like the duel), account optional to keep the score.
