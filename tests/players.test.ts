@@ -82,7 +82,8 @@ test("players.yml: المفتاح من secrets، كل سيمانة، وما يك
   const y = rd(".github/workflows/players.yml"), s = rd("scripts/players_wd.py");
   assert.match(y, /KEY: "\$\{\{ secrets\.SUPABASE_SERVICE_KEY \}\}"/); assert.doesNotMatch(y, /echo[^\n]*\$KEY/);
   assert.match(s, /if n\["players"\] < 5000/); assert.match(s, /resolution=merge-duplicates/); assert.doesNotMatch(s, /\bDELETE\b|method="DELETE"/);
-  assert.match(s, /User-Agent/); assert.doesNotMatch(s, /urllib\.request|urlopen/);
+  assert.match(s, /User-Agent/); assert.match(s, /get\(COMMONS, q\.encode\(\)\)/); // 50 أسماء ملفات في GET = HTTP 414
+ assert.doesNotMatch(s, /urllib\.request|urlopen/);
   const r = py(`
 out = []
 for u in ["file:///etc/passwd", "http://query.wikidata.org/x", "https://evil.example/x"]:
