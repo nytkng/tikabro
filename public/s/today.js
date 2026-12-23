@@ -201,9 +201,12 @@ var CH=null;(function(){if(!HDX||!HDX.unpack)return;var c=q.get("c")||"",p=HDX.u
 function chOpen(){if(!CH||doff!==0)return [];var now=Date.now();return data.filter(function(m){var k=m.s+":"+m.e;return Object.prototype.hasOwnProperty.call(CH.p,k)&&HDX.can(m,now)&&!HDX.get(DS,m)}).sort(function(a,b){return Date.parse(a.k)-Date.parse(b.k)})}
 function chBtn(cls,lbl){var w=HDX&&HDX.chWa?HDX.chWa(DS,Date.now(),L):"";return w?'<a class="'+cls+'" href="'+esc(w)+'" target="_blank" rel="noopener">'+esc(lbl)+'</a>':""}
 // بطاقة «أنت ضد صاحبك»: تبان كي تكمل الاختيارات ولا كي يفوت الوقت
-function chCard(){if(!CH||chOpen().length)return "";var X=HDX.CX[L]||HDX.CX.en,s=HDX.chScore(DS,CH),n=function(v){return ' <b><bdi dir="ltr">'+v+'</bdi></b></span>'};
- return '<section class="duel" id="chal" aria-label="'+esc(X.h)+'"><div class="dh"><b>'+esc(X.h)+'</b><span class="dv">'+esc(!s.mine?"":!s.done?X.wait:s.me>s.fr?X.won:s.me===s.fr?X.tie:X.lost)+'</span></div>'+
-  (s.mine?(s.done?'<div class="dn"><span class="me">'+esc(X.me)+n(s.me)+'<span class="ai">'+esc(X.fr)+n(s.fr)+'</div>':"")+'<p class="dstk">'+esc(X.note)+'</p>':'<p class="dstk">'+esc(X.late)+'</p>')+chBtn("dsh",X.back)+'</section>'}
+function chCard(){if(!CH||chOpen().length)return "";var X=HDX.CX[L]||HDX.CX.en;
+ return '<section class="duel" id="chal" aria-label="'+esc(X.h)+'"><div class="dh"><b>'+esc(X.h)+'</b><span class="dv"></span></div><div class="dn" hidden><span class="me">'+esc(X.me)+' <b dir="ltr"></b></span><span class="ai">'+esc(X.fr)+' <b dir="ltr"></b></span></div><p class="dstk"></p>'+chBtn("dsh",X.back)+'</section>'}
+// الأرقام محسوبة من الرابط: تتكتب كنص (textContent) من بعد الرسم، كيما chFill
+function chNums(){var el=$("#chal");if(!el||!CH)return;var X=HDX.CX[L]||HDX.CX.en,s=HDX.chScore(DS,CH),b=el.querySelectorAll(".dn b");
+ el.querySelector(".dv").textContent=!s.mine?"":!s.done?X.wait:s.me>s.fr?X.won:s.me===s.fr?X.tie:X.lost;
+ el.querySelector(".dstk").textContent=s.mine?X.note:X.late;el.querySelector(".dn").hidden=!s.done;b[0].textContent=s.me;b[1].textContent=s.fr}
 function stagePool(){if(!HDX||doff!==0)return [];var now=Date.now();return data.filter(function(m){return HDX.can(m,now)&&!HDX.get(DS,m)&&(m.p||est(m))}).sort(function(a,b){var far=function(m){return Date.parse(m.k)-now>14*36e5?1:0};return far(a)-far(b)||rank(a.sl)-rank(b.sl)||Date.parse(a.k)-Date.parse(b.k)})}
 function stagePicked(){return HDX?HDX.score(DS,dz(0)).n:0}
 function stageNow(){if(SHOW&&byE[SHOW]&&HDX.get(DS,byE[SHOW]))return byE[SHOW];SHOW=null;if(HDX&&doff===0){var co=chOpen();if(co.length)return co[0]}return stagePicked()<STMAX?stagePool()[0]||null:null}
@@ -289,7 +292,7 @@ function render(){if(!loaded)return;chips();daysNav();lgNav();sync();
  var sg=doff===0?stageNow():null;if(h&&!(sg&&sg.e===h.e&&sg.s===h.s))out+='<div class="hero" id="motd"><div class="hl">'+esc(T.motd)+'</div>'+card(h,0)+sealBox(h)+'</div>';
  if(!only&&!qn&&doff===0)out+=(league||sport?"":chCard()+backCard())+duelStrip(l)+(league||sport?"":tomorrow());
  if(!league&&!only&&!qn&&doff>=0)out+=clearest(l);
- $("#list").innerHTML=out+groups(l)}
+ $("#list").innerHTML=out+groups(l);chNums()}
 // ───── V13-4 «تيرمينال» الكمبيوتر (≥ 1100 px): شجرة الرياضات، البحث (Ctrl+K)، واللوحة في العمود اليمين ─────
 var DESK=window.matchMedia?matchMedia("(min-width:1100px)"):{matches:false},qs="",topen={};
 // بحث ما يفرقش بين الحروف: بلا تشكيل ولا أكسان، أ/إ/آ = ا، ة = ه، ى = ي

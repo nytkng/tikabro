@@ -46,5 +46,6 @@ test("page: friend's pick is only rendered after mine, and says it is not sealed
   const t=rd("public/s/today.js"),html=t.slice(t.indexOf("function stage(m)"),t.indexOf("function chFill(")),fill=t.slice(t.indexOf("function chFill("),t.indexOf("function more3()"));
   assert.doesNotMatch(html,/\bCH\b/,"nothing from the link is concatenated into HTML");
   assert.match(fill,/if\(r\)set\("\.stq"/,"the friend's pick needs my pick first");assert.doesNotMatch(fill,/innerHTML/);
+  const card=t.slice(t.indexOf("function chCard()"),t.indexOf("function chNums()"));assert.doesNotMatch(card,/chScore/,"scores are written as text by chNums");
   for(const L of ["ar","fr","en"]){const X=HD.CX[L];assert.ok(X.note.length>20);assert.doesNotMatch(Object.values(X).filter(v=>typeof v==="string").join(" "),/\bbets?\b|\bparis?\b|رهان|قريب|presque|almost/i)}
 });
