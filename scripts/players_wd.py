@@ -101,6 +101,17 @@ def licence_ok(meta):
     return True, lic, by
 
 
+def thumb(ii):
+    """رابط صورة صغيرة 160px من الرابط الأصلي (Commons ما يرجّعش thumburl لكل الملفات في طلب واحد،
+    ويزيد ?utm_… للروابط). الشكل المعروف: /commons/a/ab/X.jpg → /commons/thumb/a/ab/X.jpg/160px-X.jpg"""
+    u = str(ii.get("url", "")).split("?", 1)[0]
+    m = re.fullmatch(r"https://upload\.wikimedia\.org/wikipedia/commons/([0-9a-f])/([0-9a-f]{2})/([^/]+\.(?:jpe?g|png|webp))", u, re.I)
+    if m:
+        w = int(ii.get("width") or 0)
+        return u if 0 < w <= 160 else f"https://upload.wikimedia.org/wikipedia/commons/thumb/{m[1]}/{m[2]}/{m[3]}/160px-{m[3]}"
+    return str(ii.get("thumburl", "")).split("?", 1)[0]
+
+
 def parse_commons(j):
     """imageinfo → {"X.jpg": {"img": thumb, "lic":…, "by":…, "src": صفحة الملف}} للمقبولين برك.
     الروابط فوق 300 حرف (أسماء ملفات بحروف غير لاتينية مرمّزة) تتنحّى: الجدول (sql/063) يرفضها."""
@@ -113,7 +124,7 @@ def parse_commons(j):
             continue
         meta = ii.get("extmetadata") or {}
         ok, lic, by = licence_ok(meta)
-        th, src = ii.get("thumburl", ""), ii.get("descriptionurl", "")
+        th, src = thumb(ii), str(ii.get("descriptionurl", "")).split("?", 1)[0]
         why = reason(meta) or ("" if th.startswith("https://upload.wikimedia.org/") and src.startswith("https://commons.wikimedia.org/") else "url") \
             or ("long_url" if len(th) > 300 or len(src) > 300 else "")
         WHY[why or "ok"] = WHY.get(why or "ok", 0) + 1
@@ -192,7 +203,7 @@ def build(reep_csv, out):
     print(f"labels: {len(labels)} items, {sum('ar' in d for d in labels.values())} with Arabic, {len(files)} images to check")
     images = {}
     for i in range(0, len(files), 50):
-        q = urllib.parse.urlencode({"action": "query", "format": "json", "formatversion": "2", "prop": "imageinfo", "iiprop": "url|extmetadata",
+        q = urllib.parse.urlencode({"action": "query", "format": "json", "formatversion": "2", "prop": "imageinfo", "iiprop": "url|size|extmetadata",
                                     "iiextmetadatafilter": "LicenseShortName|Artist|Restrictions", "iiurlwidth": "160",
                                     "titles": "|".join("File:" + f for f in files[i:i + 50]), "maxlag": "5"})
         images.update(parse_commons(get(COMMONS, q.encode())))
