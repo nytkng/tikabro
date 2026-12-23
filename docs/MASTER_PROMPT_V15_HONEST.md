@@ -14,8 +14,8 @@ Every number below comes from read-only queries on the live Supabase project and
 | Link-preview fetches by Meta (WhatsApp/Facebook) | **13 different servers in 24 h** | Someone *is* sharing links. Until tonight, the preview was the generic site image. |
 | Fan picks with an account, ever / last 7 days | **27 / 0**; last one on 11/12 | Accounts are not the way in. The no-sign-up duel (V14-1) is the way. |
 | Groups | **0** | Friends rooms (V14-6) have no users to fill them yet. |
-| Visitor counter (`daily_counts`) | **not live**: `sql/059` and `sql/060` never applied | We are blind. We cannot say if V14-1 to V14-4 worked. |
-| `hadaf_trust` cache | **not live**: `sql/057` never applied | Every new phone still costs ~1.5 s of free-plan Supabase CPU. This is the same load that took the site down on 20/12. |
+| Visitor counter (`daily_counts`) | **live since 22/12 17:51 UTC** (corrected 23/12) | First numbers are only starting to come in. |
+| `hadaf_trust` cache | **live since 22/12 17:51 UTC** (corrected 23/12) | Refreshed every 3 h by pg_cron instead of computed on every visit. |
 | AI, last 7 days | 2,104 sealed, 1,912 settled, **64.0 % right** | The machine works and is honest. |
 | AI vs bookmakers (732 matches, report of 21/12) | AI Brier **0.4565** vs market **0.4480** | The market is still better. Saying "our AI is better" would be false. |
 | Worst leagues, 7 days | Coupe de France 34 %, England L1 40 %, NHL 45 % (Brier 0.52–0.67) | Cups and low tiers drag the record down and are shown with the same confidence as the Premier League. |
@@ -26,7 +26,7 @@ Every number below comes from read-only queries on the live Supabase project and
 | Plans in `docs/` | **V6, V7, V8, V10, V11, V12, V13, V14** | Too many plans. Each night picks from a different list. Nothing is finished end to end. |
 
 ### Diagnosis in one paragraph
-HADAF has a strong engine (sealing, open data, 64 % on 1,900 matches a week, 248 tests) and almost no people. The last three nights built the right loop (pick in 1 tap → come back tomorrow → share the result), but **it is not measured** because three SQL files sit unapplied, and **it is not seen** because nobody arrives. The base is fragile too: one outage in December, a 1.5 s function on every visit and 35 cron jobs on a free plan. So the honest priority is: **(1) make the base safe and measured, (2) make the share loop carry the brand by itself, (3) only then add features or money.**
+HADAF has a strong engine (sealing, open data, 64 % on 1,900 matches a week, 248 tests) and almost no people. The last three nights built the right loop (pick in 1 tap → come back tomorrow → share the result), but **measuring only started on 22/12**, and **it is not seen** because nobody arrives. The base is fragile too: one outage in December, a 1.5 s function on every visit and 35 cron jobs on a free plan. So the honest priority is: **(1) make the base safe and measured, (2) make the share loop carry the brand by itself, (3) only then add features or money.**
 
 ---
 
@@ -44,7 +44,7 @@ HADAF has a strong engine (sealing, open data, 64 % on 1,900 matches a week, 248
 ## 2. Work order
 
 ### P0: safe and measured (this week)
-1. **Apply `sql/057`, `sql/059`, `sql/060`** (owner says "apply" in a live session; the agent applies them with the Supabase connector and runs the proof queries in each file). Number: `hadaf_trust` ≈ 1 ms instead of ~1,500 ms; the "Funnel" section of the nightly report shows real visits.
+1. ✅ **`sql/057`, `sql/059`, `sql/061` are live** (the owner ran them in the SQL Editor on 2026-12-22 at 17:51 UTC; `061` replaces `060`, never run `060` after it). The table in §0 was wrong on this point: it repeated an older check. Number to watch now: the "Funnel" section of the nightly report.
 2. **Health guard for cron jobs** (idea 025): one read-only query of `cron.job_run_details` in the nightly report: jobs that failed or took more than 5 s in 24 h. Slow the noisy ones (sql file, schedule kept in comments for rollback). Number: failed or slow job runs per day → 0.
 3. **Clean the PR list**: close #154 (superseded by sql/058) with a comment; group the dependabot PRs into one tested PR or close the ones that break the build. Number: open PRs that need the owner → only the ones listed in the report.
 4. **Fix the nightly analyst**: when GitHub Models fails, retry once later and fall back to a template written from the same numbers (no LLM). Number: report with an analysis section on 7 nights out of 7.
