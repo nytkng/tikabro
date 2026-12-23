@@ -1,0 +1,11 @@
+# 032 — Cron history diet: keep 7 days of pg_cron runs, free ~70 MB of the 500 MB database
+Status: spec 2026-12-23 (nightly run, found while building V15 P0-2). Not built. **Needs the owner's yes** (it deletes log rows).
+Score: impact 2/3 · free 3/3 · provable 3/3 · legal 3/3 · effort 3/3 = 14/15
+Problem: `cron.job_run_details` keeps every run of every pg_cron job forever. On 23/12: **286,739 rows, 83 MB**, oldest 26/11, growing ~7,400 rows a day, in a **186 MB** database on a 500 MB free plan. That is 45 % of the whole database for a log nobody reads after a day, with no index on `start_time`, so every look at it scans more and more pages (Disk IO is the budget that took the site down on 20/12).
+Idea: `sql/0NN_cron_history_diet.sql`: one pg_cron job `hadaf-cron-history` at 04:41 Algiers daily that deletes `cron.job_run_details` rows older than 7 days in batches of 20,000 by `runid` (the primary key, cheap), the same SQL Supabase documents for this table. Nothing else is touched: no match, prediction, pick or count row. Before the first run, the nightly backup already holds the matches/predictions; the cron log itself is not product data (we keep the 24 h summary in each nightly report issue, sql/062).
+User moment: none directly; the fan gets a faster site on match nights because the database stops carrying 83 MB of dead log and stays far from the 500 MB wall.
+Data / free limits used: Supabase free 500 MB database and its Disk IO budget; pg_cron (already on); zero new service.
+How we prove it works: the "Background jobs" section of the nightly report (sql/062) prints `run history: N rows, X MB of a Y MB database`. Before: 286,739 rows, 83 MB of 186 MB. Done when it stays under ~55,000 rows and the database size drops (after Supabase's autovacuum reuses the space; a `VACUUM` is not needed for the free plan to reuse pages).
+Legal: internal operations log only; no personal data.
+First PR scope: the sql file (schedule + batched delete, rollback = `cron.unschedule('hadaf-cron-history')` in a comment), a test that the delete only names `cron.job_run_details` and `end_time < now() - interval '7 days'`, and one owner step to say yes.
+Done when: two nightly reports in a row show the history under 60k rows and 0 failed runs of the new job.
