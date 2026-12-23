@@ -75,22 +75,35 @@ def clean(s, n):
     return s[:n]
 
 
+WHY = {}  # علاش الصور ما دخلوش (يتطبع في meta.json باش نكونو صادقين على العدد)
+
+
+def reason(meta):
+    """'' = الصورة مقبولة، ولا السبب: restricted / licence / author."""
+    g = lambda k: (meta.get(k) or {}).get("value", "")
+    lic = clean(g("LicenseShortName"), 40)
+    if clean(g("Restrictions"), 80):
+        return "restricted"
+    if not LIC_OK.match(lic):
+        return "licence"
+    if not (clean(g("Artist"), 60) or re.match(r"(cc0|public domain|pd)", lic, re.I)):
+        return "author"
+    return ""
+
+
 def licence_ok(meta):
     """extmetadata تاع Commons → (ok, الرخصة، الصاحب). أي Restrictions = لا (حقوق الشخصية…)."""
     g = lambda k: (meta.get(k) or {}).get("value", "")
     lic = clean(g("LicenseShortName"), 40)
-    if clean(g("Restrictions"), 80):
+    if reason(meta):
         return False, lic, ""
-    if not LIC_OK.match(lic):
-        return False, lic, ""
-    by = clean(g("Artist"), 60) or ("Public domain" if re.match(r"(cc0|public domain|pd)", lic, re.I) else "")
-    if not by:  # CC BY بلا صاحب = ما نقدروش نعطيو الكريدي
-        return False, lic, ""
+    by = clean(g("Artist"), 60) or "Public domain"
     return True, lic, by
 
 
 def parse_commons(j):
-    """imageinfo → {"X.jpg": {"img": thumb, "lic":…, "by":…, "src": صفحة الملف}} للمقبولين برك."""
+    """imageinfo → {"X.jpg": {"img": thumb, "lic":…, "by":…, "src": صفحة الملف}} للمقبولين برك.
+    الروابط فوق 300 حرف (أسماء ملفات بحروف غير لاتينية مرمّزة) تتنحّى: الجدول (sql/063) يرفضها."""
     out = {}
     pages = (j.get("query") or {}).get("pages") or []
     for p in pages.values() if isinstance(pages, dict) else pages:
@@ -98,9 +111,13 @@ def parse_commons(j):
         ii = (p.get("imageinfo") or [{}])[0]
         if not t.startswith("File:") or not ii:
             continue
-        ok, lic, by = licence_ok(ii.get("extmetadata") or {})
+        meta = ii.get("extmetadata") or {}
+        ok, lic, by = licence_ok(meta)
         th, src = ii.get("thumburl", ""), ii.get("descriptionurl", "")
-        if ok and th.startswith("https://upload.wikimedia.org/") and src.startswith("https://commons.wikimedia.org/"):
+        why = reason(meta) or ("" if th.startswith("https://upload.wikimedia.org/") and src.startswith("https://commons.wikimedia.org/") else "url") \
+            or ("long_url" if len(th) > 300 or len(src) > 300 else "")
+        WHY[why or "ok"] = WHY.get(why or "ok", 0) + 1
+        if ok and not why:
             out[t[5:]] = {"img": th, "lic": lic, "by": by, "src": src}
     return out
 
@@ -185,7 +202,7 @@ def build(reep_csv, out):
     with open(os.path.join(out, "players.jsonl"), "w", encoding="utf-8") as fh:
         for r in rows:
             fh.write(json.dumps(r, ensure_ascii=False, separators=(",", ":")) + "\n")
-    meta = {**n, "images_checked": len(files), "images_ok": len(images), "clashes": clash, "built": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
+    meta = {**n, "images_checked": len(files), "images_ok": len(images), "clashes": clash, "image_reasons": WHY, "built": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
     json.dump(meta, open(os.path.join(out, "meta.json"), "w"), indent=1)
     open(os.path.join(out, "README.md"), "w", encoding="utf-8").write(README.format(**meta))
     print(json.dumps(meta))
