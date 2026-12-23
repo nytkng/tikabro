@@ -8,7 +8,7 @@
 #   python3 scripts/players_wd.py build people.csv out      (الشبكة: Wikidata + Commons، في GitHub Actions)
 #   python3 scripts/players_wd.py upsert out   (KEY=SUPABASE_SERVICE_KEY, URL)
 #   python3 scripts/players_wd.py upload out   (HF_TOKEN، اختياري)
-import csv, html, json, os, re, sys, time, urllib.parse, urllib.request
+import csv, html, http.client, json, os, re, sys, time, urllib.parse
 
 UA = "HADAF-players/1.0 (https://github.com/nytkng/tikabro; open data, weekly)"
 SPARQL = "https://query.wikidata.org/sparql"
@@ -121,16 +121,40 @@ def build_rows(xref, labels, images):
     return rows, n
 
 
+HOSTS = {"query.wikidata.org", "commons.wikimedia.org", "tyhlxkcyyysyabkyyxtb.supabase.co"}
+
+
+def https(url, data=None, method=None, headers=None, timeout=90):
+    """https برك ولهوستات معروفين برك (بلا file:// وبلا هوست يجي من البيانات). يرجّع (status, body)."""
+    u = urllib.parse.urlsplit(url)
+    if u.scheme != "https" or u.hostname not in HOSTS:
+        raise ValueError(f"refused url host: {u.hostname}")
+    c = http.client.HTTPSConnection(u.hostname, timeout=timeout)
+    try:
+        c.request(method or ("POST" if data is not None else "GET"), u.path + ("?" + u.query if u.query else ""), body=data,
+                  headers={"User-Agent": UA, **(headers or {})})
+        r = c.getresponse()
+        return r.status, r.read()
+    finally:
+        c.close()
+
+
 def get(url, data=None, tries=4):
     for i in range(tries):
         try:
-            req = urllib.request.Request(url, data=data, headers={"User-Agent": UA, "Accept": "application/json"})
-            with urllib.request.urlopen(req, timeout=90) as r:
-                return json.loads(r.read().decode("utf-8"))
+            h = {"Accept": "application/json"}
+            if data is not None:
+                h["Content-Type"] = "application/x-www-form-urlencoded"
+            st, body = https(url, data, headers=h)
+            if st >= 300:
+                raise IOError(f"HTTP {st}")
+            return json.loads(body.decode("utf-8"))
+        except ValueError:
+            raise
         except Exception as ex:  # 429 / 5xx / timeout: نستناو ونعاودو
             if i == tries - 1:
                 raise
-            print(f"retry {i + 1}: {type(ex).__name__}")
+            print(f"retry {i + 1}: {type(ex).__name__} {ex}")
             time.sleep(10 * (i + 1))
 
 
@@ -200,12 +224,11 @@ def upsert(out):
     now = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
     for i in range(0, len(rows), 1000):
         body = json.dumps([{**r, "updated_at": now} for r in rows[i:i + 1000]], ensure_ascii=False).encode()
-        req = urllib.request.Request(url + "/rest/v1/players_wd?on_conflict=espn_id", data=body, method="POST", headers={
+        st, resp = https(url + "/rest/v1/players_wd?on_conflict=espn_id", body, "POST", {
             "apikey": key, "Authorization": "Bearer " + key, "Content-Type": "application/json",
-            "Prefer": "resolution=merge-duplicates,return=minimal", "User-Agent": UA})
-        with urllib.request.urlopen(req, timeout=120) as r:
-            if r.status >= 300:
-                raise SystemExit(f"::error::upsert HTTP {r.status}")
+            "Prefer": "resolution=merge-duplicates,return=minimal"}, timeout=120)
+        if st >= 300:  # الرسالة تاع PostgREST (الكود برك، ماشي المفتاح)
+            raise SystemExit(f"::error::upsert HTTP {st}: {resp[:200].decode('utf-8', 'replace')}")
         time.sleep(0.3)
     print(f"supabase: {len(rows)} players upserted")
 
