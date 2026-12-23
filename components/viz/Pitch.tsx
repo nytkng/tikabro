@@ -1,6 +1,6 @@
 import {t,type Lang} from "@/lib/i18n";
-/* أرضية الملعب: تشكيلة الفريقين (SVG يدوي، بلا مكتبات وبلا صور لاعبين) */
-export type PP={n:string;sn:string;j:string;pos:string;fp:number;st:boolean;g:number;yc:number;rc:number;off:boolean;on:boolean};
+/* أرضية الملعب: تشكيلة الفريقين (SVG يدوي، بلا مكتبات). الصورة غير كي Commons عندو وحدة حرّة (lib/players.ts)، ولا القميص */
+export type PP={id?:string;la?:string;img?:string;by?:string;lic?:string;src?:string;n:string;sn:string;j:string;pos:string;fp:number;st:boolean;g:number;yc:number;rc:number;off:boolean;on:boolean};
 export type Team={name:string;f?:string;p:PP[];bench:PP[];coach?:string;c?:string;c2?:string};
 
 const W=340,H=540,M=12,MID=H/2;
@@ -46,12 +46,17 @@ function Player({x,y,p,c,gk}:{x:number;y:number;p:PP;c:string;gk:boolean}){
  const k=gk?"#FFB020":c,t=ink(k);
  return <g transform={`translate(${x} ${y})`}>
   <ellipse cy="15" rx="11" ry="2.6" fill="#000" fillOpacity=".35"/>
+  {p.img?<>
+   <circle r="14.5" fill={k}/><image href={p.img} x="-13" y="-13" width="26" height="26" clipPath="url(#face)" preserveAspectRatio="xMidYMin slice"/>
+   <circle r="14.5" fill="none" stroke={k} strokeWidth="2.4"/><circle r="15.7" fill="none" stroke="#0B0D14" strokeWidth="1"/>
+   <g transform="translate(-12 9)"><circle r="6.2" fill={k} stroke="#0B0D14" strokeWidth="1"/><text y="2.6" textAnchor="middle" fontSize="7" fontWeight="800" fill={t} style={{fontFamily:"var(--font-display, var(--font-sans))"}}>{p.j}</text></g>
+  </>:<>
   <path d={SHIRT} fill={k} stroke="#0B0D14" strokeWidth="1.6" strokeLinejoin="round"/>
   <path d={SHIRT} fill="url(#shine)"/>
   <path d="M-4-14 Q0-10 4-14" fill="none" stroke={t} strokeOpacity=".55" strokeWidth="1.2"/>
-  <text y="5" textAnchor="middle" fontSize="10.5" fontWeight="800" fill={t} style={{fontFamily:"var(--font-display, var(--font-sans))"}}>{p.j}</text>
+  <text y="5" textAnchor="middle" fontSize="10.5" fontWeight="800" fill={t} style={{fontFamily:"var(--font-display, var(--font-sans))"}}>{p.j}</text></>}
   <g transform="translate(0 25)"><rect x={-Math.min(30,4+cut(lastName(p)).length*2.7)} y="-7" width={2*Math.min(30,4+cut(lastName(p)).length*2.7)} height="11" rx="5.5" fill="#0B0C09" fillOpacity=".78"/>
-  <text y="1.6" textAnchor="middle" fontSize="8.6" fontWeight="600" fill="#F5F6F2" direction="ltr" style={{fontFamily:"var(--font-sans)"}}>{cut(lastName(p))}</text></g>
+  <text y="1.6" textAnchor="middle" fontSize="8.6" fontWeight="600" fill="#F5F6F2" direction={/[\u0600-\u06FF]/.test(p.n)?"rtl":"ltr"} style={{fontFamily:"var(--font-sans)"}}>{cut(lastName(p))}</text></g>
   {p.g>0&&<g transform="translate(13 -12)"><circle r="6" fill="#fff" stroke="#0B0D14"/><path d="M0-2.6l2.5 1.8-1 2.9h-3l-1-2.9z" fill="#0B0D14"/>{p.g>1&&<text x="8" y="3" fontSize="8" fill="#fff" fontWeight="700">{p.g}</text>}</g>}
   {(p.rc>0||p.yc>0)&&<rect x="-19" y="-16" width="6" height="8.5" rx="1" fill={p.rc>0?"#E5484D":"#FFD43B"} stroke="#0B0D14" strokeWidth=".8"/>}
   {p.off&&<g transform="translate(13 8)"><circle r="5.5" fill="#0B0D14"/><path d="M0-3v5M-2.6 0.4L0 3l2.6-2.6" stroke="#E5484D" strokeWidth="1.6" fill="none" strokeLinecap="round"/></g>}
@@ -71,7 +76,7 @@ export default function Pitch({home,away,lang}:{home:Team;away:Team;lang:Lang}){
  return <div className="min-w-0">
   <div className="flex justify-between items-center text-sm mb-2 text-pink"><span className="font-semibold truncate"><bdi>{away.name}</bdi></span>{away.f&&<bdi dir="ltr" className="text-amber tabular-nums text-xs">{away.f}</bdi>}</div>
   <svg viewBox={`0 0 ${W} ${H}`} className="w-full max-w-[420px] mx-auto block rounded-2xl" role="img" aria-label={t(lang,"pitch.aria",{h:home.name,hf:home.f||"-",a:away.name,af:away.f||"-"})}>
-   <defs><linearGradient id="shine" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#fff" stopOpacity=".35"/><stop offset=".45" stopColor="#fff" stopOpacity="0"/><stop offset="1" stopColor="#000" stopOpacity=".18"/></linearGradient><linearGradient id="pg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#0E2A2E"/><stop offset=".5" stopColor="#123A2F"/><stop offset="1" stopColor="#0F2236"/></linearGradient></defs>
+   <defs><clipPath id="face"><circle r="13"/></clipPath><linearGradient id="shine" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#fff" stopOpacity=".35"/><stop offset=".45" stopColor="#fff" stopOpacity="0"/><stop offset="1" stopColor="#000" stopOpacity=".18"/></linearGradient><linearGradient id="pg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#0E2A2E"/><stop offset=".5" stopColor="#123A2F"/><stop offset="1" stopColor="#0F2236"/></linearGradient></defs>
    <rect width={W} height={H} rx="16" fill="url(#pg)"/>
    {stripes.map(i=>i%2===0&&<rect key={i} x={M} y={M+i*ph/10} width={pw} height={ph/10} fill="#fff" fillOpacity=".025"/>)}
    <g fill="none" stroke="#fff" strokeOpacity=".28" strokeWidth="1.5">
@@ -95,4 +100,13 @@ export default function Pitch({home,away,lang}:{home:Team;away:Team;lang:Lang}){
     {p.on&&<span className="text-teal text-xs flex-none" aria-label={t(lang,"pitch.in")}>↑</span>}{p.g>0&&<span className="text-xs flex-none" aria-label={t(lang,"pitch.goal")}>⚽</span>}
     {(p.rc>0||p.yc>0)&&<i aria-label={t(lang,p.rc>0?"pitch.rc":"pitch.yc")} className={"w-2 h-3 rounded-[2px] flex-none "+(p.rc>0?"bg-[#E5484D]":"bg-[#FFD43B]")}/>}</li>)}</ul>
    {x.coach&&<div className="text-xs text-mute mt-3 truncate">{t(lang,"pitch.coach")}: <bdi className="text-white">{x.coach}</bdi></div>}</div>)}</div>}
+  <Credits ps={[...home.p,...away.p]} lang={lang}/>
  </div>}
+
+/* كريدي الصور: الصاحب + الرخصة + الرابط، لكل صورة معروضة (شرط CC BY / CC BY-SA) */
+function Credits({ps,lang}:{ps:PP[];lang:Lang}){
+ const c=ps.filter(p=>p.img&&p.by&&p.lic&&p.src);
+ const ar=ps.some(p=>p.la);if(!c.length&&!ar)return null;
+ return <details className="mt-4 text-xs text-mute"><summary className="cursor-pointer">{t(lang,"pitch.credits",{n:c.length})}</summary>
+  <p className="mt-2">{t(lang,"pitch.credits_note")}</p>
+  <ul className="mt-2 flex flex-col gap-1">{c.map((p,i)=><li key={i} className="min-w-0 truncate"><bdi>{p.n}</bdi>: <a className="underline" href={p.src} rel="nofollow noopener" target="_blank"><bdi dir="ltr">{p.by} · {p.lic}</bdi></a></li>)}</ul></details>}
