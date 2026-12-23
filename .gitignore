@@ -16,3 +16,6 @@ node_modules
 /public/sitemap-m.xml
 /public/feeds/
 .claude/worktrees/
+
+# Python cache from tests that import scripts/*.py
+__pycache__/
