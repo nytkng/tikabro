@@ -50,10 +50,10 @@ Size: S = one run, M = two or three, L = more. "Needs" is the gate. ✅ = shippe
 10. Pick a whole matchday on one page and share it as one card · M
 
 ### B. Friends bring friends
-11. Challenge link: your friend answers the same matches before seeing your picks · M · next PR
+11. ✅ Challenge link: your friend answers the same matches before seeing your picks
 12. ✅ The WhatsApp preview is the score card (idea 030)
-13. Invite card: "can you beat me?", without showing the picks · S · next PR
-14. Reply chain: the friend's answer becomes the next challenge · S · next PR
+13. ✅ Invite card: "can you beat me?", without showing the picks
+14. ✅ Reply chain: the friend's answer becomes the next challenge
 15. Group table from pasted links, no server room · M
 16. Best of 5 between two friends over a week · M
 17. Café mode: one big screen, everyone picks on his phone · L · V16 F3
@@ -162,6 +162,7 @@ Size: S = one run, M = two or three, L = more. "Needs" is the gate. ✅ = shippe
 | Started | Change | Number | Before | Verdict due |
 |---|---|---|---|---|
 | 2026-12-23 | V17 first-screen pick | played / visits | none counted | 2027-01-06 |
+| 2026-12-23 | challenge link | visits from a duel link / shares | none counted | 2027-01-06 |
 | 2026-12-23 | quality gate | URLs in the page sitemap; search clicks if Search Console is connected | about 11,000 / unknown | 2027-01-20 |
 
 ## 6. What no agent may do

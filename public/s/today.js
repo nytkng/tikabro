@@ -120,7 +120,7 @@ function duelStrip(l){if(!HDX)return "";var X=HDX.TX[L]||HDX.TX.en,sc=HDX.score(
  return '<section class="duel" aria-label="'+esc(X.h)+'"><div class="dh"><b>'+esc(clean(X.h))+'</b><span class="dv">'+esc(HDX.verdict(sc,L))+'</span></div>'+
   '<div class="dn">'+(sc.both?'<span class="me">'+esc(X.me)+' <b><bdi dir="ltr">'+sc.meB+'</bdi></b></span><span class="ai">'+esc(X.ai)+' <b><bdi dir="ltr">'+sc.ai+'</bdi></b></span>':"")+(sc.open?'<span class="op">'+esc(X.open)+' <b><bdi dir="ltr">'+sc.open+'</bdi></b></span>':"")+'</div>'+
   (HBX&&HBX.streak(BS,Date.now())?'<p class="dstk">'+esc((HBX.TX[L]||HBX.TX.en).st(BS.sn).replace(/^[^\p{L}\p{N}\u2066]+/u,""))+'</p>':"")+
-  (w?'<a class="dsh" href="'+esc(w)+'" target="_blank" rel="noopener">'+esc(clean(X.share))+'</a>':"")+cardLink(dz(0))+saveBox()+'</section>'}
+  (w?'<a class="dsh" href="'+esc(w)+'" target="_blank" rel="noopener">'+esc(clean(X.share))+'</a>':chBtn("dsh",(HDX.CX[L]||HDX.CX.en).btn))+cardLink(dz(0))+saveBox()+'</section>'}
 // «احفظ سجلّي» (V14-5): ضغطة وحدة تبعث اختيارات التيليفون اللي ماتشها مازال ما بداش لـ /api/pick/save (لازم حساب).
 // بلا حساب: نحفظو «راهو حاب يحفظ» (ساعة) ونروحو لـ /login؛ كي يرجع لـ "/" داخل، الحفظ يكمل وحدو. اللي بدا يبقى في التيليفون، وقولناها بصراحة
 var SVK="hadaf_save_go",SVING=false,SVMSG="";
@@ -194,19 +194,30 @@ function sealBox(m){if(!m.p)return "";var three=!!THREE[m.s],p=m.p.map(function(
 // المنصة (فكرة 028): أول شاشة = أول اختيار. أكبر 3 ماتشات اللي مازال ما بداوش، واحد بواحد. رأي الـ AI ما يبان غير بعد اختيار الزائر،
 // والأزرار بروحهم يتمددو ويولّيو النسب (flex-grow). نفس HD.set ونفس القفل عند البداية، صفر طلب جديد.
 var STMAX=3,SHOW=null;
+// رابط التحدّي (فكرة 029): ?c=... فيه اختيارات صاحبي. نحفظوه في التيليفون 3 أيام باش النتيجة تبان غدوة. رابطي أنا (نفس اختياراتي) ما يتحسبش تحدّي
+var CH=null;(function(){if(!HDX||!HDX.unpack)return;var c=q.get("c")||"",p=HDX.unpack(c),now=Date.now();
+ if(p){var own=Object.keys(p).every(function(k){return DS.p[k]&&DS.p[k].k===p[k]});if(!own){CH={c:c,p:p,at:now};if(LS)HDX.chSave(LS,c,now);return}}
+ if(LS)CH=HDX.chLoad(LS,now)})();
+function chOpen(){if(!CH||doff!==0)return [];var now=Date.now();return data.filter(function(m){var k=m.s+":"+m.e;return Object.prototype.hasOwnProperty.call(CH.p,k)&&HDX.can(m,now)&&!HDX.get(DS,m)}).sort(function(a,b){return Date.parse(a.k)-Date.parse(b.k)})}
+function chBtn(cls,lbl){var w=HDX&&HDX.chWa?HDX.chWa(DS,Date.now(),L):"";return w?'<a class="'+cls+'" href="'+esc(w)+'" target="_blank" rel="noopener">'+esc(lbl)+'</a>':""}
+// بطاقة «أنت ضد صاحبك»: تبان كي تكمل الاختيارات ولا كي يفوت الوقت
+function chCard(){if(!CH||chOpen().length)return "";var X=HDX.CX[L]||HDX.CX.en,s=HDX.chScore(DS,CH),n=function(v){return ' <b><bdi dir="ltr">'+v+'</bdi></b></span>'};
+ return '<section class="duel" id="chal" aria-label="'+esc(X.h)+'"><div class="dh"><b>'+esc(X.h)+'</b><span class="dv">'+esc(!s.mine?"":!s.done?X.wait:s.me>s.fr?X.won:s.me===s.fr?X.tie:X.lost)+'</span></div>'+
+  (s.mine?(s.done?'<div class="dn"><span class="me">'+esc(X.me)+n(s.me)+'<span class="ai">'+esc(X.fr)+n(s.fr)+'</div>':"")+'<p class="dstk">'+esc(X.note)+'</p>':'<p class="dstk">'+esc(X.late)+'</p>')+chBtn("dsh",X.back)+'</section>'}
 function stagePool(){if(!HDX||doff!==0)return [];var now=Date.now();return data.filter(function(m){return HDX.can(m,now)&&!HDX.get(DS,m)&&(m.p||est(m))}).sort(function(a,b){var far=function(m){return Date.parse(m.k)-now>14*36e5?1:0};return far(a)-far(b)||rank(a.sl)-rank(b.sl)||Date.parse(a.k)-Date.parse(b.k)})}
 function stagePicked(){return HDX?HDX.score(DS,dz(0)).n:0}
-function stageNow(){if(SHOW&&byE[SHOW]&&HDX.get(DS,byE[SHOW]))return byE[SHOW];SHOW=null;return stagePicked()<STMAX?stagePool()[0]||null:null}
+function stageNow(){if(SHOW&&byE[SHOW]&&HDX.get(DS,byE[SHOW]))return byE[SHOW];SHOW=null;if(HDX&&doff===0){var co=chOpen();if(co.length)return co[0]}return stagePicked()<STMAX?stagePool()[0]||null:null}
 function stage(m){var r=HDX.get(DS,m),three=!!THREE[m.s],p=(m.p||est(m)||[]).map(function(x){return x==null?0:+x}),key=m.s+":"+m.e,f=p.length?favOf(p,three):-1;byE[key]=m;
  var ks=three?["home","draw","away"]:["home","away"],ix={home:0,draw:1,away:2},nm={home:m.h,draw:T.draw,away:m.a},open=!!(r&&p.length);
  var team=function(n,lg){return '<div class="stt">'+(img(lg)||'<span class="nl"></span>')+'<b>'+esc(n)+'</b></div>'};
  var btn=ks.map(function(k){var v=open?pc(p[ix[k]]):0,me=r&&r.k===k;return '<button type="button" data-sp="'+k+'"'+(r?' disabled':'')+' aria-pressed="'+(me?"true":"false")+'" class="'+(me?"me ":"")+(open&&f===ix[k]?"ai":"")+'" style="flex-grow:'+(open?Math.max(v,1):1)+'"><span class="sn">'+esc(nm[k])+'</span>'+(open?'<b dir="ltr">'+v+'%</b>':"")+'</button>'}).join("");
- var left3=stagePicked()<STMAX&&stagePool().length>0;
- return '<div class="stg'+(open?" open":"")+'" data-e="'+esc(key)+'"><div class="sth"><span>'+esc(m.l||"")+'</span><span>'+esc(T.stK)+'</span></div>'+
+ var left3=more3(),fr=CH&&Object.prototype.hasOwnProperty.call(CH.p,key)?CH.p[key]:null,CXX=HDX.CX&&(HDX.CX[L]||HDX.CX.en),cs=fr?HDX.chScore(DS,CH):null;
+ return '<div class="stg'+(open?" open":"")+'" data-e="'+esc(key)+'"><div class="sth"><span>'+esc(m.l||"")+'</span><span>'+esc(fr?CXX.h+" · "+CXX.prog(Math.min(cs.n,cs.mine+(open?0:1)),cs.n):T.stK)+'</span></div>'+
   '<div class="stm">'+team(m.h,m.hl)+'<div class="stc"><b dir="ltr">'+tm(m.k)+'</b><small>'+esc((dayTag(m.k)?dayTag(m.k)+" · ":"")+left(m.k))+'</small></div>'+team(m.a,m.al)+'</div>'+
-  (open?'<p class="stq">'+esc(f>=0&&ks[three?f:f?1:0]===r.k?T.stSame:T.stDiff)+'</p>':'<h2 class="stq">'+esc(T.stQ)+'</h2>')+
+  (open?'<p class="stq">'+esc(fr?(fr===r.k?CXX.same:CXX.diff(nm[fr])):f>=0&&ks[three?f:f?1:0]===r.k?T.stSame:T.stDiff)+'</p>':'<h2 class="stq">'+esc(T.stQ)+'</h2>')+
   '<div class="sts" role="group" aria-label="'+esc(T.stQ)+'">'+btn+'</div>'+
-  (open?'<div class="stf"><span>'+(m.p?LOCK+esc(T.stSeal):WAIT+esc(T.stPre))+'</span><button type="button" class="stn" data-sn="1">'+esc(left3?T.stNext:T.stDone)+'</button></div>':'<p class="sto">'+esc(T.stNote)+'</p>')+'</div>'}
+  (open?'<div class="stf"><span>'+(m.p?LOCK+esc(T.stSeal):WAIT+esc(T.stPre))+'</span><button type="button" class="stn" data-sn="1">'+esc(left3?T.stNext:T.stDone)+'</button></div>':'<p class="sto">'+esc(fr?CXX.hid:T.stNote)+'</p>')+(open&&!left3?chBtn("dsh stw",fr?CXX.back:CXX.btn):"")+'</div>'}
+function more3(){return chOpen().length>0||(stagePicked()<STMAX&&stagePool().length>0)}
 // رأس الصفحة + المنصة + شريط الأرقام: أرقام اليوم الحقيقية برك
 // hadaf_today يرجّع 120 ماتش بالكثير (sql/052): كي نوصلو للحد نكتبو «120+» بلاصة ما نقولو هادو كامل
 var KB=null;function cnt(n){return doff===0&&n>=120?"120+":n}
@@ -271,7 +282,7 @@ function render(){if(!loaded)return;chips();daysNav();lgNav();sync();
  var lv=l.filter(function(m){return m.st==="in"}),h=(!league&&!only&&!qn)?heroOf(l):null,out="";
  if(lv.length>1&&only!=="live"&&!qn)out+=rail(lv);
  var sg=doff===0?stageNow():null;if(h&&!(sg&&sg.e===h.e&&sg.s===h.s))out+='<div class="hero" id="motd"><div class="hl">'+esc(T.motd)+'</div>'+card(h,0)+sealBox(h)+'</div>';
- if(!only&&!qn&&doff===0)out+=(league||sport?"":backCard())+duelStrip(l)+(league||sport?"":tomorrow());
+ if(!only&&!qn&&doff===0)out+=(league||sport?"":chCard()+backCard())+duelStrip(l)+(league||sport?"":tomorrow());
  if(!league&&!only&&!qn&&doff>=0)out+=clearest(l);
  $("#list").innerHTML=out+groups(l)}
 // ───── V13-4 «تيرمينال» الكمبيوتر (≥ 1100 px): شجرة الرياضات، البحث (Ctrl+K)، واللوحة في العمود اليمين ─────
@@ -338,8 +349,8 @@ function peek(m){var live=m.st==="in",post=m.st==="post",sealed=!!m.p,p=sealed?m
   '<a class="go" href="'+esc(stat(m)||href)+'" data-alt="'+href+'">'+T.peekFull+'</a>';
  $("#pk-x").addEventListener("click",function(){dlg.close()});
  if(dlg.open)return;try{dlg.showModal();history.pushState({peek:1},"")}catch(e){location.href=href}}
-$("#arena").addEventListener("click",function(e){var b=e.target.closest("button");if(!b||!HDX)return;
- if(b.hasAttribute("data-sn")){var more=stagePicked()<STMAX&&stagePool().length>0;SHOW=null;render();if(more){var q1=$("#arena [data-sp]");if(q1)q1.focus({preventScroll:true})}else $("#days").scrollIntoView({behavior:"smooth",block:"start"});return}
+$("#arena").addEventListener("click",function(e){if(CT&&e.target.closest("a.dsh"))CT.share();var b=e.target.closest("button");if(!b||!HDX)return;
+ if(b.hasAttribute("data-sn")){var more=more3();SHOW=null;render();if(more){var q1=$("#arena [data-sp]");if(q1)q1.focus({preventScroll:true})}else $("#days").scrollIntoView({behavior:"smooth",block:"start"});return}
  var k=b.getAttribute("data-sp"),bx=b.closest(".stg"),m=k&&bx&&byE[bx.getAttribute("data-e")];if(!m||!doPick(m,k)){render();return}
  SHOW=m.s+":"+m.e;render();var g=$("#arena .sts"),x=$("#arena .stn");if(g&&!matchMedia("(prefers-reduced-motion: reduce)").matches){var bs=[].slice.call(g.children),to=bs.map(function(c){return c.style.flexGrow});bs.forEach(function(c){c.style.transition="none";c.style.flexGrow=1});void g.offsetWidth;bs.forEach(function(c,i){c.style.transition="";c.style.flexGrow=to[i]})}if(x)x.focus({preventScroll:true})});
 $("#list").addEventListener("click",function(e){if(e.target.closest("#dsave")){if(CT)CT.save();doSave();return}if(CT&&e.target.closest("a.dsh"))CT.share();var ci=e.target.closest("a.dimg");if(ci)cardShare(ci,e);

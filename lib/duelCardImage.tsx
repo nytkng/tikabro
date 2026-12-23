@@ -2,7 +2,7 @@
 // satori ما يعرفش الاتجاه: العربية تتشكّل وتتقلب بـ arLine. حتى رمز (✓/✗) ما يتكتبش: الخط Cairo ما فيهش، اللون يقول صاب ولا لا.
 import {ImageResponse} from "next/og";
 import {ogFonts,OG_FAMILY,nm,arLine} from "@/lib/ogFont";
-import {TX,verdict,type K,type Line,type Lang} from "@/lib/duelCard";
+import {TX,INV,verdict,type K,type Line,type Lang} from "@/lib/duelCard";
 
 const LIME="#C6F432",RED="#EF4444",INK="#F5F6F2",MUTE="#A3A6A0",CARD="#17181A",ROW="#121310",BG="#0B0C09";
 export function duelCard(r:{lines:Line[];n:number;me:number;ai:number},L:Lang){
@@ -47,4 +47,30 @@ export function duelCard(r:{lines:Line[];n:number;me:number;ai:number},L:Lang){
         <div style={{fontSize:26,lineHeight:1.3,display:"flex"}}>{t(X.cta)}</div>
       </div>
     </div>,{width:1080,height:1350,fonts:ogFonts(),headers:{"Cache-Control":r.n?"public, max-age=3600":"public, max-age=120"}});
+}
+
+// دعوة «تقدر تغلبني؟»: نفس الهيكل، والماتشات بلا حتى اختيار
+export function inviteCard(ms:{h:string;a:string;k:string}[],L:Lang){
+  const X=INV[L],t=(s:string)=>L==="ar"?arLine(s):s;
+  const when=(k:string)=>new Date(k).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit",timeZone:"Africa/Algiers"});
+  return new ImageResponse(
+    <div style={{width:"100%",height:"100%",display:"flex",flexDirection:"column",background:BG,color:INK,padding:64,fontFamily:OG_FAMILY}}>
+      <div style={{display:"flex",alignItems:"center",gap:18,flexShrink:0}}>
+        <div style={{width:52,height:52,borderRadius:26,border:"8px solid #FFB020",display:"flex"}}/>
+        <div style={{fontSize:46,fontWeight:800,letterSpacing:6,display:"flex"}}>HADAF</div>
+      </div>
+      <div style={{display:"flex",justifyContent:"center",marginTop:56,fontSize:104,lineHeight:1.15,fontWeight:800,textAlign:"center",flexShrink:0}}>{t(X.title)}</div>
+      <div style={{display:"flex",justifyContent:"center",marginTop:48,fontSize:34,lineHeight:1.35,color:MUTE,textAlign:"center",flexShrink:0}}>{t(X.sub)}</div>
+      <div style={{display:"flex",flexDirection:"column",gap:14,marginTop:44,flexShrink:0}}>
+        {ms.map((m,i)=><div key={i} style={{display:"flex",alignItems:"center",justifyContent:"space-between",background:CARD,borderRadius:28,padding:"20px 28px"}}>
+          <div style={{width:340,fontSize:32,lineHeight:1.25,fontWeight:800,display:"flex"}}>{nm(m.h,24,"Home")}</div>
+          <div style={{fontSize:44,fontWeight:800,display:"flex",color:LIME}}>{when(m.k)}</div>
+          <div style={{width:340,fontSize:32,lineHeight:1.25,fontWeight:800,display:"flex",justifyContent:"flex-end",textAlign:"right"}}>{nm(m.a,24,"Away")}</div>
+        </div>)}
+      </div>
+      <div style={{marginTop:"auto",display:"flex",flexDirection:"column",alignItems:"center",gap:12,flexShrink:0}}>
+        <div style={{display:"flex",background:LIME,color:BG,borderRadius:28,padding:"18px 48px",fontSize:42,lineHeight:1.3,fontWeight:800}}>{t(X.cta)}</div>
+        <div style={{fontSize:32,display:"flex",color:MUTE}}>{"hadafbro.pages.dev"}</div>
+      </div>
+    </div>,{width:1080,height:1350,fonts:ogFonts(),headers:{"Cache-Control":ms.length?"public, max-age=3600":"public, max-age=120"}});
 }
