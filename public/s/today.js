@@ -211,12 +211,17 @@ function stage(m){var r=HDX.get(DS,m),three=!!THREE[m.s],p=(m.p||est(m)||[]).map
  var ks=three?["home","draw","away"]:["home","away"],ix={home:0,draw:1,away:2},nm={home:m.h,draw:T.draw,away:m.a},open=!!(r&&p.length);
  var team=function(n,lg){return '<div class="stt">'+(img(lg)||'<span class="nl"></span>')+'<b>'+esc(n)+'</b></div>'};
  var btn=ks.map(function(k){var v=open?pc(p[ix[k]]):0,me=r&&r.k===k;return '<button type="button" data-sp="'+k+'"'+(r?' disabled':'')+' aria-pressed="'+(me?"true":"false")+'" class="'+(me?"me ":"")+(open&&f===ix[k]?"ai":"")+'" style="flex-grow:'+(open?Math.max(v,1):1)+'"><span class="sn">'+esc(nm[k])+'</span>'+(open?'<b dir="ltr">'+v+'%</b>':"")+'</button>'}).join("");
- var left3=more3(),fr=CH&&Object.prototype.hasOwnProperty.call(CH.p,key)?CH.p[key]:null,CXX=HDX.CX&&(HDX.CX[L]||HDX.CX.en),cs=fr?HDX.chScore(DS,CH):null;
- return '<div class="stg'+(open?" open":"")+'" data-e="'+esc(key)+'"><div class="sth"><span>'+esc(m.l||"")+'</span><span>'+esc(fr?CXX.h+" · "+CXX.prog(Math.min(cs.n,cs.mine+(open?0:1)),cs.n):T.stK)+'</span></div>'+
+ var left3=more3();
+ return '<div class="stg'+(open?" open":"")+'" data-e="'+esc(key)+'"><div class="sth"><span>'+esc(m.l||"")+'</span><span>'+esc(T.stK)+'</span></div>'+
   '<div class="stm">'+team(m.h,m.hl)+'<div class="stc"><b dir="ltr">'+tm(m.k)+'</b><small>'+esc((dayTag(m.k)?dayTag(m.k)+" · ":"")+left(m.k))+'</small></div>'+team(m.a,m.al)+'</div>'+
-  (open?'<p class="stq">'+esc(fr?(fr===r.k?CXX.same:CXX.diff(nm[fr])):f>=0&&ks[three?f:f?1:0]===r.k?T.stSame:T.stDiff)+'</p>':'<h2 class="stq">'+esc(T.stQ)+'</h2>')+
+  (open?'<p class="stq">'+esc(f>=0&&ks[three?f:f?1:0]===r.k?T.stSame:T.stDiff)+'</p>':'<h2 class="stq">'+esc(T.stQ)+'</h2>')+
   '<div class="sts" role="group" aria-label="'+esc(T.stQ)+'">'+btn+'</div>'+
-  (open?'<div class="stf"><span>'+(m.p?LOCK+esc(T.stSeal):WAIT+esc(T.stPre))+'</span><button type="button" class="stn" data-sn="1">'+esc(left3?T.stNext:T.stDone)+'</button></div>':'<p class="sto">'+esc(fr?CXX.hid:T.stNote)+'</p>')+(open&&!left3?chBtn("dsh stw",fr?CXX.back:CXX.btn):"")+'</div>'}
+  (open?'<div class="stf"><span>'+(m.p?LOCK+esc(T.stSeal):WAIT+esc(T.stPre))+'</span><button type="button" class="stn" data-sn="1">'+esc(left3?T.stNext:T.stDone)+'</button></div>':'<p class="sto">'+esc(T.stNote)+'</p>')+(open&&!left3?chBtn("dsh stw",(HDX.CX[L]||HDX.CX.en).btn):"")+'</div>'}
+// كلام التحدّي فوق المنصة: القيم جاية من الرابط، إذن تتكتب كنص (textContent) وعمرها ما تدخل في HTML
+function chFill(el,m){if(!CH||!m)return;var k=m.s+":"+m.e;if(!Object.prototype.hasOwnProperty.call(CH.p,k))return;
+ var fr=CH.p[k],r=HDX.get(DS,m),X=HDX.CX[L]||HDX.CX.en,s=HDX.chScore(DS,CH),set=function(c,t){var e=el.querySelector(c);if(e)e.textContent=t};
+ set(".sth span:last-child",X.h+" · "+X.prog(Math.min(s.n,s.mine+(r?0:1)),s.n));
+ if(r)set(".stq",fr===r.k?X.same:X.diff(fr==="home"?m.h:fr==="away"?m.a:T.draw));else set(".sto",X.hid);set(".stw",X.back)}
 function more3(){return chOpen().length>0||(stagePicked()<STMAX&&stagePool().length>0)}
 // رأس الصفحة + المنصة + شريط الأرقام: أرقام اليوم الحقيقية برك
 // hadaf_today يرجّع 120 ماتش بالكثير (sql/052): كي نوصلو للحد نكتبو «120+» بلاصة ما نقولو هادو كامل
@@ -226,7 +231,7 @@ function arena(){var el=$("#arena"),h1=$("#h1"),tr=$("#trustn");if(!el)return;
  var n=data.length,sd=data.filter(function(m){return m.p}).length,lv=data.filter(function(m){return m.st==="in"}).length;
  if(h1)h1.textContent=doff===0?T.today:T.days[DOFF.indexOf(doff)]+" · "+new Date(dz(doff)+"T12:00:00Z").toLocaleDateString(LOC[L]||"en-GB",{day:"numeric",month:"long",timeZone:"UTC"});
  put(tr,'<bdi dir="ltr">'+cnt(n)+'</bdi> '+esc(T.kM)+' · <bdi>'+sd+'</bdi> '+esc(T.kS)+' · ');
- var m=doff===0?stageNow():null;el.hidden=!m;put(el,m?stage(m):"");
+ var m=doff===0?stageNow():null;el.hidden=!m;put(el,m?stage(m):"");chFill(el,m);
  var lb=$("#livebadge");if(lb){lb.hidden=!lv;lb.innerHTML='<span class="dot"></span><span class="t">'+esc(T.liveTag)+' </span><bdi dir="ltr">'+lv+'</bdi>'}
  kpi(n,lv,sd)}
 function kpi(n,lv,sd){var el=$("#kpi");if(!el||!DESK.matches)return;var c=function(v,sub,t,cl){return '<div class="kc '+(cl||"")+'"><b dir="ltr">'+v+(sub?'<small>'+sub+'</small>':"")+'</b><span>'+esc(t)+'</span></div>'};
