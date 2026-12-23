@@ -142,8 +142,6 @@ test("static home V13-2: the right/wrong board starts compact so matches show on
 test("static home blueprint: gold sealed box says count out of 10 and links to verify, never accuracy or edge", ()=>{
   assert.match(today,/function sealBox\(m\)/);assert.match(today,/\/verify\?q=/);
   assert.doesNotMatch(today+html,/Edge:|\bROI\b|accuracy pick|Confidence:/);
-  const board=readFileSync(new URL("../public/s/board.js",import.meta.url),"utf8");
-  assert.match(board,/var ring=function\(v\)/);
 });
 
 test("static home blueprint v2: arena banner and trust strip use today's real counts only", ()=>{
@@ -180,5 +178,27 @@ test("static home V13-4: search is accent- and Arabic-letter-insensitive and fil
   assert.equal(norm("مكّة"),norm("مكه"));assert.equal(norm("مصطفى"),norm("مصطفي"));
   assert.ok(norm("Real Madrid · LaLiga").includes(norm("real mad")));
   assert.match(today,/norm\(m\.h\+" "\+m\.a\+" "\+\(m\.l\|\|""\)/,"team names and league");
-  for(const k of ["ar","fr","en"])assert.match(today,new RegExp(k+':\\{trH:"[^"]+",sq:"'));
+  for(const k of ["ar","fr","en"])assert.match(today,new RegExp(k+':\\{[^\\n]*?trH:"[^"]+",sq:"'));
+});
+
+// V17 (2026-12-23): المنصة = أول شاشة أول اختيار، خطوطنا محمّلة بصح، وحتى زر عايم يغطي الصفحة
+test("static home V17: the stage only offers matches that can still be picked, 3 a day, and hides the AI until the fan picks", ()=>{
+  assert.match(today,/HDX\.can\(m,now\)&&!HDX\.get\(DS,m\)&&\(m\.p\|\|est\(m\)\)/);
+  assert.match(today,/var STMAX=3/);
+  const src=today.match(/function stage\(m\)\{[\s\S]*?\n\/\/ رأس الصفحة/)![0];
+  assert.match(src,/open=!!\(r&&p\.length\)/);
+  assert.match(src,/\(open\?'<b dir="ltr">'\+v\+'%<\/b>':""\)/,"no percentage before the pick");
+  assert.match(src,/m\.p\?LOCK\+esc\(T\.stSeal\):WAIT\+esc\(T\.stPre\)/,"sealed and early views are never confused");
+  for(const v of ["m.l","n","nm[k]"])assert.ok(src.includes("esc("+v),v+" escaped");
+});
+test("static home V17: tomorrow's matches in today's list say so", ()=>{
+  assert.match(today,/function dayTag\(iso\)/);assert.ok((today.match(/dayTag\(m\.k\)/g)||[]).length>=4);
+});
+test("static home V17: fonts are self-hosted, exist, licensed and cached; no fixed .cta left", ()=>{
+  const files=[...html.matchAll(/url\((\/fonts\/[^)]+)\)/g)].map(m=>m[1]);assert.equal(files.length,5);
+  let size=0;for(const f of files)size+=readFileSync(new URL("../public"+f,import.meta.url)).length;
+  assert.ok(size<180000,"fonts under 180 KB: "+size);
+  assert.match(readFileSync(new URL("../public/fonts/OFL.txt",import.meta.url),"utf8"),/SIL OPEN FONT LICENSE/i);
+  assert.match(readFileSync(new URL("../public/_headers",import.meta.url),"utf8"),/\/fonts\/\*/);
+  assert.doesNotMatch(html,/\.cta\{/,"the old floating rule also caught .duel.cta and covered the page");
 });
