@@ -4,7 +4,8 @@ import {currentPlayer} from "@/lib/auth";
 import GroupJoin from "@/components/GroupJoin";
 import {getLang} from "@/lib/lang";
 import {t} from "@/lib/i18n";
-export async function generateMetadata(){return {title:t(await getLang(),"gr.title")}}
+import {basicMeta} from "@/lib/seo";
+export async function generateMetadata(){return basicMeta("/groups",t(await getLang(),"gr.title"))}
 type M={group_id:string;groups:{name:string;code:string;owner:string}|null};
 export default async function Groups(){
   const [me,lang]=await Promise.all([currentPlayer(),getLang()]);
