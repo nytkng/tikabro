@@ -12,6 +12,7 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - run: pip install -q "requests>=2.32"
       - name: Reep register v0 (CC0, frozen June 2026)
         run: curl -sfL --max-time 300 -o people.csv https://raw.githubusercontent.com/withqwerty/reep/main/data/people.csv && wc -l people.csv
       - name: Wikidata names + Commons licences

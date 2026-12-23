@@ -8,7 +8,7 @@
 #   python3 scripts/players_wd.py build people.csv out      (الشبكة: Wikidata + Commons، في GitHub Actions)
 #   python3 scripts/players_wd.py upsert out   (KEY=SUPABASE_SERVICE_KEY, URL)
 #   python3 scripts/players_wd.py upload out   (HF_TOKEN، اختياري)
-import csv, html, http.client, json, os, re, sys, time, urllib.parse
+import csv, html, json, os, re, sys, time, urllib.parse
 
 UA = "HADAF-players/1.0 (https://github.com/nytkng/tikabro; open data, weekly)"
 SPARQL = "https://query.wikidata.org/sparql"
@@ -129,14 +129,10 @@ def https(url, data=None, method=None, headers=None, timeout=90):
     u = urllib.parse.urlsplit(url)
     if u.scheme != "https" or u.hostname not in HOSTS:
         raise ValueError(f"refused url host: {u.hostname}")
-    c = http.client.HTTPSConnection(u.hostname, timeout=timeout)
-    try:
-        c.request(method or ("POST" if data is not None else "GET"), u.path + ("?" + u.query if u.query else ""), body=data,
-                  headers={"User-Agent": UA, **(headers or {})})
-        r = c.getresponse()
-        return r.status, r.read()
-    finally:
-        c.close()
+    import requests  # pip install requests في الـ workflow؛ التحقق من الشهادة مفعّل (الافتراضي)
+    r = requests.request(method or ("POST" if data is not None else "GET"), url, data=data, headers={"User-Agent": UA, **(headers or {})},
+                         timeout=timeout, allow_redirects=False)
+    return r.status_code, r.content
 
 
 def get(url, data=None, tries=4):
