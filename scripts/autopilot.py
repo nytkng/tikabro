@@ -31,6 +31,40 @@ def funnel_lines(raw, today):
     v, p, b = (sum(D.get(str(today - dt.timedelta(days=i)), {}).get(k, 0) for i in range(1, 8)) for k in ("visit", "duel_player", "visit_back"))
     if v: head += ["", f"- played / visits, last 7 days: {p}/{v} = {p / v:.1%}", f"- came back / visits, last 7 days: {b}/{v} = {b / v:.1%}"]
     return head + [""]
+# حارس الـ cron (V15 P0-2): خدمات pg_cron اللي طاحت ولا فاتت 5 ثواني في 24 ساعة (sql/062، مفتاح الخادم برك)
+def cron_lines(raw, size_raw=""):
+    try: rows = json.loads(raw)
+    except Exception: rows = None
+    head = ["## Background jobs (pg_cron, last 24 h)"]
+    if isinstance(rows, dict) and rows.get("skip"):
+        return head + [f"- not checked: {rows['skip']}", ""]
+    if isinstance(rows, dict) and rows.get("code") == "PGRST202":  # sql/062 مازال ما تطبقش
+        return head + ["- not live yet: apply sql/062", ""]
+    if not isinstance(rows, list):  # 401، 500، JSON مكسور… نقولو الكود برك، ماشي الرسالة كاملة
+        code = rows.get("code") or str(rows.get("message", ""))[:60] if isinstance(rows, dict) else "unreadable reply"
+        return head + [f"- check failed: {code}", ""]
+    n = lambda r, k: int(r.get(k) or 0)
+    act = [r for r in rows if r.get("active")]
+    runs, bad, slow = (sum(n(r, k) for r in act) for k in ("runs", "failed", "slow"))
+    busy = sum(n(r, "total_s") for r in act)
+    head.append(f"- {len(act)} active jobs, {runs} runs, **{bad} failed, {slow} slower than 5 s** (V15 goal: 0 and 0)" + (f", {busy} s of database time" if busy else ""))
+    idle = [r["jobname"] for r in act if n(r, "runs") == 0 and r.get("schedule", "").count("*") >= 3]
+    if idle: head.append("- daily or more frequent jobs that did not run at all: " + ", ".join(idle))
+    try:
+        z = json.loads(size_raw) if size_raw else None
+        if isinstance(z, dict) and z.get("bytes"):
+            mb = lambda b: f"{int(b) / 1048576:.0f} MB"
+            head.append(f"- run history: about {int(z.get('rows') or 0):,} rows, {mb(z['bytes'])}" + (f" of a {mb(z['db_bytes'])} database" if z.get("db_bytes") else ""))
+    except Exception:
+        pass
+    show = [r for r in act if n(r, "failed") or n(r, "slow")]
+    top = [r for r in act if r not in show][:max(0, 5 - len(show))]
+    if show or top:
+        head += ["", "| job | schedule | runs | failed | > 5 s | avg ms | max ms | total s | last error |", "|---|---|---:|---:|---:|---:|---:|---:|---|"]
+        for r in show + top:
+            err = (r.get("last_error") or "").replace("|", "/").replace("\n", " ").strip()
+            head.append(f"| {'⚠️ ' if r in show else ''}{r['jobname']} | `{r.get('schedule', '')}` | {n(r, 'runs')} | {n(r, 'failed')} | {n(r, 'slow')} | {n(r, 'avg_ms')} | {n(r, 'max_ms')} | {n(r, 'total_s')} | {err} |")
+    return head + [""]
 today = dt.datetime.now(dt.timezone(dt.timedelta(hours=1))).date()
 frm, to = today - dt.timedelta(days=7), today - dt.timedelta(days=1)
 out = [f"# Autopilot report {today}", ""]
@@ -78,6 +112,7 @@ try:
 except Exception:
     pass
 out += funnel_lines(read("funnel.json"), today)
+out += cron_lines(read("cron.json"), read("cron_size.json"))
 facts = "\n".join(out)
 # الموديل المجاني: شواذ + أفكار، بالقواعد تاع hadaf-core
 rules = open(".claude/skills/hadaf-core/SKILL.md").read()[:3500]

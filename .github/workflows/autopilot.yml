@@ -20,6 +20,14 @@ jobs:
           wc -l p.csv
           curl -s --max-time 30 -X POST "https://tyhlxkcyyysyabkyyxtb.supabase.co/rest/v1/rpc/hadaf_wishes" -H "apikey: sb_publishable_Xw5FDIZ_M4iWlNu6yYbW4w_BNq_zD_0" -H "Content-Type: application/json" -d '{"p_days":30}' -o wishes.json || echo '[]' > wishes.json
           curl -s --max-time 30 -X POST "https://tyhlxkcyyysyabkyyxtb.supabase.co/rest/v1/rpc/hadaf_funnel" -H "apikey: sb_publishable_Xw5FDIZ_M4iWlNu6yYbW4w_BNq_zD_0" -H "Content-Type: application/json" -d '{"p_days":15}' -o funnel.json || echo '[]' > funnel.json
+      - name: Cron health (sql/062, service key from secrets, never printed)
+        env: {KEY: "${{ secrets.SUPABASE_SERVICE_KEY }}"}
+        run: |
+          if [ -z "${KEY:-}" ]; then echo '{"skip":"secret SUPABASE_SERVICE_KEY is missing"}' > cron.json; exit 0; fi
+          U=https://tyhlxkcyyysyabkyyxtb.supabase.co/rest/v1/rpc
+          curl -s --max-time 30 -X POST "$U/hadaf_cron_health" -H "apikey: $KEY" -H "Authorization: Bearer $KEY" -H "Content-Type: application/json" -d '{"p_hours":24}' -o cron.json || echo '{"skip":"cron health fetch failed"}' > cron.json
+          curl -s --max-time 30 -X POST "$U/hadaf_cron_size" -H "apikey: $KEY" -H "Authorization: Bearer $KEY" -H "Content-Type: application/json" -d '{}' -o cron_size.json || : > cron_size.json
+          wc -c cron.json cron_size.json
       - name: Facts
         run: python3 scripts/autopilot.py facts
       - name: Ask GitHub Models (free tier)
