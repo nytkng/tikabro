@@ -70,7 +70,10 @@ def page(t, lic, by="<a href='x'>Jane</a> Doe", r=""):
   return {"title":"File:"+t,"imageinfo":[{"thumburl":th,"descriptionurl":"https://commons.wikimedia.org/wiki/File:"+t,"extmetadata":{"LicenseShortName":{"value":lic},"Artist":{"value":by},"Restrictions":{"value":r}}}]}
 I = W.parse_commons({"query":{"pages":[page("Riyad Mahrez.jpg","CC BY-SA 4.0"),page("A.jpg","CC BY-NC 2.0"),page("B.jpg","CC BY 2.0",r="personality"),page("C.jpg","CC BY 2.0",by=""),page("D.jpg","CC0",by=""),dict(page("E.jpg","CC BY 2.0"), imageinfo=[dict(page("E.jpg","CC BY 2.0")["imageinfo"][0], thumburl=th+"%D0%9E"*60)])]}})
 rows, n = W.build_rows(m, L, I)
-print(json.dumps({"why":W.WHY,"m":m,"clash":clash,"L":L,"I":sorted(I),"by":I["Riyad Mahrez.jpg"]["by"],"rows":rows,"n":n}, ensure_ascii=False))`));
+T = [W.thumb({"url":"https://upload.wikimedia.org/wikipedia/commons/8/84/ATL-Lodi.jpg?utm_source=x","width":2000}),
+     W.thumb({"url":"https://upload.wikimedia.org/wikipedia/commons/7/7b/Small.jpg?utm_source=x","width":120}),
+     W.thumb({"thumburl":"https://upload.wikimedia.org/a/b.jpg?utm=1"})]
+print(json.dumps({"T":T,"why":W.WHY,"m":m,"clash":clash,"L":L,"I":sorted(I),"by":I["Riyad Mahrez.jpg"]["by"],"rows":rows,"n":n}, ensure_ascii=False))`));
   assert.deepEqual(o.m, { "10": "Q1", "12": "Q9", "13": "Q7" }); assert.equal(o.clash, 1);
   assert.deepEqual(o.L.Q1, { ar: "رياض محرز", file: "Riyad Mahrez.jpg", en: "Riyad Mahrez" }); assert.deepEqual(o.L.Q9, {});
   assert.deepEqual(o.I, ["D.jpg", "Riyad Mahrez.jpg"]); assert.deepEqual(o.why, { ok: 2, licence: 1, restricted: 1, author: 1, long_url: 1 }); assert.equal(o.by, "Jane Doe");
