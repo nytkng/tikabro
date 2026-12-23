@@ -27,7 +27,8 @@ jobs:
           U=https://tyhlxkcyyysyabkyyxtb.supabase.co/rest/v1/rpc
           curl -s --max-time 30 -X POST "$U/hadaf_cron_health" -H "apikey: $KEY" -H "Authorization: Bearer $KEY" -H "Content-Type: application/json" -d '{"p_hours":24}' -o cron.json || echo '{"skip":"cron health fetch failed"}' > cron.json
           curl -s --max-time 30 -X POST "$U/hadaf_cron_size" -H "apikey: $KEY" -H "Authorization: Bearer $KEY" -H "Content-Type: application/json" -d '{}' -o cron_size.json || : > cron_size.json
-          wc -c cron.json cron_size.json
+          curl -s --max-time 30 -X POST "$U/hadaf_shadow_score" -H "apikey: $KEY" -H "Authorization: Bearer $KEY" -H "Content-Type: application/json" -d '{"p_days":30}' -o shadow.json || : > shadow.json
+          wc -c cron.json cron_size.json shadow.json
       - name: Facts
         run: python3 scripts/autopilot.py facts
       - name: Ask GitHub Models (free tier)

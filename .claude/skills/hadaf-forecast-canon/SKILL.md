@@ -13,7 +13,7 @@ Full notes, citations and sources: `docs/research/2026-12-16-forecast-canon.md` 
 - **Goals are close to Poisson** (Maher 1982); team strength = attack × defence, **fitted jointly against opponents**, not raw ratios.
 - **Dixon–Coles (1997)**: correct the low scores (rho) and **down-weight old matches** (time decay).
 - **Draws are hard** for models and bookmakers alike (bivariate Poisson, Karlis–Ntzoufras): treat a draw as a calibration problem, never as a headline pick.
-- **Ratings (Elo, ClubElo, pi-ratings)** add opponent-adjusted signal; in our own backtest pi beat Elo by a little (`docs/BACKTEST_PI.md`).
+- **Ratings (Elo, ClubElo, pi-ratings)** add opponent-adjusted signal; in our own backtest pi beat Elo by a little (`docs/BACKTEST_PI.md`). On live sealed matches (23/12) a 50/50 pi + current-model ensemble beat the current model by 0.0054 Brier on 1,662 OOS soccer matches; it runs in shadow (`sql/065`) until it wins on ≥ 500 new ones.
 - **Home advantage is not a constant**: it shrank without crowds (the COVID natural experiment), mostly through referee bias. It varies by league.
 - **Score with proper rules**: log loss and Brier reward honest probabilities; **hit rate does not** (Gneiting & Raftery). RPS is the football papers' choice (Constantinou & Fenton 2012).
 - **Markets are very efficient in big leagues**; a model pooled with the de-vigged closing price can get zero weight there. Our edge is likelier in thinly covered leagues. Simple de-vig leaves a favourite–longshot bias: use Shin or power de-vig for the yardstick.

@@ -65,6 +65,20 @@ def cron_lines(raw, size_raw=""):
             err = (r.get("last_error") or "").replace("|", "/").replace("\n", " ").strip()
             head.append(f"| {'⚠️ ' if r in show else ''}{r['jobname']} | `{r.get('schedule', '')}` | {n(r, 'runs')} | {n(r, 'failed')} | {n(r, 'slow')} | {n(r, 'avg_ms')} | {n(r, 'max_ms')} | {n(r, 'total_s')} | {err} |")
     return head + [""]
+# نماذج الخفا (V19 Loop A، sql/065): pi-ratings يتختم قبل الماتش ويتقاس قدّام المنشور على نفس الماتشات
+def shadow_lines(raw):
+    try: rows = json.loads(raw) if raw else None
+    except Exception: rows = None
+    head = ["## Shadow models (sealed before kick-off, not published, last 30 days)"]
+    if not isinstance(rows, list):
+        return head + ["- not live yet: apply sql/065", ""]
+    if not rows: return head + ["- no settled shadow prediction yet", ""]
+    head += ["| model | n | Brier shadow | Brier published | hit shadow | hit published | gate (n ≥ 500 and Brier lower) |", "|---|---:|---:|---:|---:|---:|---|"]
+    for r in rows:
+        n, bs, bl = int(r.get("n") or 0), float(r.get("brier_shadow") or 0), float(r.get("brier_live") or 0)
+        gate = "PASS → open a promotion PR" if n >= 500 and bs < bl - 0.003 else ("waiting for data" if n < 500 else "not better")
+        head.append(f"| {r.get('model')} | {n} | {bs:.4f} | {bl:.4f} | {float(r.get('hit_shadow') or 0):.1%} | {float(r.get('hit_live') or 0):.1%} | {gate} |")
+    return head + [""]
 today = dt.datetime.now(dt.timezone(dt.timedelta(hours=1))).date()
 frm, to = today - dt.timedelta(days=7), today - dt.timedelta(days=1)
 out = [f"# Autopilot report {today}", ""]
@@ -113,6 +127,7 @@ except Exception:
     pass
 out += funnel_lines(read("funnel.json"), today)
 out += cron_lines(read("cron.json"), read("cron_size.json"))
+out += shadow_lines(read("shadow.json"))
 facts = "\n".join(out)
 # الموديل المجاني: شواذ + أفكار، بالقواعد تاع hadaf-core
 rules = open(".claude/skills/hadaf-core/SKILL.md").read()[:3500]
