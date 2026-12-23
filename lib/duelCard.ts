@@ -26,6 +26,16 @@ export function parsePicks(q: string | null | undefined, max = MAX): Pk[] {
   return out;
 }
 
+// رابط التحدّي (?c=، فكرة 029): نفس شكل HD.pack في public/s/duel.js. بطاقة الدعوة تورّي الماتشات برك، عمرها ما تورّي اختيارات المرسل
+export function unpackCode(c: string | null | undefined): Pk[] {
+  if (!c || !/^[A-Za-z0-9_-]{8,320}$/.test(c)) return [];
+  try { return parsePicks(atob(c.replace(/-/g, "+").replace(/_/g, "/"))); } catch { return []; }
+}
+export const INV: Record<Lang, { title: string; sub: string; cta: string }> = {
+  ar: { title: "تقدر تغلبني؟", sub: "جاوب نتا الأول، ومن بعد تشوف واش اخترت أنا", cta: "شكون يربح؟ بلا تسجيل" },
+  fr: { title: "Tu peux me battre ?", sub: "Réponds d'abord, tu verras mes choix après", cta: "Qui gagne ? Sans inscription" },
+  en: { title: "Can you beat me?", sub: "Answer first, then you'll see my picks", cta: "Who wins? No sign-up" },
+};
 // نفس argmax تاع public/s/duel.js: التعادل غير في الرياضات بثلاث نتائج
 export function aiPick(p: PRow, sport: string): K | null {
   if (p.p_home == null || p.p_away == null) return null;
