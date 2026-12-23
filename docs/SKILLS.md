@@ -47,3 +47,5 @@ agentskills.io (spec + validator `skills-ref`), github.com/agentskills/agentskil
 
 ## Specialist agents (`.claude/agents/`, since V12)
 Subagents the main agent can call for one narrow job, each loading its skills first: `hadaf-forecaster` (one model experiment, walk-forward, never ships alone), `hadaf-ux-critic` (390 px review, ranked fixes, no edits), `hadaf-data-scout` (licence check → a `DATA_SOURCES.md` row). They learn by writing results to `docs/EXPERIMENTS.md`, `docs/DATA_SOURCES.md` and the research files in `docs/research/`.
+
+**V18 (2026-12-23):** `hadaf-architect` decides what the scheduled runs do with no order from the owner. Agents: `hadaf-search-gardener`, `hadaf-loop-engineer`, `hadaf-rival-watch`. Daily watcher without any AI: `.github/workflows/seo-guard.yml`.

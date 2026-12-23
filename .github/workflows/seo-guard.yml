@@ -1,0 +1,30 @@
+# حارس البحث (V18): كل نهار يقرا عيّنة من الموقع الحي كيما Google. كاين عطب = issue وحدة مفتوحة "SEO guard" (تتبدل، ما تتكررش). كلش مليح = تتسكّر وحدها.
+# مجاني، يقرا الموقع برك. باني النهار (hadaf-autopilot) يقرا الـ issue ويصلّح قبل أي حاجة جديدة.
+name: seo-guard
+on:
+  schedule: [{cron: "49 5 * * *"}]
+  workflow_dispatch:
+permissions: {contents: read, issues: write}
+concurrency: {group: seo-guard}
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with: {sparse-checkout: scripts, sparse-checkout-cone-mode: true}
+      - name: Read the live site
+        id: g
+        run: |
+          if node scripts/seo_guard.mjs > report.md; then echo "ok=1" >> "$GITHUB_OUTPUT"; else echo "ok=0" >> "$GITHUB_OUTPUT"; fi
+          cat report.md | tee -a "$GITHUB_STEP_SUMMARY"
+          test -s report.md
+      - name: One issue, updated in place
+        env: {GH_TOKEN: "${{ github.token }}", REPO: "${{ github.repository }}", OK: "${{ steps.g.outputs.ok }}"}
+        run: |
+          set -e
+          n=$(gh issue list -R "$REPO" --state open --search "SEO guard in:title" --json number --jq '.[0].number // empty')
+          if [ "$OK" = "1" ]; then
+            if [ -n "$n" ]; then gh issue close -R "$REPO" "$n" --comment "All good again."; fi
+          elif [ -n "$n" ]; then gh issue edit -R "$REPO" "$n" --body-file report.md
+          else gh issue create -R "$REPO" --title "SEO guard: needs a fix" --body-file report.md; fi
