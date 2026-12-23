@@ -18,7 +18,8 @@ import ArenaRecord from "@/components/ArenaRecord";
 import ErrorLedger from "@/components/ErrorLedger";
 import AiVsCrowd from "@/components/AiVsCrowd";
 import DayHeat,{type Day} from "@/components/charts/DayHeat";
-import {basicMeta} from "@/lib/seo";
+import {basicMeta,SITE_URL} from "@/lib/seo";
+import {badgeSnippet} from "@/lib/badge";
 export async function generateMetadata(){return basicMeta("/ai",t(await getLang(),"ai.title"))}
 type S={grp:string;k:string;n:number;hits:number;brier:number|null;logloss:number|null;crowd_cnt:number;crowd_brier:number|null;model_brier_c:number|null};
 type W={match_id:string;league:string|null;home:string;away:string;pick:string;outcome:string;prob:number;home_logo:string|null;away_logo:string|null;score_h:number|null;score_a:number|null};
@@ -267,6 +268,14 @@ export default async function AI({searchParams}:{searchParams:Promise<{all?:stri
     <ol className="list-decimal ps-5 text-sm text-mute leading-7 flex flex-col gap-1">
      {(["ai.how1","ai.how2","ai.how3","ai.how4"] as const).map(k=><li key={k}>{T(k)}</li>)}
     </ol>
+   </section>
+   {/* شارة «سجل هدف» لمواقع الناس (روابط حقيقية بلا سبام) */}
+   <section id="badge" className={card}>
+    <h2 className="text-lg font-semibold text-white mb-1">{T("bd.title")}</h2>
+    <p className="text-sm text-mute mb-3 leading-7">{T("bd.note")}</p>
+    <img src={`/api/badge?l=${lang}&d=30`} width={360} height={72} alt={T("bd.title")} className="max-w-full h-auto"/>
+    <textarea readOnly dir="ltr" rows={3} aria-label={T("bd.copy")} className="mt-3 w-full rounded-xl bg-s2 border border-line p-3 text-[12px] text-ink font-mono" value={badgeSnippet(SITE_URL,lang,30)}/>
+    <p className="text-[11px] text-mute mt-1">{T("bd.copy")}</p>
    </section>
   </div>);
 }
