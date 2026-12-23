@@ -4,7 +4,9 @@ import {indLabel,IND_SPORTS,indCalendar,isIndSport,listIndEvents,tourLabel} from
 import {getLang} from "@/lib/lang";
 import {t,dirOf,locOf,type Lang} from "@/lib/i18n";
 
+import {basicMeta} from "@/lib/seo";
 export const dynamic="force-dynamic";
+export async function generateMetadata({params}:{params:Promise<{sport:string}>}){const {sport}=await params;const lang=await getLang();return isIndSport(sport)?basicMeta(`/individual/${sport}`,indLabel(sport,lang)):{robots:{index:false}}}
 
 const fmt=(s:string|null|undefined,l:Lang)=>s?new Date(s).toLocaleDateString(locOf(l),{day:"numeric",month:"long",timeZone:"Africa/Algiers"}):"";
 const fmtDT=(s:string|null|undefined,l:Lang)=>s?new Date(s).toLocaleString(locOf(l),{weekday:"long",day:"numeric",month:"long",hour:"2-digit",minute:"2-digit",hour12:false,timeZone:"Africa/Algiers"}):"";

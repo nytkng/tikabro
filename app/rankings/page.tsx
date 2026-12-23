@@ -6,7 +6,8 @@ import Crest from "@/components/Crest";
 import {arLeague} from "@/lib/arabic";
 import {getLang} from "@/lib/lang";
 import {t as tr} from "@/lib/i18n";
-export async function generateMetadata(){return {title:tr(await getLang(),"rk.title")}}
+import {basicMeta} from "@/lib/seo";
+export async function generateMetadata(){return basicMeta("/rankings",tr(await getLang(),"rk.title"))}
 const SPORTS=[["soccer","rk.soccer"],["basketball","rk.basketball"],["hockey","rk.hockey"],["football","rk.football"],["baseball","rk.baseball"],["rugby","rk.rugby"]] as const;
 const TABS=[["men","rk.men"],["women","rk.women"],["college","rk.college"],["all","rk.all"]] as const;
 type T={key:string;team:string;elo:number;n:number};

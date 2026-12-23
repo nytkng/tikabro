@@ -18,7 +18,8 @@ import ArenaRecord from "@/components/ArenaRecord";
 import ErrorLedger from "@/components/ErrorLedger";
 import AiVsCrowd from "@/components/AiVsCrowd";
 import DayHeat,{type Day} from "@/components/charts/DayHeat";
-export async function generateMetadata(){return {title:t(await getLang(),"ai.title")}}
+import {basicMeta} from "@/lib/seo";
+export async function generateMetadata(){return basicMeta("/ai",t(await getLang(),"ai.title"))}
 type S={grp:string;k:string;n:number;hits:number;brier:number|null;logloss:number|null;crowd_cnt:number;crowd_brier:number|null;model_brier_c:number|null};
 type W={match_id:string;league:string|null;home:string;away:string;pick:string;outcome:string;prob:number;home_logo:string|null;away_logo:string|null;score_h:number|null;score_a:number|null};
 type R={match_id:string;league:string|null;model_version:string|null;home:string;away:string;outcome:string|null;hit:boolean|null;p_home:number;p_draw:number|null;p_away:number;crowd_home:number|null;crowd_draw:number|null;crowd_away:number|null;crowd_n:number|null};

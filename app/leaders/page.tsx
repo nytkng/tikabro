@@ -3,7 +3,8 @@ import {db} from "@/lib/db";
 import {getLang} from "@/lib/lang";
 import {t} from "@/lib/i18n";
 import {currentPlayer} from "@/lib/auth";
-export async function generateMetadata(){return {title:t(await getLang(),"ld.title")}}
+import {basicMeta} from "@/lib/seo";
+export async function generateMetadata(){return basicMeta("/leaders",t(await getLang(),"ld.title"))}
 type Row={nick:string;n:number;hits:number;points:number};
 type Ai={n:number;hits:number;points:number};
 export default async function Leaders({searchParams}:{searchParams:Promise<{r?:string;s?:string}>}){
