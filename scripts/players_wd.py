@@ -178,7 +178,7 @@ def build(reep_csv, out):
         q = urllib.parse.urlencode({"action": "query", "format": "json", "formatversion": "2", "prop": "imageinfo", "iiprop": "url|extmetadata",
                                     "iiextmetadatafilter": "LicenseShortName|Artist|Restrictions", "iiurlwidth": "160",
                                     "titles": "|".join("File:" + f for f in files[i:i + 50]), "maxlag": "5"})
-        images.update(parse_commons(get(COMMONS + "?" + q)))
+        images.update(parse_commons(get(COMMONS, q.encode())))
         time.sleep(0.5)
     rows, n = build_rows(xref, labels, images)
     os.makedirs(out, exist_ok=True)
