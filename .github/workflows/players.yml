@@ -1,4 +1,4 @@
-# أسماء اللاعبين بالعربية وصورهم الحرّة (V18): Reep (CC0) + Wikidata (CC0) + Commons (رخصة كل صورة).
+# أسماء اللاعبين بالعربية وصورهم الحرّة (V19): Reep (CC0) + Wikidata (CC0) + Commons (رخصة كل صورة).
 # كل سيمانة: يبني players.jsonl، يكتبو في Supabase players_wd (sql/063، upsert، ما يمسح والو)، ونسخة عمومية في Hugging Face.
 name: players
 on:

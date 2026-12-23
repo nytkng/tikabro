@@ -127,7 +127,7 @@ test("week recap: no page for thin leagues or weeks older than the data window",
 });
 
 test("week recap: escaped, linked from match pages, index and sitemap with real lastmod", ()=>{
-  const out=mkdtempSync(join(tmpdir(),"seo-"));build(wrows,{out,now:WNOW});
+  const out=mkdtempSync(join(tmpdir(),"seo-"));build(wrows,{out,now:WNOW,gate:false});
   const en=readFileSync(join(out,"en/w/uefa-champions-league-2026-w50.html"),"utf8");
   assert.doesNotMatch(en,/<b>x<\/b>/);assert.match(en,/&lt;b&gt;x&lt;\/b&gt;/);
   const mp=readFileSync(join(out,"en/m/barcelona-vs-manchester-city-prediction-2026-12-08.html"),"utf8");

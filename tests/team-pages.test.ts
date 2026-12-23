@@ -68,7 +68,7 @@ const teams=[team("364","Liverpool",men),team("666","<img src=x onerror=alert(1)
 
 test("build: a page per team in 7 languages, honest record, sitemap rows", ()=>{
   const out=mkdtempSync(join(tmpdir(),"team-"));
-  const r=build(seoRows,{out,now:NOW,teams});
+  const r=build(seoRows,{out,now:NOW,teams,gate:false});
   assert.equal(r.teams,2);
   for(const L of LANGS)assert.ok(existsSync(join(out,L,"t","liverpool.html")),L);
   const en=readFileSync(join(out,"en/t/liverpool.html"),"utf8");

@@ -38,6 +38,17 @@ export const WEEK_MAX=80,WEEK_MIN=4;
 export const FEED_LANGS=["en","ar"],FEED_LEAGUES=60,FEED_MIN=4,FEED_ENTRIES=100;
 const FEED_FILES=FEED_LANGS.length*(FEED_LEAGUES+1);
 const BIG=new Set(["uefa.champions","uefa.europa","uefa.europa.conf","eng.1","esp.1","ita.1","ger.1","fra.1","alg.1","caf.champions","caf.confed","caf.nations","fifa.world","nba","nfl","ufc"]);
+// ── بوابة الجودة (V18، 2026-12-23) ─────────────────────────────────────────
+// Google يعاقب المواقع اللي تولّد آلاف الصفحات بنفس القالب باش تبان في البحث (scaled content abuse). كنا نبعثولو كلش (≈ 11,000 رابط).
+// القاعدة دركا: الصفحة تتبنى ديما للزائر (روابط الموقع ما تتكسرش)، بصح ما تدخلش للبحث غير كي عندها حاجة ما كانش عند غيرنا:
+//  ماتش  = دوري كبير والتوقع مختوم، ولا يبدا في 72 ساعة الجاية
+//  أسبوع = 10 توقعات محسومة ولا أكثر (حصيلة حقيقية)   ·   فريق = 20 توقع محسوم ولا أكثر
+// الباقي: noindex,follow وبرّا الـ sitemap (وبرّا IndexNow لأنه يقرا منها). باش نرجعو كيما قبل: SEO_GATE=off (متغير في الـ build)
+export const GATE={hours:72,week:10,team:20};
+const IDX_LG=new Set([...BIG,"ksa.1","nhl"]);
+export const idxMatch=(m,now)=>(IDX_LG.has(m.sl)&&(m.sealed||(Date.parse(m.k)>now&&Date.parse(m.k)-now<=GATE.hours*36e5)));
+export const idxWeek=x=>x.s>=GATE.week;
+export const idxTeam=x=>x.n>=GATE.team;
 // الأسبوع ISO من نهار الجزائر "YYYY-MM-DD": {y,w,mon,sun}
 export function isoWeek(d){const t=new Date(d+"T00:00:00Z"),dw=(t.getUTCDay()+6)%7,mon=new Date(t.getTime()-dw*864e5),th=new Date(mon.getTime()+3*864e5);
   const y=th.getUTCFullYear(),w=1+Math.floor((th-Date.UTC(y,0,1))/864e5/7);
@@ -189,11 +200,11 @@ h2{font:800 18px/1.3 "Cairo",sans-serif;margin:18px 0 8px}.qvb{display:flex;gap:
 
 // مدة الحدث في التقويم (idea 011): تقريبية حسب الرياضة، باش التذكير يغطي الماتش
 function calMins(m){const x=m.sl||"";return m.s==="soccer"||m.s==="rugby"?120:x==="nfl"||x==="college-football"||x==="mlb"?210:x==="nhl"?165:x==="ufc"?240:150}
-function shell(L,{title,desc,canon,alts,body,ld,noVote=false,feed=null}){const t=T[L];
+function shell(L,{title,desc,canon,alts,body,ld,noVote=false,feed=null,index=true}){const t=T[L];
   const hl=alts?LANGS.map(x=>`<link rel="alternate" hreflang="${x}" href="${esc(alts[x])}">`).join("")+`<link rel="alternate" hreflang="x-default" href="${esc(alts.en)}">`:"";
   return `<!doctype html><html lang="${L}" dir="${t.dir}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; connect-src https://tyhlxkcyyysyabkyyxtb.supabase.co; img-src 'self' https://a.espncdn.com https://r2.thesportsdb.com https://www.thesportsdb.com; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-<title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><link rel="canonical" href="${esc(canon)}">${hl}${feed?`<link rel="alternate" type="application/atom+xml" title="HADAF feed" href="${esc(feed)}">`:""}
+${index?"":`<meta name="robots" content="noindex,follow">\n`}<title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><link rel="canonical" href="${esc(canon)}">${hl}${feed?`<link rel="alternate" type="application/atom+xml" title="HADAF feed" href="${esc(feed)}">`:""}
 <meta property="og:type" content="website"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${esc(canon)}">
 <meta property="og:image" content="${SITE}/opengraph-image"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#0B0C09"><link rel="icon" href="/icons/icon-192.png">
 ${ld?`<script type="application/ld+json">${JSON.stringify(ld).replace(/</g,"\\u003c")}</script>`:""}<style>${CSS}</style>${ld&&!noVote?'<script src="/s/vote.js" defer></script>':""}</head><body><div class="w">
@@ -308,7 +319,8 @@ export function prepTeams(raw,{now=Date.now()}={}){
 // رابط الفيد في <head> تاع الصفحة: العربية للعربية، الإنجليزية لباقي اللغات
 const feedHref=(L,slug)=>slug?fUrl(FEED_LANGS.includes(L)?L:"en",slug):null;
 
-export function build(rows,{out=OUT,now=Date.now(),tiers=null,teams=null}={}){
+export function build(rows,{out=OUT,now=Date.now(),tiers=null,teams=null,gate=true}={}){
+  const iM=m=>!gate||idxMatch(m,now),iW=x=>!gate||idxWeek(x),iT=x=>!gate||idxTeam(x);
   for(const L of LANGS)for(const d of ["m","w","t"])rmSync(join(out,L,d),{recursive:true,force:true});
   const ms=rows.filter(m=>m&&m.e&&m.h&&m.a&&m.k).map(m=>{const three=!!THREE[m.s],sealed=!!m.p,p=sealed?m.p.map(x=>+x||0):prelim(m);return {...m,three,sealed,pp:p}})
     .filter(m=>m.pp); // ماكانش صفحة بلا رقم: ماشي محتوى فارغ
@@ -320,7 +332,7 @@ export function build(rows,{out=OUT,now=Date.now(),tiers=null,teams=null}={}){
   // حصيلة الدوري الصادقة (آخر 10 أيام) من نفس البيانات
   const lg={};for(const m of ms)if(m.sealed&&m.o){const k=m.sl||m.l;lg[k]??={w:0,n:0};lg[k].n++;if(m.hit===true||(m.hit==null&&m.o===["home","draw","away"][am(m.pp,m.three)]))lg[k].w++}
   const used=new Set(),urls=[];
-  for(const m of ms){const d=dayDZ(m.k),hs=slugify(m.h)||"home",as=slugify(m.a)||"away";m.d=d;m.u={};
+  for(const m of ms){const d=dayDZ(m.k),hs=slugify(m.h)||"home",as=slugify(m.a)||"away";m.d=d;m.u={};m.ix=iM(m);
     for(const L of LANGS){let s=T[L].slug(hs,as,d);if(used.has(L+s))s+="-"+slugify(m.e);used.add(L+s);m.u[L]=`/${L}/m/${s}`}}
   const byLeague={};for(const m of ms)(byLeague[m.sl||m.l]??=[]).push(m);
   // صفحات الفرق: رابط ثابت /{L}/t/{slug}؛ اسم مكرر في رياضة أخرى ياخذ لاحقة الرياضة
@@ -382,15 +394,15 @@ ${m.cr&&m.cn>=3?`<tr><td>${esc(t.crowd)} (<bdi dir="ltr">${+m.cn}</bdi> ${esc(t.
 <h2>${esc(t.faq2)}</h2><p>${esc(t.faq2a)}</p>
 ${others.length?`<h2>${esc(t.more)} ${esc(m.l||"")}</h2><ul class="l">${others.map(x=>`<li><a href="${esc(x.u[L])}">${esc(x.h)} – ${esc(x.a)}</a> <small><bdi dir="ltr">${esc(x.d)}</bdi></small></li>`).join("")}</ul>`:""}`;
       const ld=[{"@context":"https://schema.org","@type":"SportsEvent",name:`${m.h} vs ${m.a}`,startDate:m.k,sport:m.s,
-        eventStatus:"https://schema.org/EventScheduled",location:{"@type":"Place",name:m.l||m.s},
+        eventStatus:"https://schema.org/EventScheduled",superEvent:{"@type":"SportsEvent",name:m.l||m.s},
         homeTeam:{"@type":"SportsTeam",name:m.h},awayTeam:{"@type":"SportsTeam",name:m.a},url:alts[L]},
         {"@context":"https://schema.org","@type":"FAQPage",mainEntity:[{"@type":"Question",name:t.faq1(m.h,m.a),acceptedAnswer:{"@type":"Answer",text:t.faq1a(pk,p,m.sealed)}},
           {"@type":"Question",name:t.faq2,acceptedAnswer:{"@type":"Answer",text:t.faq2a}}]}];
       const f=join(out,m.u[L].slice(1)+".html");mkdirSync(join(f,".."),{recursive:true});
-      writeFileSync(f,shell(L,{title:t.title(m.h,m.a,m.l||"",dl),desc:t.desc(m.h,m.a,m.l||"",dl,pk,p,m.sealed),canon:alts[L],alts,body,ld,feed:feedHref(L,FD.slugs[m.sl||m.l])}));files++}
+      writeFileSync(f,shell(L,{title:t.title(m.h,m.a,m.l||"",dl),desc:t.desc(m.h,m.a,m.l||"",dl,pk,p,m.sealed),canon:alts[L],alts,body,ld,index:m.ix,feed:feedHref(L,FD.slugs[m.sl||m.l])}));files++}
     // lastmod صادق: ماتش كمل = وقت النتيجة تقريبا (الانطلاق + 3 سوايع)، غير هكا = وقت هاد الـ build (الصفحة تبدلت)
     const done=m.st==="post"||(m.o&&m.sh!=null),ko=Date.parse(m.k);
-    urls.push({u:m.u,k:m.k,lm:done&&Number.isFinite(ko)?Math.min(now,ko+3*3600e3):now})}
+    if(m.ix)urls.push({u:m.u,k:m.k,lm:done&&Number.isFinite(ko)?Math.min(now,ko+3*3600e3):now})}
   // صفحات الأسبوع: جدول كل ماتش مختوم، وقت الختم، النتيجة، ✓/✗/⏳ (التوقع الأولي ما يتحسبش أبدا)
   for(const x of weeks){const alts=Object.fromEntries(LANGS.map(L=>[L,SITE+x.u[L]]));
     for(const L of LANGS){const t=T[L],w=W[L],dm={day:"numeric",month:"short"};
@@ -411,9 +423,9 @@ ${more.length?`<h2>${esc(w.recaps)}</h2><ul class="l">${more.map(y=>`<li><a href
 <h2>${esc(t.faq2)}</h2><p>${esc(t.faq2a)}</p>`;
       const ld={"@context":"https://schema.org","@type":"ItemList",name:w.h1(x.l,x.w),url:alts[L],numberOfItems:x.n,
         itemListElement:x.ms.map((m,j)=>({"@type":"ListItem",position:j+1,item:{"@type":"SportsEvent",name:`${m.h} vs ${m.a}`,startDate:m.k,sport:m.s,url:SITE+m.u[L],
-          homeTeam:{"@type":"SportsTeam",name:m.h},awayTeam:{"@type":"SportsTeam",name:m.a},location:{"@type":"Place",name:m.l||m.s}}}))};
+          homeTeam:{"@type":"SportsTeam",name:m.h},awayTeam:{"@type":"SportsTeam",name:m.a},superEvent:{"@type":"SportsEvent",name:m.l||m.s}}}))};
       const f=join(out,x.u[L].slice(1)+".html");mkdirSync(join(f,".."),{recursive:true});
-      writeFileSync(f,shell(L,{title:w.title(x.l,x.w,x.y),desc:w.desc(x.l,r,x.n,x.h,x.s),canon:alts[L],alts,body,ld,noVote:true,feed:feedHref(L,FD.slugs[x.sl])}));files++}}
+      writeFileSync(f,shell(L,{title:w.title(x.l,x.w,x.y),desc:w.desc(x.l,r,x.n,x.h,x.s),canon:alts[L],alts,body,ld,noVote:true,index:iW(x),feed:feedHref(L,FD.slugs[x.sl])}));files++}}
   // صفحات الفرق: الحصيلة الصادقة (n ظاهر)، الماتش الجاي (مختوم ولا أولي، مكتوب)، آخر 20 توقع مختوم مع وقت الختم و ✓/✗
   for(const x of tms){const alts=Object.fromEntries(LANGS.map(L=>[L,SITE+x.u[L]]));
     const nx=ms.filter(m=>m.s===x.s&&inTeam(m,x)&&!m.o&&m.st!=="post"&&Date.parse(m.k)>now).sort((a,b)=>a.k.localeCompare(b.k))[0];
@@ -440,7 +452,7 @@ ${others.length?`<h2>${esc(tm.teams)} · <bdi>${esc(x.l)}</bdi></h2><ul class="l
 <h2>${esc(t.faq2)}</h2><p>${esc(t.faq2a)}</p>`;
       const ld={"@context":"https://schema.org","@type":"SportsTeam",name:x.t,alternateName:x.dn!==x.t?x.dn:undefined,sport:x.s,url:alts[L],memberOf:{"@type":"SportsOrganization",name:x.l}};
       const fp=join(out,x.u[L].slice(1)+".html");mkdirSync(join(fp,".."),{recursive:true});
-      writeFileSync(fp,shell(L,{title:tm.title(x.dn,x.w,x.n),desc:tm.desc(x.dn,x.w,x.n,pct,f),canon:alts[L],alts,body,ld,noVote:true,feed:feedHref(L,FD.slugs[x.sl])}));files++}}
+      writeFileSync(fp,shell(L,{title:tm.title(x.dn,x.w,x.n),desc:tm.desc(x.dn,x.w,x.n,pct,f),canon:alts[L],alts,body,ld,noVote:true,index:iT(x),feed:feedHref(L,FD.slugs[x.sl])}));files++}}
   // صفحة الفهرس لكل لغة: اليوم أولا، ثم الأيام الجاية، ثم اللي فاتو
   const today=dayDZ(new Date(now).toISOString());
   for(const L of LANGS){const t=T[L],days={};for(const m of ms)(days[m.d]??=[]).push(m);
@@ -456,10 +468,10 @@ ${others.length?`<h2>${esc(tm.teams)} · <bdi>${esc(x.l)}</bdi></h2><ul class="l
   // sitemap خاصة بالصفحات (مع hreflang)
   // الأجدد أولا: أي قارئ يحبس عند حد (IndexNow 10,000) ياخذ اللي تبدل قبل
   const x=[...LANGS.map(L=>({loc:`${SITE}/${L}/m/`,alts:Object.fromEntries(LANGS.map(y=>[y,`${SITE}/${y}/m/`])),lm:now})),
-    ...[...urls,...weeks,...tms].sort((a,b)=>b.lm-a.lm).flatMap(r=>LANGS.map(L=>({loc:SITE+r.u[L],alts:Object.fromEntries(LANGS.map(y=>[y,SITE+r.u[y]])),lm:r.lm})))];
+    ...[...urls,...weeks.filter(iW),...tms.filter(iT)].sort((a,b)=>b.lm-a.lm).flatMap(r=>LANGS.map(L=>({loc:SITE+r.u[L],alts:Object.fromEntries(LANGS.map(y=>[y,SITE+r.u[y]])),lm:r.lm})))];
   writeFileSync(join(out,"sitemap-m.xml"),`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n`+
     x.map(e=>`<url><loc>${esc(e.loc)}</loc><lastmod>${new Date(e.lm).toISOString()}</lastmod>${LANGS.map(y=>`<xhtml:link rel="alternate" hreflang="${y}" href="${esc(e.alts[y])}"/>`).join("")}</url>`).join("\n")+`\n</urlset>\n`);
-  return {matches:ms.length,files,weeks:weeks.length,teams:tms.length,feeds:Object.keys(FD.files).length};
+  return {matches:ms.length,indexed:x.length,files,weeks:weeks.length,teams:tms.length,feeds:Object.keys(FD.files).length};
 }
 
 async function main(){
@@ -475,6 +487,6 @@ async function main(){
   // حصيلة الفرق (sql/054). إذا الدالة مازال ما تطبقتش: بلا صفحات فرق، والباقي يتبنى عادي
   let teams=null;try{const t=await fetch(SUPA+"/rest/v1/rpc/hadaf_teams",{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:"{}",signal:AbortSignal.timeout(30000)});if(t.ok)teams=await t.json()}catch(e){}
   if(process.env.SEO_TEAMS_FIXTURE&&existsSync(process.env.SEO_TEAMS_FIXTURE))teams=JSON.parse(readFileSync(process.env.SEO_TEAMS_FIXTURE,"utf8"));
-  const r=build(rows,{tiers,teams});console.log(`[seo] ${r.matches} matches + ${r.weeks} week recaps + ${r.teams} teams + ${r.feeds} feeds → ${r.files} files${tiers?" (with tier records)":""}`);
+  const r=build(rows,{tiers,teams,gate:process.env.SEO_GATE!=="off"});console.log(`[seo] ${r.matches} matches + ${r.weeks} week recaps + ${r.teams} teams + ${r.feeds} feeds → ${r.files} files, ${r.indexed} in the sitemap${tiers?" (with tier records)":""}`);
 }
 if(import.meta.url===`file://${process.argv[1]}`)main().catch(e=>{console.warn("[seo] failed:",e.message)});

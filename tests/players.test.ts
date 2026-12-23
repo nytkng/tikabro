@@ -1,4 +1,4 @@
-// الوجوه والأسماء (V18): أسماء عربية من Wikidata (CC0) وصور Commons حرّة برك، بالكريدي، وبلا ما يطيح الماتش.
+// الوجوه والأسماء (V19): أسماء عربية من Wikidata (CC0) وصور Commons حرّة برك، بالكريدي، وبلا ما يطيح الماتش.
 import "./_load.ts";
 import { test } from "node:test";
 import assert from "node:assert/strict";

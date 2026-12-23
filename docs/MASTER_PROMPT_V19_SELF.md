@@ -1,8 +1,8 @@
-# HADAF V18: the site that improves itself, with faces and Arabic names
+# HADAF V19: the site that improves itself, with faces and Arabic names
 
 Written 2026-12-23 after the owner asked: *"What can we do 10,000 times better, brand-new ideas, a more premium experience, a big detailed prompt; let the site run and get smarter on its own even without orders; and solve the player names and images problem."*
 
-**Place in the queue.** V15 stays the only queue for P0 (safe and measured). V18 does not replace it: it says *how* the site keeps improving between the owner's messages, and it adds one track (faces and names) that was shipped the same night. Every rule of `hadaf-core` still holds: seal before kick-off, proof before promotion, zero cost, no betting, no secrets, no data deletion without the owner.
+**Place in the queue.** V15 stays the only queue for P0 (safe and measured). V19 does not replace it (nor `MASTER_PROMPT_V18_WORLD.md`, the 100-idea menu written the same night): it says *how* the site keeps improving between the owner's messages, and it adds one track (faces and names) that was shipped the same night. Every rule of `hadaf-core` still holds: seal before kick-off, proof before promotion, zero cost, no betting, no secrets, no data deletion without the owner.
 
 ---
 
@@ -113,7 +113,7 @@ Ordered by how many fans feel them. Each names its number.
 - Supabase: stay under 350 MB; Workers: no new subrequest per page beyond one small DB read for a new feature.
 - The owner does at most one thing per day, with one link.
 
-## 6. Definition of done for V18
+## 6. Definition of done for V19
 - The nightly run picks, builds, proves and logs without being asked, every night, for 14 nights.
 - One model experiment per night logged with its gate verdict.
 - ≥ 50 % of top-league line-ups show at least one Arabic name; faces wherever Commons has a free photo, all credited.

@@ -46,7 +46,7 @@ test("sitemap-m: every URL has an honest lastmod, freshest first, old results no
     {e:"2",s:"soccer",sl:"x",l:"X",k:"2026-12-10T20:00:00+00:00",st:"pre",h:"Next",a:"Game",p:[0.5,0.2,0.3]},
     {e:"3",s:"soccer",sl:"x",l:"X",k:"2026-12-10T08:00:00+00:00",st:"post",h:"Just",a:"Done",sh:0,sa:0,p:[0.4,0.3,0.3],o:"draw"},
   ];
-  const out=mkdtempSync(join(tmpdir(),"seo-"));build(rows,{out,now:NOW});
+  const out=mkdtempSync(join(tmpdir(),"seo-"));build(rows,{out,now:NOW,gate:false});
   const sm=readFileSync(join(out,"sitemap-m.xml"),"utf8"),e=parse(sm);
   assert.ok(e.length>0&&e.every((x:{lm:number|null})=>x.lm!=null),"lastmod on every URL");
   const lm=(s:string)=>e.find((x:{loc:string})=>x.loc.includes(s))!.lm;

@@ -1,5 +1,5 @@
 # 033 — Know the face: a 10-second daily player quiz from free photos
-Status: spec 2026-12-23 (with V18 faces and names). Not built.
+Status: spec 2026-12-23 (with V19 faces and names). Not built.
 Score: impact 3/3 · free 3/3 · provable 3/3 · legal 3/3 · effort 2/3 = 14/15
 Problem: fans meet players only as names on a line-up; nothing brings them to the site on days without a big match, and nothing teaches them the squads before kick-off.
 Idea: on "/" one small card a day: a Commons face (only files that passed the `players_wd` licence check, credited) of a player whose team plays in the next 30 h, and 3 Arabic names to choose from (the right one + 2 team-mates, Arabic labels from Wikidata only). One tap, the answer shows with the photo credit and "he plays tomorrow at 20:00 vs X → see HADAF's sealed pick". Stored on the phone only (like the duel), counted with `daily_counts` kinds `face_play` / `face_right`.
