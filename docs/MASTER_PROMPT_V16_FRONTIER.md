@@ -8,7 +8,7 @@ Written 2026-12-23 after the owner asked for "a big prompt on what you want to d
 - الفكرة الكبيرة: هدف يولّي **الحلبة العلنية** وين الناس، الـ AI تاعنا، الـ AI تاع الشركات الكبار والسوق يتوقعو نفس الماتشات، وكلش مختوم قبل البداية.
 - ما نقولوش «الـ AI تاعنا يغلب السوق»: الأبحاث تاع 2026 تبيّن بلي حتى أقوى AI ما غلبوهش بوضوح. القوة تاعنا هي **الدليل**.
 - كلش في الحدود المجانية. كي نوصلو للحد، الميزة ترقد وحدها والموقع يبقى يخدم. حتى كارطة بنكية ما تتحط.
-- الأول: نطبقو الـ SQL ونحسبو الناس. من بعد الحلبة، ومن بعد الغرفة المباشرة مع لايف تيك توك.
+- الأول: نكملو تأمين القاعدة ونتبعو عدّاد الزوار (راهو يخدم). من بعد الحلبة، ومن بعد الغرفة المباشرة مع لايف تيك توك.
 - أي حاجة ما تحرّكش رقم في 30 يوم، نحبسوها.
 
 ---
@@ -47,7 +47,7 @@ Rules: stay on the free plans with **no payment card and no paid upgrade**, so t
 ## 4. The build, in order
 
 ### F1. The Arena: humans vs AIs vs the market
-**Gate:** V15 P0 done (sql/057, 059, 060 applied, counters live).
+**Gate:** V15 P0 done (sql/057, 059, 061 are live since 22/12; items 2 to 4 remain).
 - Each day pick 5 matches by a fixed public rule (league priority, kick-off time), before anyone forecasts.
 - Entrants: HADAF model, the crowd, the de-vigged market, a naive baseline (league averages), and 2 or 3 LLMs reachable for free. The baseline is required: whoever cannot beat it is guessing.
 - LLMs run in one GitHub Action a few hours before kick-off with one fixed, versioned, public prompt that returns probabilities. Store model name, prompt version, time and raw answer, then seal with the existing hash chain.
