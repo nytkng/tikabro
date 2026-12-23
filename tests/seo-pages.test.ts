@@ -137,3 +137,13 @@ test("week recap: escaped, linked from match pages, index and sitemap with real 
   // آخر نتيجة: 9 ديسمبر 20:00 + 3 سوايع
   assert.match(sm,/<loc>https:\/\/tikabro\.thenytkng\.workers\.dev\/en\/w\/uefa-champions-league-2026-w50<\/loc><lastmod>2026-12-09T23:00:00\.000Z<\/lastmod>/);
 });
+
+test("الفهرس: حصيلة كل نهار فات (صاب X من Y) و ✓/✗ على كل ماتش مختوم كمل، وعنوان عربي على 'توقعات مباريات اليوم'", ()=>{
+  const out=mkdtempSync(join(tmpdir(),"seo-"));build(rows,{out,now:NOW});
+  const ar=readFileSync(join(out,"ar","m","index.html"),"utf8"),en=readFileSync(join(out,"en","m","index.html"),"utf8");
+  assert.match(ar,/<title>توقعات مباريات اليوم بالذكاء الاصطناعي، مختومة قبل البداية · هدف<\/title>/);
+  assert.match(en,/2026-12-08<\/bdi> <small class="ok">AI right \u20661\u2069 of \u20662\u2069 sealed<\/small>/);
+  assert.match(ar,/الـ AI صاب \u20661\u2069 من \u20662\u2069 توقع مختوم/);
+  assert.match(en,/Napoli – Club Brugge<\/a> <small>[^<]*✓/); assert.match(en,/Atlético Madrid<\/a> <small>[^<]*✗/);
+  assert.doesNotMatch(en.split("2026-12-09")[1]?.split("<h2>")[0]||"",/class="(ok|no)"/); // اليوم: بلا حصيلة
+});

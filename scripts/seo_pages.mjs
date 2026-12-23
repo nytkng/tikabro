@@ -19,6 +19,12 @@ export function slugify(s){return String(s||"").normalize("NFKD").replace(/[\u03
   .replace(/ß/g,"ss").replace(/ø/g,"o").replace(/æ/g,"ae").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,60)}
 const pc=x=>Math.round((+x||0)*100);
 export function am(p,three){const h=+p[0]||0,d=three?+p[1]||0:-1,a=+p[2]||0;return h>=a&&h>=d?0:a>=d?2:1}
+// صاب؟ نفس الحكم تاع صفحة الماتش: hit من القاعدة، ولا النتيجة الرسمية تساوي الاختيار الأعلى
+export const isHit=m=>m.hit===true||(m.hit!==false&&!!m.o&&m.o===["home","draw","away"][am(m.pp||m.p||[],m.three)]);
+// "صاب X من Y" لكل لغة (الأرقام معزولة الاتجاه)
+const N2=x=>"\u2066"+x+"\u2069";
+export const CARD={ar:(h,n)=>`الـ AI صاب ${N2(h)} من ${N2(n)} توقع مختوم`,en:(h,n)=>`AI right ${N2(h)} of ${N2(n)} sealed`,fr:(h,n)=>`IA juste ${N2(h)} sur ${N2(n)} scellés`,
+  es:(h,n)=>`IA acertó ${N2(h)} de ${N2(n)} sellados`,pt:(h,n)=>`IA acertou ${N2(h)} de ${N2(n)} selados`,tr:(h,n)=>`YZ ${N2(n)} mühürlü tahminin ${N2(h)} tanesini bildi`,id:(h,n)=>`AI benar ${N2(h)} dari ${N2(n)} terkunci`};
 function rec(s){if(!s||!/^\d+(-\d+){1,2}$/.test(s))return null;const a=s.split("-").map(Number);return a.length===3?{w:a[0],d:a[1],l:a[2]}:{w:a[0],d:0,l:a[1]}}
 const str=r=>(r.w+0.4*r.d+2)/(r.w+r.d+r.l+4);
 // نفس التوقع الأولي تاع "/" و lib/model.ts (قبل الختم، يتبدل)
@@ -126,8 +132,8 @@ const T={
   more:"توقعات أخرى",cta:"ختم توقعك وتحدّى الـ AI ←",verify:"تحقّق من كل ختم",all:"كل توقعات الماتشات",
   faq1:(h,a)=>`شكون يربح ${h} ضد ${a}؟`,faq1a:(pk,p,s)=>`ذكاء هدف الاصطناعي ${s?"ختم":"يقدّر دركا"} ${pk} بـ ${p}%. ${s?"هاد التوقع تختم قبل البداية وما يقدرش يتبدل.":"التوقع النهائي يتختم شوية قبل البداية."}`,
   faq2:"واش هادي نصيحة مراهنة؟",faq2a:"لا. هدف لعبة توقعات مجانية بسجل عمومي تقدر تتحقق منو. بلا مراهنة، بلا أسعار، بلا دراهم.",
-  legal:"للتوقع فقط، بلا مراهنة. ماشي نصيحة مالية.",idx:"توقعات الذكاء الاصطناعي المختومة قبل البداية",idxT:"توقعات الماتشات بالذكاء الاصطناعي اليوم وهاد الأسبوع · هدف",
-  idxD:"توقعات مجانية بالذكاء الاصطناعي لكرة القدم وغيرها، مختومة قبل البداية ومقارنة بالنتيجة. بلا مراهنة.",lang:"العربية"},
+  legal:"للتوقع فقط، بلا مراهنة. ماشي نصيحة مالية.",idx:"توقعات الذكاء الاصطناعي المختومة قبل البداية",idxT:"توقعات مباريات اليوم بالذكاء الاصطناعي، مختومة قبل البداية · هدف",
+  idxD:"توقعات مباريات اليوم مجاناً بالذكاء الاصطناعي، مختومة قبل البداية، ونتيجة كل توقع تبان بعد الماتش: صاب ولا غلط. بلا مراهنة.",lang:"العربية"},
  es:{dir:"ltr",title:(h,a,l,d)=>`Pronóstico ${h} vs ${a} · ${d} · ${l}`,h1:(h,a)=>`${h} vs ${a}: pronóstico de la IA`,
   desc:(h,a,l,d,pk,p,s)=>s?`${h} vs ${a} (${l}, ${d}): la IA de HADAF selló ${pk} con ${p}% antes del partido. No se puede cambiar y el resultado se verifica en público. Solo pronósticos, sin apuestas.`:`${h} vs ${a} (${l}, ${d}): estimación preliminar de la IA, ${pk} ${p}%. El pronóstico final se sella antes del partido y se compara con el resultado. Sin apuestas.`,
   slug:(h,a,d)=>`pronostico-${h}-vs-${a}-${d}`,draw:"Empate",ko:"Inicio",tz:"hora de Argelia",sealed:"Sellado antes del partido",sealedAt:"sellado a las",
@@ -453,14 +459,18 @@ ${others.length?`<h2>${esc(tm.teams)} · <bdi>${esc(x.l)}</bdi></h2><ul class="l
       const ld={"@context":"https://schema.org","@type":"SportsTeam",name:x.t,alternateName:x.dn!==x.t?x.dn:undefined,sport:x.s,url:alts[L],memberOf:{"@type":"SportsOrganization",name:x.l}};
       const fp=join(out,x.u[L].slice(1)+".html");mkdirSync(join(fp,".."),{recursive:true});
       writeFileSync(fp,shell(L,{title:tm.title(x.dn,x.w,x.n),desc:tm.desc(x.dn,x.w,x.n,pct,f),canon:alts[L],alts,body,ld,noVote:true,index:iT(x),feed:feedHref(L,FD.slugs[x.sl])}));files++}}
-  // صفحة الفهرس لكل لغة: اليوم أولا، ثم الأيام الجاية، ثم اللي فاتو
+  // صفحة الفهرس لكل لغة: اليوم أولا، ثم الأيام الجاية، ثم اللي فاتو.
+  // حصيلة كل نهار فات (المختوم برك، بعد النتيجة): "صاب X من Y" + ✓/✗ على كل سطر = محتوى تاعنا يتجدد كل نهار (V18 §3، ماشي قالب)
   const today=dayDZ(new Date(now).toISOString());
   for(const L of LANGS){const t=T[L],days={};for(const m of ms)(days[m.d]??=[]).push(m);
+    const CD=CARD[L]||CARD.en;
+    const card=d=>{if(d>=today)return"";const st=days[d].filter(m=>m.sealed&&m.o);if(!st.length)return"";const h=st.filter(isHit).length;
+      return ` <small class="${h*2>=st.length?"ok":"no"}">${esc(CD(h,st.length))}</small>`};
     const order=Object.keys(days).sort((a,b)=>(a<today)-(b<today)||(a<today?b.localeCompare(a):a.localeCompare(b)));
     const wl=weeks.slice(0,16),tl=tms.slice(0,24);
     const body=`<h1>${esc(t.idx)}</h1>`+(wl.length?`<h2>📅 ${esc(W[L].recaps)}</h2><ul class="l">${wl.map(y=>`<li><a href="${esc(y.u[L])}">${esc(y.l)} · ${esc(W[L].wk)} <bdi dir="ltr">${y.w}</bdi></a> <small>${y.s?`<bdi dir="ltr">${y.h}/${y.s}</bdi> ✓`:"⏳"}</small></li>`).join("")}</ul>`:"")+
-      (tl.length?`<h2>🛡️ ${esc(TM[L].teams)}</h2><ul class="l">${tl.map(y=>`<li><a href="${esc(y.u[L])}">${esc(y.dn)}</a> <small>${esc(y.l)} · <bdi dir="ltr">${y.w}/${y.n}</bdi> ✓</small></li>`).join("")}</ul>`:"")+order.map(d=>`<h2><bdi dir="ltr">${esc(d)}</bdi></h2><ul class="l">${days[d].sort((a,b)=>a.k.localeCompare(b.k)).map(m=>{const i=am(m.pp,m.three);
-      return `<li><a href="${esc(m.u[L])}">${esc(m.h)} – ${esc(m.a)}</a> <small>${esc(m.l||"")} · ${m.sealed?"🔒":"⏳"} ${esc(i===1?t.draw:side(m,i,L))} <bdi dir="ltr">${pc(m.pp[i])}%</bdi></small></li>`}).join("")}</ul>`).join("");
+      (tl.length?`<h2>🛡️ ${esc(TM[L].teams)}</h2><ul class="l">${tl.map(y=>`<li><a href="${esc(y.u[L])}">${esc(y.dn)}</a> <small>${esc(y.l)} · <bdi dir="ltr">${y.w}/${y.n}</bdi> ✓</small></li>`).join("")}</ul>`:"")+order.map(d=>`<h2><bdi dir="ltr">${esc(d)}</bdi>${card(d)}</h2><ul class="l">${days[d].sort((a,b)=>a.k.localeCompare(b.k)).map(m=>{const i=am(m.pp,m.three);
+      return `<li><a href="${esc(m.u[L])}">${esc(m.h)} – ${esc(m.a)}</a> <small>${esc(m.l||"")} · ${m.sealed&&m.o?(isHit(m)?"✓":"✗"):m.sealed?"🔒":"⏳"} ${esc(i===1?t.draw:side(m,i,L))} <bdi dir="ltr">${pc(m.pp[i])}%</bdi></small></li>`}).join("")}</ul>`).join("");
     const alts=Object.fromEntries(LANGS.map(x=>[x,`${SITE}/${x}/m/`]));
     mkdirSync(join(out,L,"m"),{recursive:true});writeFileSync(join(out,L,"m","index.html"),shell(L,{title:t.idxT,desc:t.idxD,canon:alts[L],alts,body,feed:feedHref(L,"all")}));files++}
   // فيدات Atom: ملفات ثابتة تحت public/feeds/ (ما تدخلش لـ git)
