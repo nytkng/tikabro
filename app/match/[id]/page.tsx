@@ -33,6 +33,8 @@ import {calTable,calibrate} from "@/lib/arena";
 import Countdown from "@/components/ui/Countdown";
 import StickyScore from "./StickyScore";
 import JsonLd from "@/components/JsonLd";
+import ListenButton from "@/components/ListenButton";
+import {matchSpeech,VOICE_LANG} from "@/lib/speak";
 import {matchMeta,sportsEventLd,SITE_URL} from "@/lib/seo";
 import type {Metadata} from "next";
 import {getLang} from "@/lib/lang";
@@ -166,6 +168,7 @@ export default async function MatchPage({params,searchParams}:{params:Promise<{i
      {trust&&trust.kind!=="ok"&&<p className={"mt-4 rounded-2xl px-4 py-2.5 text-[13px] leading-6 border "+(trust.kind==="low"?"border-amber/40 bg-amber/10 text-amber":"border-line bg-s3 text-mute")}>
       {trust.kind==="low"?({ar:`ثقة ضعيفة: في هذا الدوري، الذكاء الاصطناعي ما فاتش التخمين العشوائي على ${trust.n} ماتش. خوذ هذا التوقع بحذر.`,fr:`Confiance faible : dans cette ligue, l'IA ne bat pas le hasard sur ${trust.n} matchs. Prudence.`,en:`Low confidence: in this league the AI has not beaten random guessing over ${trust.n} matches. Treat with care.`} as Record<string,string>)[lang]
        :({ar:trust.n?`دوري جديد عند HADAF: ${trust.n} ماتش برك تقيّمو. الدقة مازال ما تقاستش مليح.`:"دوري جديد عند HADAF: مازال ما تقيّم حتى ماتش فيه. الدقة مازال ما تقاستش.",fr:trust.n?`Ligue récente pour HADAF : ${trust.n} matchs évalués. Précision pas encore mesurée.`:"Ligue récente pour HADAF : aucun match évalué. Précision pas encore mesurée.",en:trust.n?`New league for HADAF: only ${trust.n} matches graded. Accuracy not measured yet.`:"New league for HADAF: no match graded yet. Accuracy not measured yet."} as Record<string,string>)[lang]}</p>}
+     {!m.sample&&<ListenButton text={matchSpeech(lang,{home:m.home,away:m.away,h:pp.h,d:pp.d,a:pp.a,hasDraw,sealed,post:m.state==="post"})} voiceLang={VOICE_LANG[lang]} label={t(lang,"m.listen")} stopLabel={t(lang,"m.listen_stop")}/>}
      {hist&&<Sparkline vals={aiPct&&hist[hist.length-1]!==aiPct?[...hist,aiPct]:hist} lang={lang}/>}
     </ThreeWay></>
    :<section className="panel p-5 text-mute text-sm leading-7">{t(lang,"m.no_pred")}</section>}
