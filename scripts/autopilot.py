@@ -79,7 +79,81 @@ def shadow_lines(raw):
         gate = "PASS → open a promotion PR" if n >= 500 and bs < bl - 0.003 else ("waiting for data" if n < 500 else "not better")
         head.append(f"| {r.get('model')} | {n} | {bs:.4f} | {bl:.4f} | {float(r.get('hit_shadow') or 0):.1%} | {float(r.get('hit_live') or 0):.1%} | {gate} |")
     return head + [""]
+# المحلّل الاحتياطي (V15 P0-4): كي GitHub Models ما يجاوبش، نكتبو القسم من نفس الأرقام بقالب ثابت، بلا LLM
+def ai_reply(raw):
+    """(نص الجواب، السبب). السبب = شكل الجواب برك (كود، finish_reason)، ماشي محتواه."""
+    try: j = json.loads(raw) if raw.strip() else None
+    except Exception: return None, "reply is not JSON"
+    if j is None: return None, "no reply"
+    if not isinstance(j, dict): return None, "unexpected reply"
+    if j.get("error"):
+        e = j["error"]; c = (e.get("code") or e.get("type") or "error") if isinstance(e, dict) else "error"
+        return None, f"error {str(c)[:40]}"
+    ch = j.get("choices")
+    if not isinstance(ch, list) or not ch: return None, "no choices in reply"
+    m = ch[0].get("message") if isinstance(ch[0], dict) else None
+    txt = m.get("content") if isinstance(m, dict) else None
+    if not isinstance(txt, str) or not txt.strip():
+        return None, f"empty answer (finish_reason {str(ch[0].get('finish_reason'))[:30]})" if isinstance(ch[0], dict) else "empty answer"
+    return txt.strip(), "ok"
+def next_v15(text):
+    """أوّل بند مازال مفتوح في §2 تاع V15 (بلا ✅)، مع مستواه P0/P1…"""
+    import re
+    sec = text.split("## 2.", 1)[-1].split("\n## 3.", 1)[0] if "## 2." in text else ""
+    lvl = ""
+    for line in sec.splitlines():
+        h = re.match(r"^###\s+(P\d)", line)
+        if h: lvl = h.group(1); continue
+        it = re.match(r"^(\d+)\.\s+(.*)", line)
+        if not it or "✅" in it.group(2): continue
+        b = re.search(r"\*\*(.+?)\*\*", it.group(2))
+        name = (b.group(1) if b else it.group(2)[:90]).strip().rstrip(".:")
+        return f"{lvl} item {it.group(1)}: {name}" + (" (in progress)" if "🟡" in it.group(2) else "")
+    return None
+def analyst_template(F, v15_text, reason):
+    """نفس الأقسام تاع الموديل (Anomalies / Ideas / Tonight's pick) من أرقام F برك."""
+    an = []
+    if F.get("health_error"): an.append(f"health endpoint failed: {F['health_error']}")
+    elif F.get("health_issues"): an.append(f"health issues: {F['health_issues']}")
+    c = F.get("cron")
+    if c and (c["failed"] or c["slow"]):
+        an.append(f"background jobs: {c['failed']} failed and {c['slow']} slower than 5 s in 24 h" + (f" ({', '.join(c['names'][:3])})" if c["names"] else "") + "; V15 goal is 0 and 0")
+    fu = F.get("funnel")
+    if fu and fu["visits"] and not fu["players"]:
+        an.append(f"funnel: {fu['visits']} visits in 7 days and nobody played (weekly players {fu['weekly']})")
+    bad = [l for l in F.get("leagues", []) if l[3] is not None and l[3] > 0.55]
+    if bad:
+        an.append("weak leagues (Brier > 0.55): " + ", ".join(f"{k} {c_:.3f} on {a}" for k, a, _, c_ in sorted(bad, key=lambda x: -x[3])[:3]))
+    m = F.get("market")
+    if m and m["ai"] > m["mkt"]:
+        an.append(f"the market is still better: AI Brier {m['ai']:.4f} vs market {m['mkt']:.4f} on {m['n']} matches (gap {m['ai'] - m['mkt']:.4f})")
+    if not F.get("n"): an.append("no settled match in the last 7 days: check the open-data CSV")
+    pick = next_v15(v15_text)
+    out = [f"_Template, no LLM tonight ({reason}). Same numbers as above; nothing here is invented._", "", "**Anomalies**"]
+    out += [f"{i}. {a}" for i, a in enumerate(an[:4], 1)] or ["- nothing above the thresholds tonight"]
+    out += ["", "**Ideas**", "- skipped: the template does not invent ideas (see `docs/ideas/`)", "",
+            "**Tonight's pick**", f"- {pick}: next open item of `docs/MASTER_PROMPT_V15_HONEST.md` §2 (it is the only queue)." if pick else "- V15 §2 has no open item: take the top of `docs/MASTER_PROMPT_V14_TRACTION.md` §3."]
+    return "\n".join(out)
+def cron_sum(raw):
+    try: rows = json.loads(raw)
+    except Exception: return None
+    if not isinstance(rows, list): return None
+    act = [r for r in rows if isinstance(r, dict) and r.get("active")]
+    n = lambda r, k: int(r.get(k) or 0)
+    return {"failed": sum(n(r, "failed") for r in act), "slow": sum(n(r, "slow") for r in act),
+            "names": [r.get("jobname", "?") for r in act if n(r, "failed") or n(r, "slow")]}
+def funnel_sum(raw, today):
+    try:
+        D = {}
+        for r in json.loads(raw): D.setdefault(r["day"], {})[r["kind"]] = int(r["n"])
+    except Exception: return None
+    tot = lambda k: sum(D.get(str(today - dt.timedelta(days=i)), {}).get(k, 0) for i in range(1, 8))
+    monday = today - dt.timedelta(days=today.weekday())
+    wk = sum(D.get(str(monday + dt.timedelta(days=i)), {}).get("duel_week", 0) for i in range(7))
+    return {"visits": tot("visit"), "players": tot("duel_player"), "weekly": wk}
 today = dt.datetime.now(dt.timezone(dt.timedelta(hours=1))).date()
+if MODE == "check":  # الـ workflow يسقسي: ai.json صالح؟ يطبع شكل الجواب برك (ماشي المحتوى)
+    t, why = ai_reply(read("ai.json")); print(f"models reply: {why}"); sys.exit(0 if t else 1)
 frm, to = today - dt.timedelta(days=7), today - dt.timedelta(days=1)
 out = [f"# Autopilot report {today}", ""]
 try:
@@ -129,6 +203,10 @@ out += funnel_lines(read("funnel.json"), today)
 out += cron_lines(read("cron.json"), read("cron_size.json"))
 out += shadow_lines(read("shadow.json"))
 facts = "\n".join(out)
+F = {"health_issues": issues or [], "health_error": herr, "n": n, "hit": hr, "brier": br,
+     "leagues": [list(x) for x in lg], "cron": cron_sum(read("cron.json")), "funnel": funnel_sum(read("funnel.json"), today),
+     "market": None}
+if vs and ab: F["market"] = {"n": len(vs), "ai": statistics.mean(ab), "mkt": mbr}
 # الموديل المجاني: شواذ + أفكار، بالقواعد تاع hadaf-core
 rules = open(".claude/skills/hadaf-core/SKILL.md").read()[:3500]
 ideas = open("docs/MASTER_PROMPT_V6.md").read()[-3500:]
@@ -139,13 +217,16 @@ Write in English, markdown, max 250 words:
 3. "Tonight's pick": which single queued item or idea Claude should build next and why (one sentence)."""
 if MODE == "facts":
     open("facts.md", "w").write(facts)
+    json.dump(F, open("facts.json", "w"))
     json.dump({"model": os.environ.get("MODEL", "openai/gpt-4o-mini"), "temperature": 0.4, "max_tokens": 900,
                "messages": [{"role": "user", "content": prompt}]}, open("prompt.json", "w"))
     print(facts)
 else:
-    try:
-        ai = json.loads(read("ai.json"))["choices"][0]["message"]["content"]
-    except Exception:
-        ai = "_GitHub Models call failed or was rate-limited; the numbers above are still valid._"
-    open("report.md", "w").write(read("facts.md") + "\n## AI analyst (GitHub Models, free tier)\n" + ai + "\n\n_Numbers above are computed from the public open data; the analyst section is suggestions only. Next build: see `hadaf-autopilot`._\n")
+    ai, why = ai_reply(read("ai.json"))
+    title = "AI analyst (GitHub Models, free tier)"
+    if not ai:  # 7 ليالي على 7 فيها قسم تحليل: القالب من نفس الأرقام (facts.json تاع الليلة)
+        try: FF = json.loads(read("facts.json"))
+        except Exception: FF = F
+        ai, title = analyst_template(FF, read("docs/MASTER_PROMPT_V15_HONEST.md"), why), "Analyst (template fallback)"
+    open("report.md", "w").write(read("facts.md") + f"\n## {title}\n" + ai + "\n\n_Numbers above are computed from the public open data; the analyst section is suggestions only. Next build: see `hadaf-autopilot`._\n")
     print(read("report.md"))
