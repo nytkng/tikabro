@@ -34,6 +34,7 @@ import Countdown from "@/components/ui/Countdown";
 import StickyScore from "./StickyScore";
 import JsonLd from "@/components/JsonLd";
 import ListenButton from "@/components/ListenButton";
+import ForecastSliders from "@/components/ForecastSliders";
 import {matchSpeech,VOICE_LANG} from "@/lib/speak";
 import {matchMeta,sportsEventLd,SITE_URL} from "@/lib/seo";
 import type {Metadata} from "next";
@@ -186,6 +187,8 @@ export default async function MatchPage({params,searchParams}:{params:Promise<{i
    </section>
    {vsMkt&&<MarketVsAI lang={lang} home={m.home} away={m.away} ai={vsMkt.ai} mkt={vsMkt.mkt}/>}
    {mk&&<GoalMarkets mk={mk} home={m.home} away={m.away} lang={lang} score={m.state==="post"&&m.score?[m.score[0],m.score[1]]:null}/>}
+   {!m.sample&&(open||outcome)&&<ForecastSliders mkey={key} kickoff={m.kickoff} hasDraw={hasDraw} outcome={outcome} ai={pp} labels={{h:m.home,d:DR,a:m.away}}
+     txt={{title:t(lang,"fc.title"),intro:t(lang,"fc.intro"),seal:t(lang,"fc.seal"),sealed:t(lang,"fc.sealed"),closed:t(lang,"fc.closed"),you:t(lang,"fc.you"),ai:t(lang,"fc.ai"),lower:t(lang,"fc.lower"),none:t(lang,"fc.none")}}/>}
    {!m.sample&&<CrowdVsAI lang={lang} home={m.home} away={m.away} hasDraw={hasDraw} counts={counts} ai={aiK} mine={mine} revealed={!!mine||!open} outcome={outcome}/>}
    {!m.sample&&outcome&&<PostMortem lang={lang} m={m} outcome={outcome}/>}
    {!m.sample&&<div id="why" className="scroll-mt-20"><WhyCard lang={lang} m={m} sportPath={key.split("-")[0]} eid={eid}/></div>}
