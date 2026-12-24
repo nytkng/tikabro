@@ -42,8 +42,8 @@ A PR is "premium" only if it moves one of these five and says which, with the nu
 Each line: **what the fan sees** → number → gate. ✅ = shipped.
 
 ### A. Never break (feeling 1) — first, because everything else is wasted on an error page
-1. **The phone keeps the last good page (idea 046)**: when a page answers 5xx or the network fails, the service worker shows the copy the phone saw last, with a calm strip "saved copy from 02:14 · sealed picks don't change", in the page's language; a page never seen before gets a branded "catching our breath" screen with a link home, not the raw 503. → number: navigations served from the saved copy (console + future `sw_fallback` count kind) · gate: Playwright proof with a server that returns 503. **Built with this file.**
-2. **Blip or outage** (idea 045): `cpu-watch` re-tries after 90 s and labels BLIP/DOWN; the nightly report counts both → number: unexplained red runs → 0.
+1. **The phone keeps the last good page (idea 046)**: when a page answers 5xx or the network fails, the service worker shows the copy the phone saw last, with a calm strip "saved copy from 02:14 · sealed picks don't change", in the page's language; a page never seen before gets a branded "catching our breath" screen with a link home, not the raw 503. → number: navigations served from the saved copy (console + future `sw_fallback` count kind) · gate: Playwright proof with a server that returns 503. ✅ #230.
+2. ✅ **Blip or outage** (idea 045): `cpu-watch` re-tries after 90 s and labels BLIP/DOWN (with the Cloudflare error number or page title); the nightly report counts both → number: unexplained red runs → 0.
 3. **Server-side last good copy for today's list** (idea 027): `/api/today` from the Cache API, 60 s fresh, 6 h stale on DB failure → number: `rpc/hadaf_today` calls per hour ↓ 90 %.
 4. **Index diet** (W4): drop the duplicate `matches_*_post_idx` pair (owner's yes, not data) → number: `hadaf-parse` avg ms.
 5. **Cron history diet** (idea 032, owner's yes) → 83 MB → < 15 MB.

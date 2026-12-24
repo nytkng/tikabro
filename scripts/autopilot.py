@@ -32,6 +32,24 @@ def funnel_lines(raw, today):
     if v: head += ["", f"- played / visits, last 7 days: {p}/{v} = {p / v:.1%}", f"- came back / visits, last 7 days: {b}/{v} = {b / v:.1%}"]
     return head + [""]
 # حارس الـ cron (V15 P0-2): خدمات pg_cron اللي طاحت ولا فاتت 5 ثواني في 24 ساعة (sql/062، مفتاح الخادم برك)
+# أخطاء الموقع (cpu-watch، فكرة 045): cpu.txt = سطر «RUN <conclusion>» لكل run في 24 ساعة + سطور «HADAF-5XX {json}» من اللوقز
+def cpu_lines(raw):
+    head = ["## Site errors (cpu-watch, last 24 h)"]
+    runs = [l.split()[1] if len(l.split()) > 1 else "?" for l in raw.splitlines() if l.startswith("RUN ")]
+    if not runs: return head + ["- no cpu-watch run read (actions: read missing, or no run in 24 h)", ""]
+    ev = []
+    for l in raw.splitlines():
+        i = l.find("HADAF-5XX ")
+        if i < 0: continue
+        try: ev.append(json.loads(l[i + 10:]))
+        except Exception: pass
+    blip = [e for e in ev if e.get("verdict") == "BLIP"]; down = [e for e in ev if e.get("verdict") == "DOWN"]
+    red = sum(r == "failure" for r in runs)  # run أحمر بلا سطر DOWN = الحارس القديم (قبل 045) ولا طاح هو بروحو
+    head.append(f"- {len(runs)} runs · **{len(blip)} blips** (back within 90 s) · **{len(down)} outages** (still failing after 90 s)")
+    for e in down + blip:
+        head.append(f"- {'⚠️ DOWN' if e in down else 'BLIP'} `{e.get('path', '?')}`: {e.get('codes')} then {e.get('retry')}, slowest bad {e.get('s', 0)} s" + (f", server {e['server']}" if e.get("server") else "") + (f", says «{e['why']}»" if e.get("why") else ""))
+    if red > len(down): head.append(f"- {red - len(down)} red run(s) without a DOWN line (older watcher, or the watcher itself failed): read the run log")
+    return head + [""]
 def cron_lines(raw, size_raw=""):
     try: rows = json.loads(raw)
     except Exception: rows = None
@@ -201,6 +219,7 @@ except Exception:
     pass
 out += funnel_lines(read("funnel.json"), today)
 out += cron_lines(read("cron.json"), read("cron_size.json"))
+out += cpu_lines(read("cpu.txt"))
 out += shadow_lines(read("shadow.json"))
 facts = "\n".join(out)
 F = {"health_issues": issues or [], "health_error": herr, "n": n, "hit": hr, "brier": br,
