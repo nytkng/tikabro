@@ -269,17 +269,17 @@ function lgNav(){var el=$("#lgs");if(!el)return;if(!league){el.innerHTML="";retu
  el.innerHTML=ks.length>1?'<button class="chip'+(!league?" on":"")+'" data-lg="">'+esc(T.allLg)+'</button>'+ks.map(function(k){return '<button class="chip'+(k===league?" on":"")+'" data-lg="'+esc(k)+'">'+esc(nm[k]||k)+'<span class="n">'+c[k]+'</span></button>'}).join(""):""}
 function chips(){var n={};data.forEach(function(m){n[m.s]=(n[m.s]||0)+1});
  var ks=Object.keys(T.sp).filter(function(k){return n[k]||k===sport});
- var lv=data.filter(function(m){return m.st==="in"}).length;var nd=data.filter(dis).length;
+ var lv=data.filter(function(m){return m.st==="in"&&(!sport||m.s===sport)}).length,lvAll=data.filter(function(m){return m.st==="in"}).length;var nd=data.filter(dis).length;
  // 🔴 مباشر ثاني زر بعد «الكل»: في 390 px كان في الآخر ومخبّي برّا الشاشة
  $("#chips").innerHTML='<button class="chip'+(!sport?" on":"")+'" data-s="">'+T.all+'<span class="n">'+data.length+'</span></button>'+
-  (lv?'<button class="chip'+(only==="live"?" on":"")+'" data-o="live"><span class="dot"></span>'+T.live+'<span class="n">'+lv+'</span></button>':"")+
+  (lvAll?'<button class="chip'+(only==="live"?" on":"")+'" data-o="live"><span class="dot"></span>'+T.live+'<span class="n">'+(lv||lvAll)+'</span></button>':"")+
   ks.map(function(k){return '<button class="chip'+(k===sport?" on":"")+'" data-s="'+k+'">'+clean(T.sp[k])+'<span class="n">'+(n[k]||0)+'</span></button>'}).join("")+
   '<button class="chip'+(only==="seal"?" on":"")+'" data-o="seal">'+T.sealed+'</button>'+
   (nd?'<button class="chip'+(only==="dis"?" on":"")+'" data-o="dis">'+T.disChip+'<span class="n">'+nd+'</span></button>':"")}
 // نفس الفلاتر = تحديث هادئ (بلا ما تعاود الكروت تطلع وتتعمّر)؛ فلتر جديد = حركة الدخول
 var lastView="";
 function vt(f){if(document.startViewTransition&&!matchMedia("(prefers-reduced-motion: reduce)").matches)document.startViewTransition(f);else f()}
-function render(){if(!loaded)return;chips();daysNav();lgNav();sync();
+function render(){if(!loaded)return;if(only==="live"&&sport&&!liveIn(sport))only="";chips();daysNav();lgNav();sync();
  if(HDX){var dc=HDX.sync(DS,data),dp=HDX.prune(DS,Date.now());if(dc||dp)dsSave()}
  var view=[sport,league,only,doff,L].join("|"),calm=view===lastView;lastView=view;$("#list").classList.toggle("calm",calm);
  var l=data.filter(function(m){return (!sport||m.s===sport)&&(!league||(m.sl||m.l)===league)});
@@ -377,7 +377,10 @@ if(dlg&&typeof dlg.showModal==="function"){
 }
 $("#list").addEventListener("toggle",function(e){var d=e.target;if(!d||!d.matches||!d.matches("details.lgg"))return;closed[d.getAttribute("data-k")]=!d.open;saveClosed()},true);
 var tb=$("#tabs");if(tb)tb.addEventListener("click",function(e){var a=e.target.closest("a[data-t]");if(!a)return;var t=+a.getAttribute("data-t");if(t>1)return;e.preventDefault();only=t===1?"live":"";if(t===1){sport="";league=""}vt(render);window.scrollTo({top:0,behavior:"smooth"})});
-$("#chips").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;var s=b.getAttribute("data-s"),o=b.getAttribute("data-o");if(s!==null)sport=s;if(o)only=only===o?"":o;if(o==="live"&&only==="live"){sport="";league=""}vt(render)});
+$("#chips").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;var s=b.getAttribute("data-s"),o=b.getAttribute("data-o");if(s!==null)sport=s;if(o)only=only===o?"":o;if(o==="live"&&only==="live"){sport="";league=""}
+ // «مباشر» + رياضة ما فيها حتى ماتش مباشر = شاشة فارغة والزوج مضويين (شافها المالك 24/12): نطفيو «مباشر» ونبيّنو الرياضة
+ if(s!==null&&only==="live"&&!liveIn(sport))only="";vt(render)});
+function liveIn(sp){return data.some(function(m){return m.st==="in"&&(!sp||m.s===sp)})}
 var dn=$("#days");if(dn)dn.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;var o=+b.getAttribute("data-d");if(o===doff)return;doff=o;league="";loaded=false;
  $("#list").innerHTML='<div class="sk"></div><div class="sk"></div><div class="sk"></div>';daysNav();texts();load()});
 var lgn=$("#lgs");if(lgn)lgn.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;league=b.getAttribute("data-lg")||"";vt(render);window.scrollTo({top:$("#list").offsetTop-120,behavior:"smooth"})});
