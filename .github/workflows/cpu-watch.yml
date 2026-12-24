@@ -1,5 +1,5 @@
 # حارس Error 1102 (الـ Worker فات حد المعالج المجاني 10ms): كل ساعتين يضرب الصفحات الثقيلة 5 مرات لكل وحدة،
-# ويطبع الوقت، ويطيح (أحمر) إذا شاف 1102 ولا 5xx. تقرير الـ autopilot يقرا النتيجة ويصلّح الصفحة اللي طاحت.
+# ويطبع الوقت. غلطة → نظرة ثانية بعد 90 ث: رجعت = BLIP (أخضر)، مازالت = DOWN (أحمر). تقرير الـ autopilot يقرا النتيجة ويصلّح الصفحة اللي طاحت.
 # ~40 طلب كل ساعتين = ~500/نهار من 100,000 المجانية.
 name: cpu-watch
 on:
@@ -9,21 +9,12 @@ permissions: {contents: read}
 jobs:
   watch:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 10
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {sparse-checkout: scripts/cpu_watch.py, sparse-checkout-cone-mode: false}
+      # فكرة 045: صفحة طاحت → نظرة ثانية بعد 90 ث. BLIP يبقى أخضر، DOWN برك يطيّح الـ run. التقرير يحسب الجوج.
       - name: Hit heavy pages
         run: |
-          set -u
-          B=https://tikabro.thenytkng.workers.dev
-          K=sb_publishable_Xw5FDIZ_M4iWlNu6yYbW4w_BNq_zD_0
-          curl -s -o today.json -X POST -H "apikey: $K" -H "Content-Type: application/json" -d '{}' https://tyhlxkcyyysyabkyyxtb.supabase.co/rest/v1/rpc/hadaf_today || echo '[]' > today.json
-          M=$(python3 -c "import json,urllib.parse as u;d=json.load(open('today.json'));m=d[0] if isinstance(d,list) and d else None;print('/match/'+u.quote(m['s']+'-'+(m.get('sl') or 'all')+':'+m['e'],safe='') if m else '')")
-          fail=0
-          for p in /ai /value /leaders /insights /rankings $M; do
-            for i in 1 2 3 4 5; do
-              r=$(curl -s -o b.html -w '%{http_code} %{time_total}' "$B$p")
-              code=${r%% *}
-              if [ "$code" != "200" ] || grep -q "Error 1102\|exceeded resource limits" b.html; then echo "FAIL $p #$i -> $r"; fail=1; else echo "ok $p #$i $r"; fi
-            done
-          done
-          exit $fail
+          pip install -q requests 2>/dev/null || pip install -q --break-system-packages requests
+          python3 scripts/cpu_watch.py

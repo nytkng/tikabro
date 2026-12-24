@@ -4,7 +4,7 @@ name: autopilot
 on:
   schedule: [{cron: "7 4 * * *"}]
   workflow_dispatch:
-permissions: {contents: read, issues: write, models: read}
+permissions: {contents: read, issues: write, models: read, actions: read}
 concurrency: {group: autopilot, cancel-in-progress: false}
 jobs:
   report:
@@ -29,6 +29,17 @@ jobs:
           curl -s --max-time 30 -X POST "$U/hadaf_cron_size" -H "apikey: $KEY" -H "Authorization: Bearer $KEY" -H "Content-Type: application/json" -d '{}' -o cron_size.json || : > cron_size.json
           curl -s --max-time 30 -X POST "$U/hadaf_shadow_score" -H "apikey: $KEY" -H "Authorization: Bearer $KEY" -H "Content-Type: application/json" -d '{"p_days":30}' -o shadow.json || : > shadow.json
           wc -c cron.json cron_size.json shadow.json
+      # فكرة 045: الـ runs تاع cpu-watch في 24 ساعة + سطور BLIP/DOWN من اللوقز (قراءة برك، actions: read)
+      - name: Site errors (cpu-watch)
+        env: {GH_TOKEN: "${{ github.token }}", REPO: "${{ github.repository }}"}
+        run: |
+          S=$(date -u -d '-24 hours' +%Y-%m-%dT%H:%M:%SZ); : > cpu.txt
+          gh api "repos/$REPO/actions/workflows/cpu-watch.yml/runs?per_page=30&created=>=$S" --jq '.workflow_runs[] | "\(.id) \(.conclusion)"' > runs.txt || true
+          while read -r id c; do
+            echo "RUN $c" >> cpu.txt
+            for j in $(gh api "repos/$REPO/actions/runs/$id/jobs" --jq '.jobs[].id' 2>/dev/null); do gh api "repos/$REPO/actions/jobs/$j/logs" 2>/dev/null | grep -F 'HADAF-5XX {' >> cpu.txt || true; done
+          done < runs.txt
+          grep -c '^RUN ' cpu.txt || true
       - name: Facts
         run: python3 scripts/autopilot.py facts
       # V15 P0-4: جوج محاولات (الثانية بعد دقيقة وبموديل مجاني آخر). كي يطيحو الزوج، التقرير يكتب القسم بقالب من نفس الأرقام.
