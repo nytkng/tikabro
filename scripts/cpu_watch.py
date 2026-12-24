@@ -2,16 +2,14 @@
 # دورة 1: كل صفحة 5 مرات. صفحة فيها غلطة (ماشي 200، ولا Error 1102) → نستناو 90 ث مرة وحدة، ونعاودو 3 مرات.
 # رجعت صالحة = BLIP (الـ run يبقى أخضر)، مازالها طايحة = DOWN (أحمر). كل صفحة ماشي OK تخرج في سطر
 # «HADAF-5XX {json}» يقراه تقرير الليل (scripts/autopilot.py cpu_lines). ~40 طلب كل ساعتين من 100,000 المجانية.
-import http.client, json, re, sys, time, urllib.parse
-# https برك ولسيرفرات ثابتة (http.client ما يعرفش file://): الـ path وحدو يتبدّل
+import json, re, sys, time, urllib.parse
+# https برك ولسيرفرات ثابتة: الـ path وحدو يتبدّل، وما نتبعوش redirect
 SITE, SB = "tikabro.thenytkng.workers.dev", "tyhlxkcyyysyabkyyxtb.supabase.co"
 def get(host, path, method="GET", body=None, headers=None):
-    c = http.client.HTTPSConnection(host, timeout=30)
-    try:
-        c.request(method, path, body=body, headers={"User-Agent": "hadaf-cpu-watch", **(headers or {})})
-        r = c.getresponse(); return r.status, r.read(300000).decode("utf-8", "replace"), r.getheader("server", "") or ""
-    finally:
-        c.close()
+    import requests  # pip install requests في الـ workflow (كيما players_wd.py)؛ التحقق من الشهادة مفعّل (الافتراضي). هنا باش الاختبارات ما تحتاجهاش
+    r = requests.request(method, "https://" + host + path, data=body, headers={"User-Agent": "hadaf-cpu-watch", **(headers or {})},
+                         timeout=30, allow_redirects=False)
+    return r.status_code, r.content[:300000].decode("utf-8", "replace"), r.headers.get("server", "")
 BAD_TEXT = ("Error 1102", "exceeded resource limits")
 def bad(code, body):
     return code != 200 or any(t in body for t in BAD_TEXT)

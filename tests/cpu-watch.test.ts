@@ -24,7 +24,7 @@ test("cpu_watch.py: نظرة ثانية وحدة بعد 90 ث، DOWN برك يط
   assert.match(s, /time\.sleep\(90\)/); assert.equal(s.match(/time\.sleep\(/g)!.length, 1);
   assert.match(s, /sys\.exit\(1 if down else 0\)/);
   const y = rd(".github/workflows/cpu-watch.yml");
-  assert.match(y, /run: python3 scripts\/cpu_watch\.py/); assert.match(y, /timeout-minutes: 10/); assert.match(y, /permissions: \{contents: read\}/);
+  assert.match(y, /python3 scripts\/cpu_watch\.py/); assert.match(y, /pip install -q requests/); assert.match(y, /timeout-minutes: 10/); assert.match(y, /permissions: \{contents: read\}/);
 });
 
 const src = rd("scripts/autopilot.py");

@@ -15,4 +15,6 @@ jobs:
         with: {sparse-checkout: scripts/cpu_watch.py, sparse-checkout-cone-mode: false}
       # فكرة 045: صفحة طاحت → نظرة ثانية بعد 90 ث. BLIP يبقى أخضر، DOWN برك يطيّح الـ run. التقرير يحسب الجوج.
       - name: Hit heavy pages
-        run: python3 scripts/cpu_watch.py
+        run: |
+          pip install -q requests 2>/dev/null || pip install -q --break-system-packages requests
+          python3 scripts/cpu_watch.py
