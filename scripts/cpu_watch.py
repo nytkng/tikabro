@@ -2,18 +2,23 @@
 # دورة 1: كل صفحة 5 مرات. صفحة فيها غلطة (ماشي 200، ولا Error 1102) → نستناو 90 ث مرة وحدة، ونعاودو 3 مرات.
 # رجعت صالحة = BLIP (الـ run يبقى أخضر)، مازالها طايحة = DOWN (أحمر). كل صفحة ماشي OK تخرج في سطر
 # «HADAF-5XX {json}» يقراه تقرير الليل (scripts/autopilot.py cpu_lines). ~40 طلب كل ساعتين من 100,000 المجانية.
-import json, re, sys, time, urllib.error, urllib.parse, urllib.request
-BASE = "https://tikabro.thenytkng.workers.dev"
+import http.client, json, re, sys, time, urllib.parse
+# https برك ولسيرفرات ثابتة (http.client ما يعرفش file://): الـ path وحدو يتبدّل
+SITE, SB = "tikabro.thenytkng.workers.dev", "tyhlxkcyyysyabkyyxtb.supabase.co"
+def get(host, path, method="GET", body=None, headers=None):
+    c = http.client.HTTPSConnection(host, timeout=30)
+    try:
+        c.request(method, path, body=body, headers={"User-Agent": "hadaf-cpu-watch", **(headers or {})})
+        r = c.getresponse(); return r.status, r.read(300000).decode("utf-8", "replace"), r.getheader("server", "") or ""
+    finally:
+        c.close()
 BAD_TEXT = ("Error 1102", "exceeded resource limits")
 def bad(code, body):
     return code != 200 or any(t in body for t in BAD_TEXT)
-def hit(url):
+def hit(path):
     t = time.time(); srv = ""
     try:
-        r = urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "hadaf-cpu-watch"}), timeout=30)
-        code, body, srv = r.status, r.read(300000).decode("utf-8", "replace"), r.headers.get("server", "")
-    except urllib.error.HTTPError as e:
-        code, body, srv = e.code, e.read(300000).decode("utf-8", "replace"), e.headers.get("server", "")
+        code, body, srv = get(SITE, path)
     except Exception as e:
         code, body = 0, type(e).__name__
     return {"code": code, "s": round(time.time() - t, 2), "bad": bad(code, body), "server": srv[:20], "why": why(body) if bad(code, body) else ""}
@@ -35,9 +40,8 @@ def line(path, first, retry):
         "why": next((x["why"] for x in first + retry if x["bad"] and x.get("why")), "")}, ensure_ascii=False)
 def today_match():
     try:
-        req = urllib.request.Request("https://tyhlxkcyyysyabkyyxtb.supabase.co/rest/v1/rpc/hadaf_today", data=b"{}", method="POST",
-            headers={"apikey": "sb_publishable_Xw5FDIZ_M4iWlNu6yYbW4w_BNq_zD_0", "Content-Type": "application/json"})
-        d = json.load(urllib.request.urlopen(req, timeout=30)); m = d[0] if isinstance(d, list) and d else None
+        code, body, _ = get(SB, "/rest/v1/rpc/hadaf_today", "POST", b"{}", {"apikey": "sb_publishable_Xw5FDIZ_M4iWlNu6yYbW4w_BNq_zD_0", "Content-Type": "application/json"})
+        d = json.loads(body) if code == 200 else None; m = d[0] if isinstance(d, list) and d else None
         return "/match/" + urllib.parse.quote(m["s"] + "-" + (m.get("sl") or "all") + ":" + m["e"], safe="") if m else None
     except Exception:
         return None
@@ -45,13 +49,13 @@ if __name__ == "__main__":
     paths = ["/ai", "/value", "/leaders", "/insights", "/rankings"] + [p for p in [today_match()] if p]
     first = {}
     for p in paths:
-        first[p] = [hit(BASE + p) for _ in range(5)]
+        first[p] = [hit(p) for _ in range(5)]
         for i, x in enumerate(first[p], 1): print(("FAIL" if x["bad"] else "ok"), p, f"#{i}", x["code"], x["s"], x["why"])
     failing = [p for p in paths if any(x["bad"] for x in first[p])]
     retry = {}
     if failing:
         print(f"{len(failing)} page(s) failed, second look in 90 s"); sys.stdout.flush(); time.sleep(90)
-        for p in failing: retry[p] = [hit(BASE + p) for _ in range(3)]
+        for p in failing: retry[p] = [hit(p) for _ in range(3)]
     down = 0
     for p in failing:
         v, l = line(p, first[p], retry.get(p, [])); print(l); down += v == "DOWN"
