@@ -11,3 +11,6 @@ updates:
     directory: "/"
     schedule: {interval: monthly}
     cooldown: {default-days: 7}
+    # one PR for all actions (24/12: three separate PRs sat open for weeks, V15 P0-3)
+    groups:
+      actions: {patterns: ["*"]}
