@@ -26,6 +26,13 @@ export async function dayFromDB(date:string):Promise<Match[]|null>{
   if(!rows||!rows.length)return null;
   return rows.map(toMatch);
 }
+// قراءة مصفّاة في قاعدة البيانات (الأعمدة الأساسية برك، بلا الفورمة): للرادار اللي يحتاج غير جزء من الأيام.
+// filter = شروط PostgREST جاهزة؛ pages = أقصى عدد صفحات تاع 1000. null = القاعدة ما جاوبتش.
+export const sportOf=(raw:string):Sport=>SPORT[raw]||"football";
+export async function leanMatches(filter:string,pages=2):Promise<Match[]|null>{
+  const r=await allPages<Row>(`matches?${filter}&select=${COLS}&order=kickoff.asc,id.asc`,pages);
+  return r?r.map(toMatch):null;
+}
 // نسخة خفيفة للصفحة الرئيسية: ماتشات رياضة وحدة برك + عدّ خفيف لكل الرياضات (باش نبقاو تحت حد المعالج في Cloudflare).
 // PostgREST يرجّع 1000 سطر على الأكثر في الطلب: نكمّلو بالصفحات كي يتعمّر.
 async function allPages<T>(q:string,max:number):Promise<T[]|null>{

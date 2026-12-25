@@ -1,6 +1,8 @@
 // علاش غلط الـ AI؟ أكبر الأخطاء في آخر 14 يوم، مع تشريح صادق مبني على الأرقام، والجمهور ضد الـ AI شهريا.
 export const dynamic="force-dynamic";
-import {db} from "@/lib/db";
+import {db,dbCount} from "@/lib/db";
+import {memo} from "@/lib/memo";
+import {missPaths,settledCountPath,topMisses} from "@/lib/lean";
 import Crest from "@/components/Crest";
 import {arLeague} from "@/lib/arabic";
 import {getLang} from "@/lib/lang";
@@ -36,14 +38,18 @@ function story(r:P,m:M|undefined,l:Lang){
 
 export default async function Learn(){
   const lang=await getLang();
-  const since=new Date(Date.now()-14*864e5).toISOString();
+  const since=new Date(Math.floor(Date.now()/36e5)*36e5-14*864e5).toISOString();
   const m0=new Date();m0.setUTCDate(1);m0.setUTCHours(0,0,0,0);m0.setUTCMonth(m0.getUTCMonth()-5);
   const sel="match_id,league,kickoff,home,away,p_home,p_draw,p_away,pick,outcome,crowd_home,crowd_draw,crowd_away,crowd_n,brier";
-  const [rec,mon]=await Promise.all([
-    db<P[]>(`predictions?settled_at=not.is.null&void=eq.false&outcome=not.is.null&kickoff=gte.${encodeURIComponent(since)}&select=${sel}&order=kickoff.desc&limit=5000`).catch(()=>null),
-    db<P[]>(`predictions?settled_at=not.is.null&void=eq.false&outcome=not.is.null&crowd_n=gte.3&kickoff=gte.${encodeURIComponent(m0.toISOString())}&select=${sel}&limit=20000`).catch(()=>null)]);
-  const misses=(rec||[]).map(r=>{const p=probs(r),k=r.pick&&r.pick in p?r.pick:top(p);return {r,k,pm:p[k]}})
-    .filter(x=>x.pm>=0.55&&x.k!==x.r.outcome).sort((a,b)=>b.pm-a.pm).slice(0,12);
+  // القاعدة تصفّي: 3 أسئلة × 12 سطر (أخطاء واثقة لكل جهة) + عدّ بلا سطور، بدل 1000 توقع يتفكّو في الـ Worker (10 ms).
+  // الذاكرة 5 دقائق بالساعة: الصفحة كيما هي لكل الزوار، والأخطاء ما تتبدلش كل دقيقة.
+  const hour=new Date().toISOString().slice(0,13);
+  const keep=<T,>(k:string,f:()=>Promise<T|null>)=>memo(k,5*60e3,()=>f().then(v=>v??Promise.reject(new Error(k)))).catch(()=>null);
+  const [parts,total0,mon]=await Promise.all([
+    keep(`learn-miss:${hour}`,()=>Promise.all(missPaths(since,sel).map(q=>db<P[]>(q).catch(()=>null))).then(x=>x.every(v=>v===null)?null:x)),
+    keep(`learn-n:${hour}`,()=>dbCount(settledCountPath(since))),
+    keep(`learn-mon:${m0.toISOString().slice(0,7)}`,()=>db<P[]>(`predictions?settled_at=not.is.null&void=eq.false&outcome=not.is.null&crowd_n=gte.3&kickoff=gte.${encodeURIComponent(m0.toISOString())}&select=kickoff,p_home,p_draw,p_away,outcome,crowd_home,crowd_draw,crowd_away&order=kickoff.desc&limit=1000`))]);
+  const misses=topMisses(parts||[]);
   const ids=misses.map(x=>x.r.match_id).filter(i=>/^[\w-]+$/.test(i));
   const ms=ids.length?await db<M[]>(`matches?eid=in.(${ids.join(",")})&select=id,eid,home_logo,away_logo,score_h,score_a,slug`).catch(()=>null):null;
   const byId=new Map((ms||[]).map(m=>[String(m.eid),m]));
@@ -52,7 +58,7 @@ export default async function Learn(){
   for(const r of mon||[]){if(r.crowd_home==null)continue;const key=r.kickoff.slice(0,7);const a=agg.get(key)||{n:0,ai:0,cr:0};
     a.n++;a.ai+=brier(probs(r),r.outcome!);a.cr+=brier(probs(r,true),r.outcome!);agg.set(key,a)}
   const months=[...agg.entries()].sort((a,b)=>b[0].localeCompare(a[0])).map(([k,a])=>({k,n:a.n,ai:a.ai/a.n,cr:a.cr/a.n}));
-  const total=(rec||[]).length;
+  const total=total0||0;
   return(<div className="flex flex-col gap-6">
    <section className={card}>
     <h1 className="text-3xl font-bold text-white">{t(lang,"ln.title")}</h1>
