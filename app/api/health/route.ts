@@ -1,5 +1,6 @@
 export const dynamic = "force-dynamic";
 import {dbRaw,dbCount} from "@/lib/db";
+import {memoStats} from "@/lib/memo";
 // فحص صحة الموقع بلا SQL: الاتصال، طزاجة البيانات (آخر تحديث للماتشات)، عدد الماتشات في كل نهار،
 // الختم والتسوية. ما يكشف حتى مفتاح ولا معلومة شخصية.
 const iso=(d:Date)=>d.toISOString();
@@ -39,6 +40,8 @@ export async function GET(){
     sealed_24h:sealed,
     odds_next_48h:await odds, sealed_with_market_24h:await sealedMkt,
     unsettled_backlog:backlog,
+    // ذاكرة هاذ الـ isolate برك (عدد المفاتيح والسطور، بلا محتوى): باش نشوفو واش تكبر قبل ما يطيح بـ 1102
+    memo:memoStats(),
     at:new Date(now).toISOString(),
   },{headers:{"Cache-Control":"no-store"}});
 }
