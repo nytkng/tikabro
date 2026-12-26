@@ -1,0 +1,10 @@
+# 050 — Old days come from the archive, not from the live Worker
+Status: spec 2026-12-26 (nightly run, after the memo budget fix). Builds on idea 048 (name the 1102) and the archive workflow.
+Score: impact 2/3 · free 3/3 · provable 3/3 · legal 3/3 · effort 2/3 = 13/15
+Problem: `GET /api/day/<any date>` and the match page fallback load a **whole day** (up to ~1,500 matches, ~1.3 MB of JS objects per day, measured 26/12) into the Worker for any date a visitor or a crawler asks, even 2025. Since tonight `lib/memo.ts` keeps at most ~25,000 rows, so a crawler walking 60 days can no longer fill the 128 MB isolate, but each of those requests still parses a full day from Supabase on the free 10 ms of CPU, and each one pushes a fan's hot entry (today's day, /ai numbers) out of the memory.
+Idea: (1) `/api/day/<date>` serves only yesterday → day after tomorrow live (the only days the site's own pages ask); older or later dates answer `308` to the static daily file the `archive` workflow already writes (GitHub/Pages, free, cached by the CDN), or `404` if none exists; (2) the match page fallback reads the one match by id (`matches?id=eq.<key>&limit=1`), never the whole day; (3) the nightly report adds the `memo` line of `/api/health` (keys, rows of one isolate) next to the cpu-watch table, so growth is visible before a 1102.
+User moment: none directly; the fan on today's page keeps a warm, fast page while a bot crawls old dates (V21 feeling 1 "never breaks", feeling 2 "fast on a cheap phone").
+Data / free limits used: Workers Free 10 ms CPU and 128 MB per isolate; the archive files already exist (no new storage); Supabase egress goes down.
+How we prove it works: a test that `/api/day` refuses an out-of-window date without calling `db`; a test that the match page fallback never calls `getDay`; after 7 days, cpu-watch and smoke show 0 DOWN on the pages next to a crawl (the 22:46 smoke failures).
+First PR scope: (1) + (2) with tests; (3) in the next report PR.
+Done when: 14 days of smoke with no 503 at 22:46. Kill rule: if the archive file is missing for a date a real page links to, fall back to the live read for that date only.
